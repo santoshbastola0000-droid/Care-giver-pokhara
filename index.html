@@ -43,8 +43,22 @@ html{scroll-behavior:smooth}body{font-size:14px;line-height:1.45;letter-spacing:
 .heading-actions,.workspace-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.spacer{flex:1}.student-thumb,.student-portrait{overflow:hidden;position:relative}.student-thumb img,.student-portrait img{width:100%;height:100%;object-fit:cover;display:block}.photo-editor{display:flex;align-items:center;gap:16px;padding:13px;background:#F8FAFC;border:1px solid var(--line);border-radius:10px;margin-bottom:19px}.photo-editor .student-portrait{width:85px;height:85px;background:#E4EEFC}.photo-info{min-width:0;flex:1}.photo-info b{font-size:13px}.photo-info p{font-size:11px;color:var(--muted);margin:4px 0 10px}.photo-actions{display:flex;gap:6px;flex-wrap:wrap}.photo-upload{position:relative;overflow:hidden;cursor:pointer}.photo-upload input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}.photo-upload:focus-within{outline:2px solid #91B9EF;outline-offset:2px}.expense-bars{display:grid;gap:14px}.expense-line>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:6px}.expense-line strong{font-variant-numeric:tabular-nums;color:var(--ink)}.progress-track{background:#E2E8F0;border-radius:20px;height:7px;overflow:hidden}.progress-track span{display:block;background:var(--blue);height:100%;border-radius:20px}.heading-actions .btn{flex:none}
 @media(max-width:720px){.workspace-heading{flex-wrap:wrap;align-items:flex-start}.workspace-actions{justify-content:flex-start;width:100%}.workspace-actions .btn{flex:1;font-size:12px}.photo-editor{gap:11px;padding:10px}.photo-editor .student-portrait{width:73px;height:73px}.heading-actions{justify-content:flex-start}.expense-bars{gap:12px}}
 
+
+/* Auth gate: dashboard is invisible until the API validates a session */
+body:not(.authenticated) .app,body:not(.authenticated) .modal-back,body:not(.authenticated) #recoveryButton{display:none!important}
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:22px;background:linear-gradient(135deg,#eaf2ff 0%,#f8fafc 56%,#eaf7ef 100%)}
+.auth-card{width:min(425px,100%);background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:34px;box-shadow:0 18px 65px #10366818}
+.auth-logo{width:54px;height:54px;border-radius:15px;background:#0e4ea8;color:#fff;display:grid;place-items:center;font-size:28px;margin-bottom:19px}
+.auth-card h1{font-size:23px;margin:0 0 6px;color:#17243b}.auth-card p{color:#64748b;line-height:1.55;margin:0 0 25px}
+.auth-card label{display:block;font-weight:650;font-size:12px;margin:15px 0 6px;color:#334155}
+.auth-card input{width:100%;border:1px solid #cbd5e1;padding:12px 13px;border-radius:9px;font:inherit}
+.auth-card input:focus{outline:2px solid #9dc2ef;outline-offset:1px}
+.auth-card button{width:100%;margin-top:23px;padding:13px;background:#0e4ea8;color:white;font-weight:700;border-radius:9px}
+.auth-card button:disabled{opacity:.65}.auth-error{font-size:12px;color:#b91c1c;margin-top:12px;min-height:18px}
+.auth-help{font-size:11px;color:#94a3b8;margin-top:18px;text-align:center}
+#logoutButton{border:1px solid #cbd5e1;background:white;border-radius:8px;color:#334155;padding:8px 11px;font-size:12px;font-weight:650}
 </style></head>
-<body><div class="app">
+<body><section id="authScreen" class="auth-screen"><form class="auth-card" id="loginForm"><div class="auth-logo">♡</div><h1>Caregiver Admin Login</h1><p>Welcome back. Sign in to access the institute dashboard.</p><label for="adminUsername">Username</label><input id="adminUsername" name="username" autocomplete="username" required value="admin"><label for="adminPassword">Password</label><input id="adminPassword" type="password" name="password" autocomplete="current-password" required minlength="12"><div class="auth-error" id="loginError" role="alert"></div><button type="submit" id="loginButton">Secure Login</button><div class="auth-help">Only authorized institute administrators can sign in.</div></form></section><div class="app">
 <aside class="sidebar" id="sidebar"><div class="brand"><div class="logo">♡</div><div><b>Caregiver</b><small>Student Management System</small></div></div>
 <div class="nav-label">MAIN MENU</div><nav class="nav" id="nav">
 <button class="active" data-page="dashboard"><span class="ico">⌂</span>Dashboard</button>
@@ -53,16 +67,52 @@ html{scroll-behavior:smooth}body{font-size:14px;line-height:1.45;letter-spacing:
 <div class="nav-label">SYSTEM</div><button data-page="settings"><span class="ico">⚙</span>Settings</button></nav>
 <div class="sidebar-bottom"><b id="instituteName">Caregiver Institute</b><small id="instituteLocation">Pokhara, Nepal</small></div><div class="profile"><div class="avatar">SB</div><div><b>Santosh Bastola</b><small>Administrator</small></div></div></aside>
 <button class="mobile-shade" id="mobileShade" aria-label="Close navigation"></button>
-<main class="main"><header class="topbar"><div class="topbar-left"><button class="mobile-menu" id="menu" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"></button><div class="topbar-title"><div class="system-title">Caregiver Student Management System</div><h2 id="pageTitle">Batches</h2><p id="pageSub"></p></div></div><div class="topright"><button class="global-search" id="globalSearch" onclick="openGlobalSearch()" aria-label="Search students"></button><span class="pill"><span id="dateIcon"></span><span id="today"></span></span><div class="top-admin"><div class="avatar">SB</div><span><b>Admin</b><small>Administrator</small></span></div></div></header><section class="content" id="view"></section></main></div>
+<main class="main"><header class="topbar"><div class="topbar-left"><button class="mobile-menu" id="menu" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"></button><div class="topbar-title"><div class="system-title">Caregiver Student Management System</div><h2 id="pageTitle">Batches</h2><p id="pageSub"></p></div></div><div class="topright"><button type="button" id="logoutButton" onclick="logout()">Log out</button><button class="global-search" id="globalSearch" onclick="openGlobalSearch()" aria-label="Search students"></button><span class="pill"><span id="dateIcon"></span><span id="today"></span></span><div class="top-admin"><div class="avatar">SB</div><span><b>Admin</b><small>Administrator</small></span></div></div></header><section class="content" id="view"></section></main></div>
 <div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h3 id="modalTitle">Add record</h3><button class="btn ghost small close-icon" id="closeModal" aria-label="Close dialog"></button></div><div id="modalBody"></div></div></div><div class="toast" id="toast" role="status" hidden></div>
 <script>
 const $=s=>document.querySelector(s), money=n=>'रु. '+Number(n||0).toLocaleString('en-IN');
 const seed={students:[{id:1,name:'Aarati Gurung',phone:'9812345678',email:'aarati@example.com',gender:'Female',address:'Pokhara-8',batch:'Batch 2082-01',status:'Active'},{id:2,name:'Suman Thapa',phone:'9801234567',email:'suman@example.com',gender:'Male',address:'Lakeside, Pokhara',batch:'Batch 2082-01',status:'Active'},{id:3,name:'Nisha Karki',phone:'9860123456',email:'nisha@example.com',gender:'Female',address:'Chipledhunga',batch:'Batch 2081-12',status:'Active'},{id:4,name:'Bikash Adhikari',phone:'9841234567',email:'bikash@example.com',gender:'Male',address:'Bagar, Pokhara',batch:'Batch 2081-12',status:'Graduated'}],batches:[{id:1,name:'Batch 2082-01',period:'Jan 2026 – Apr 2026',status:'Active'},{id:2,name:'Batch 2081-12',period:'Oct 2025 – Jan 2026',status:'Active'},{id:3,name:'Batch 2081-11',period:'Jul 2025 – Oct 2025',status:'Completed'}],transactions:[{id:1,type:'Income',desc:'Batch 2082-01 Fee',category:'Student Fee',amount:25000,date:'2026-12-10'},{id:2,type:'Expense',desc:'Kitchen Supplies',category:'Kitchen',amount:5500,date:'2026-12-09'},{id:3,type:'Expense',desc:'Caregiver Honorarium',category:'Caregiver',amount:12000,date:'2026-12-08'},{id:4,type:'Income',desc:'Training Fee',category:'Training',amount:20000,date:'2026-12-07'},{id:5,type:'Expense',desc:'Electricity Bill',category:'Office',amount:2800,date:'2026-12-05'},{id:6,type:'Expense',desc:'Practical Materials',category:'Practical',amount:4200,date:'2026-12-03'}],attendance:[]};
 let db={students:[],batches:[],transactions:[],attendance:[]},revision=0,adminToken='',ready=false,pending=Promise.resolve(),failed=false;
-const API='https://api.caregiverpokhara.com/api/state';
-async function request(method,body){const res=await fetch(API,{method,headers:{Authorization:'Bearer '+adminToken,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});if(!res.ok)throw Error('API '+res.status);return res.json();}
-function save(){if(!ready||failed)throw Error('Backend unavailable');const snapshot=JSON.parse(JSON.stringify(db));pending=pending.then(async()=>{if(failed)return;try{const result=await request('PUT',{data:snapshot,revision});revision=result.revision;}catch(e){failed=true;alert('Server save failed. Changes are not confirmed. Keep this tab open and export recovery data using the button at the top.');}});}
-async function connectBackend(){adminToken=prompt('Enter Caregiver administrator access token')||'';if(!adminToken)return;try{const result=await request('GET');db=result.data;revision=result.revision;ready=true;render();let old;try{old=JSON.parse(localStorage.getItem('caregiver-db'))}catch{}if(revision===0&&old&&Object.keys(db).every(k=>db[k].length===0)&&confirm('Import existing browser records? Only proceed if these are real institute records, not sample data.')){const imported=await request('PUT',{data:old,revision});db=old;revision=imported.revision;render();}}catch(e){alert('Backend connection or import failed. Existing browser data has not been deleted. Reload to retry.');}}
+const API_BASE='https://api.caregiverpokhara.com';
+const API=API_BASE+'/api/state';
+async function request(method,body){
+  const res=await fetch(API,{method,headers:{Authorization:'Bearer '+adminToken,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+  if(res.status===401){logout('Your login has expired. Please sign in again.');throw Error('Session expired');}
+  if(!res.ok)throw Error('API '+res.status);
+  return res.json();
+}
+function save(){
+  if(!ready||failed)throw Error('Backend unavailable');
+  const snapshot=JSON.parse(JSON.stringify(db));
+  pending=pending.then(async()=>{
+    if(failed||!ready)return;
+    try{const result=await request('PUT',{data:snapshot,revision});revision=result.revision;}
+    catch(e){if(!ready)return;failed=true;alert('Server save failed. Changes are not confirmed. Keep this tab open and export recovery data using the button at the top.');}
+  });
+}
+function logout(message=''){
+  adminToken='';ready=false;failed=false;db={students:[],batches:[],transactions:[],attendance:[]};revision=0;
+  document.body.classList.remove('authenticated');$('#authScreen').hidden=false;$('#adminPassword').value='';
+  $('#loginError').textContent=message;$('#recoveryButton').hidden=true;
+}
+async function connectBackend(token){
+  adminToken=token;const result=await request('GET');
+  db=result.data;revision=result.revision;ready=true;failed=false;page='dashboard';
+  document.body.classList.add('authenticated');$('#authScreen').hidden=true;$('#recoveryButton').hidden=false;go('dashboard');
+  let old;try{old=JSON.parse(localStorage.getItem('caregiver-db'))}catch{}
+  if(revision===0&&old&&Object.keys(db).every(k=>db[k].length===0)&&confirm('Import existing browser records? Only proceed if these are real institute records, not sample data.')){
+    const imported=await request('PUT',{data:old,revision});db=old;revision=imported.revision;render();
+  }
+}
+$('#loginForm').addEventListener('submit',async event=>{
+  event.preventDefault();const button=$('#loginButton'),error=$('#loginError');error.textContent='';button.disabled=true;button.textContent='Signing in…';
+  try{
+    const response=await fetch(API_BASE+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('#adminUsername').value.trim(),password:$('#adminPassword').value})});
+    if(!response.ok){error.textContent=response.status===429?'Too many attempts. Try again later.':'Invalid credentials or server unavailable.';return;}
+    const result=await response.json();await connectBackend(result.token);
+  }catch(e){error.textContent='Could not connect to Caregiver API. Check backend deployment and try again.';}
+  finally{button.disabled=false;button.textContent='Secure Login';}
+});
 
 let page='dashboard',txFilter='All';
 const expenseCats=['Caregiver','Kitchen','Practical','Office','Other'];
@@ -164,8 +214,8 @@ function closeModal(){$('#modalBack').classList.remove('show');document.body.sty
 function openGlobalSearch(){modal('Search students',searchInput('globalQuery','Name, student ID, phone or batch','globalResults()')+'<div class="search-results" id="globalResults"></div>');globalResults()}
 function globalResults(){let q=($('#globalQuery').value||'').trim().toLowerCase(),rows=db.students.filter(s=>[s.name,s.phone,s.batch,studentCode(s)].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,12);$('#globalResults').innerHTML=rows.length?rows.map(s=>'<button class="search-result" onclick="closeModal();openStudentProfile('+s.id+')">'+portrait(s)+'<div><b>'+esc(s.name)+'</b><small>'+esc(studentCode(s))+' · '+display(s.batch)+'</small></div>'+icon('arrow')+'</button>').join(''):emptyState('No matching students','Try a different name or phone number.')}
 function closeMenu(){$('#sidebar').classList.remove('open');$('#mobileShade').classList.remove('show');$('#menu').setAttribute('aria-expanded','false')}
-function go(p){page=p;document.querySelectorAll('.nav button[data-page]').forEach(b=>{let active=b.dataset.page===p;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});closeMenu();render();window.scrollTo({top:0,behavior:'instant'})}
-function render(){let html={dashboard,students,batches,attendance,fees,finance,transactions,reports,settings}[page]();$('#view').innerHTML=html;if(page==='students')filterStudents();if(page==='batches')renderWorkspaceSelection();if(page==='fees')filterFees();if(page==='transactions')filterTx();if(page==='attendance'){$('#attDate').value=filterDate;$('#attBatch').value=filterBatch;$('#attDate').onchange=refreshAttendance;$('#attBatch').onchange=refreshAttendance;refreshAttendance()}}
+function go(p){if(!ready)return;page=p;document.querySelectorAll('.nav button[data-page]').forEach(b=>{let active=b.dataset.page===p;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});closeMenu();render();window.scrollTo({top:0,behavior:'instant'})}
+function render(){if(!ready)return;let html={dashboard,students,batches,attendance,fees,finance,transactions,reports,settings}[page]();$('#view').innerHTML=html;if(page==='students')filterStudents();if(page==='batches')renderWorkspaceSelection();if(page==='fees')filterFees();if(page==='transactions')filterTx();if(page==='attendance'){$('#attDate').value=filterDate;$('#attBatch').value=filterBatch;$('#attDate').onchange=refreshAttendance;$('#attBatch').onchange=refreshAttendance;refreshAttendance()}}
 function setupUI(){let navIcons={dashboard:'home',batches:'layers',students:'users',attendance:'calendar',fees:'card',finance:'wallet',transactions:'exchange',reports:'chart',settings:'settings'};document.querySelectorAll('.nav button[data-page]').forEach(b=>{let i=b.querySelector('.ico');if(i)i.innerHTML=icon(navIcons[b.dataset.page])});$('.logo').innerHTML=icon('heart');$('#menu').innerHTML=icon('menu');$('#closeModal').innerHTML=icon('close');$('#globalSearch').innerHTML=icon('search')+'<span>Search students</span>';$('#dateIcon').innerHTML=icon('calendar');$('#menu').onclick=()=>{let open=$('#sidebar').classList.toggle('open');$('#mobileShade').classList.toggle('show',open);$('#menu').setAttribute('aria-expanded',String(open))};$('#mobileShade').onclick=closeMenu;$('#closeModal').onclick=closeModal;$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modalBack').classList.contains('show'))closeModal();else closeMenu()}if(e.key==='Tab'&&$('#modalBack').classList.contains('show')){let focusable=[...document.querySelectorAll('#modalBack button:not(:disabled),#modalBack input:not(:disabled):not([type=hidden]),#modalBack select:not(:disabled),#modalBack textarea:not(:disabled)')],first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}});applyInstitute()}
 // Photo files are resized locally and never uploaded to a server.
 function resizePhoto(file){return new Promise((resolve,reject)=>{if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)){reject(new Error('Choose a JPG, PNG or WEBP image.'));return}if(file.size>15*1024*1024){reject(new Error('Choose an image smaller than 15 MB.'));return}let url=URL.createObjectURL(file),img=new Image();img.onload=()=>{try{const canvas=document.createElement('canvas'),ratio=Math.min(1,512/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*ratio));canvas.height=Math.max(1,Math.round(img.height*ratio));let c=canvas.getContext('2d');c.fillStyle='#FFFFFF';c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(img,0,0,canvas.width,canvas.height);let out=canvas.toDataURL('image/jpeg',.82);if(out.length>260000)out=canvas.toDataURL('image/jpeg',.55);resolve(out)}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not read this image. Try another one.'))};img.src=url})}
@@ -174,6 +224,6 @@ let form=$('#studentForm'),preview=()=>{let el=$('#studentPhotoPreview');if(!el|
 }
 setupUI();
 go('batches');
-const recovery=document.createElement('button');recovery.textContent='Export recovery data';recovery.className='btn ghost';recovery.onclick=()=>{if(!ready)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='caregiver-recovery.json';a.click();URL.revokeObjectURL(a.href);};document.body.prepend(recovery);connectBackend();
+const recovery=document.createElement('button');recovery.textContent='Export recovery data';recovery.className='btn ghost';recovery.id='recoveryButton';recovery.hidden=true;recovery.onclick=()=>{if(!ready)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='caregiver-recovery.json';a.click();URL.revokeObjectURL(a.href);};document.body.prepend(recovery);$('#adminUsername').focus();
 
 </script></body></html>
