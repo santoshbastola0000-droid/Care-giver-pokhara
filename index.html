@@ -621,7 +621,7 @@ return '<div class="chart-shell"><div class="chart-axis"><div class="chart-ticks
 let smartStamp=Date.now(),smartBusy=false,smartError=false;
 function smartDay(day){
  const r=closingFigures(db,day);
- const marks=db.attendance.filter(m=>m.date===day),present=marks.filter(m=>['Present','Late'].includes(m.status)).length;
+ const marks=r.marks,present=r.present+r.late;
  const collected=db.transactions.filter(t=>t.date===day&&t.type==='Income'&&t.category==='Student Fee').reduce((n,t)=>n+Math.round(t.amount*100),0);
  return {...r,day,net:r.income-r.expense,collected,rate:marks.length?Math.round(present*1000/marks.length)/10:null,marked:marks.length,present};
 }
@@ -709,11 +709,27 @@ function openStudentProfile(id,tab='Overview'){let s=db.students.find(x=>x.id===
 function openStudentFees(id){openStudentProfile(id,'Fees')}
 let filterDate=localDate(),filterBatch='';
 function attendance(){head('Attendance','Daily attendance');return pageHeading('Attendance','Mark present, absent or late for each student.')+'<section class="panel"><div class="toolbar"><label>Attendance date<input class="field" type="date" id="attDate" value="'+esc(filterDate)+'"></label><label>Batch<select class="field" id="attBatch">'+batchOptions()+'</select></label><div class="spacer"></div>'+btn('Mark all present','markAllPresent()','ghost','check')+btn('Save attendance','saveAttendance()','green','check')+'</div><div id="attendanceSummary" class="attendance-summary-bar"></div><div id="attendanceTable" class="attendance-table"></div></section>'}
-function attendanceRows(){let batch=$('#attBatch')?.value||'',date=$('#attDate')?.value||localDate();return table(['Student','Batch','Present','Absent','Late'],db.students.filter(s=>!batch||s.batch===batch).map(s=>{let current=db.attendance.find(a=>a.studentId===s.id&&a.date===date)?.status;return '<tr><td>'+tableStudent(s)+'</td><td>'+display(s.batch)+'</td>'+['Present','Absent','Late'].map(v=>'<td><input aria-label="'+esc(s.name)+' '+v+'" type="radio" name="att'+s.id+'" value="'+v+'" '+(current===v?'checked':'')+' onchange="updateAttendanceSummary()"></td>').join('')+'</tr>'}).join(''))}
+function attendanceRows(){let batch=$('#attBatch')?.value||'',date=$('#attDate')?.value||localDate();return table(['Student','Batch','Present','Absent','Late','Unmarked'],db.students.filter(s=>!batch||s.batch===batch).map(s=>{let current=db.attendance.find(a=>a.studentId===s.id&&a.date===date)?.status;return '<tr><td>'+tableStudent(s)+'</td><td>'+display(s.batch)+'</td>'+['Present','Absent','Late','Unmarked'].map(v=>'<td><input aria-label="'+esc(s.name)+' '+v+'" type="radio" name="att'+s.id+'" value="'+v+'" '+(current===v?'checked':'')+' onchange="updateAttendanceSummary()"></td>').join('')+'</tr>'}).join(''))}
 function refreshAttendance(){filterDate=$('#attDate').value;filterBatch=$('#attBatch').value;$('#attendanceTable').innerHTML=attendanceRows();updateAttendanceSummary()}
 function updateAttendanceSummary(){let counts={Present:0,Absent:0,Late:0};let visible=db.students.filter(s=>!filterBatch||s.batch===filterBatch);visible.forEach(s=>{let v=document.querySelector('input[name="att'+s.id+'"]:checked');if(v?.value in counts)counts[v.value]++});$('#attendanceSummary').innerHTML=['Present','Absent','Late'].map(k=>'<span>'+k+' <b>'+counts[k]+'</b></span>').join('')+'<span>Unmarked <b>'+Math.max(0,visible.length-counts.Present-counts.Absent-counts.Late)+'</b></span>'}
 function markAllPresent(){document.querySelectorAll('#attendanceTable input[value="Present"]').forEach(x=>x.checked=true);updateAttendanceSummary()}
-function saveAttendance(){let date=$('#attDate').value;if(!date){toast('Please choose a date.',true);return}let count=0;db.students.forEach(s=>{let v=document.querySelector('input[name="att'+s.id+'"]:checked');if(v){let a=db.attendance.find(x=>x.studentId===s.id&&x.date===date);if(a)a.status=v.value;else db.attendance.push({studentId:s.id,date,status:v.value});count++}});if(!count){toast('Mark at least one student before saving.',true);return}save();toast('Attendance saved for '+count+' student'+(count===1?'':'s')+'.');updateAttendanceSummary()}
+async function saveAttendance(){
+ const date=$('#attDate').value;
+ if(!date||date!==filterDate)return toast('Choose an attendance date.',true);
+ const changes=new Map();
+ for(const s of db.students){
+ const v=document.querySelector('input[name="att'+s.id+'"]:checked');
+ if(!v)continue;
+ const prev=db.attendance.find(x=>x.studentId===s.id&&x.date===date);
+ if((prev?.status||'Unmarked')!==v.value)changes.set(s.id,v.value);
+ }
+ if(!changes.size)return toast('No attendance changes.');
+ const clear=[...changes.values()].filter(v=>v==='Unmarked').length;
+ if(clear&&!confirm('Clear '+clear+' attendance mark(s) for '+date+'?'))return;
+ db.attendance=db.attendance.filter(m=>m.date!==date||!changes.has(m.studentId));
+ for(const [studentId,status] of changes)if(status!=='Unmarked')db.attendance.push({studentId,date,status});
+ save();await pending;if(!failed){toast('Attendance updated for '+date);if(page==='attendance')refreshAttendance()}
+}
 function showReceivedPayments(){
  const received=db.students.map(s=>({s,f:studentFees(s)})).filter(x=>x.f.payments.length>0);
  const total=received.reduce((sum,x)=>sum+x.f.paid,0);
@@ -896,7 +912,8 @@ function closingFigures(data,day){
  const cents=n=>Math.round(Number(n||0)*100);
  const a={Bank:{open:0,income:0,expense:0,transfer:0},'Petty Cash':{open:0,income:0,expense:0,transfer:0}};
  let income=0,expense=0,unknown=0,unknownNet=0,due=0,missing=0;
- const paid=new Map(),openings=new Set();
+ const paid=new Map(),openings=new Set(),dailyDebtors=[],allDebtors=[];
+ let dailyDue=0;
  for(const t of data.transactions){
   if(!t.date||t.date>day)continue;
   const n=cents(t.amount),credit=t.type==='Income',delta=credit?n:-n;
@@ -920,13 +937,20 @@ function closingFigures(data,day){
   if(s.admissionDate>day)continue;
   if(!s.admissionDate)missing++;
   const plan=courseFee(s);
-  if(Number.isFinite(plan))due+=Math.max(0,cents(plan)-cents(s.discount)-(paid.get(s.id)||0));
+  if(!Number.isFinite(plan))continue;
+  const balance=Math.max(0,cents(plan)-cents(s.discount)-(paid.get(s.id)||0));
+  if(!balance)continue;
+  due+=balance;
+  const record={name:s.name,batch:s.batch,balance};
+  allDebtors.push(record);
+  if((s.feeDue||s.admissionDate)===day){dailyDue+=balance;dailyDebtors.push(record)}
  }
- const marks=data.attendance.filter(m=>m.date===day);
+ const marks=[...new Map(data.attendance.filter(m=>m.date===day&&['Present','Absent','Late'].includes(m.status)).map(m=>[m.studentId,m])).values()];
+ const attendanceCount=status=>marks.filter(m=>m.status===status).length;
  return {a,income,expense,unknown,unknownNet,due,missing,openings,
  admissions:data.students.filter(s=>s.admissionDate===day).length,
  leads:data.enquiries?.filter(e=>Number.isFinite(+e.id)&&new Date(+e.id).toLocaleDateString('en-CA',{timeZone:'Asia/Kathmandu'})===day).length,
- absent:marks.length?new Set(marks.filter(m=>m.status==='Absent').map(m=>m.studentId)).size:null};
+ dailyDue,dailyDebtors,allDebtors,marks,present:attendanceCount('Present'),late:attendanceCount('Late'),absent:attendanceCount('Absent')};
 }
 function closingBody(data,day,compact){
  const r=closingFigures(data,day),cash=r.a['Petty Cash'],bank=r.a.Bank,fmt=n=>money(n/100);
@@ -935,13 +959,22 @@ function closingBody(data,day,compact){
  for(const k of Object.keys(r.a))if(!r.openings.has(k))warnings.push(k+' opening entry missing. Starting from zero.');
  if(r.missing)warnings.push(r.missing+' students have no admission date. Included in dues, excluded from new admissions.');
  const title=data.settings?.name&&data.settings.name!=='Caregiver Institute'?data.settings.name:'Pokhara Technical Training & Study Center';
- const items=[['Opening Cash',fmt(cash.open)],['Total Income',fmt(r.income)],['Total Expenses',fmt(r.expense)],['Closing Cash',fmt(cash.close)],['Bank Balance',fmt(bank.close)],['New Admissions',r.admissions],['New Enquiries',r.leads??'Unavailable'],['Pending Fees',fmt(r.due)],['Absent Students',r.absent??'Attendance not recorded']];
- return '<section class="panel"><h3>'+esc(title)+'</h3><p>'+esc(day)+' · Nepal time · Updated '+nepalTime(Date.now())+'</p>'+
- items.map(([label,value])=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e5eaf0"><span>'+label+'</span><b style="text-align:right">'+value+'</b></div>').join('')+
+ const rows=items=>items.map(([label,value])=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e5eaf0"><span>'+label+'</span><b style="text-align:right">'+value+'</b></div>').join('');
+ const debts=(label,total,people)=>people.length?'<details><summary style="cursor:pointer;color:#164b95;padding:12px 0">'+label+' · <b>'+fmt(total)+'</b> ('+people.length+')</summary>'+rows(people.map(p=>[esc(p.name)+' · '+esc(p.batch),fmt(p.balance)]))+'</details>':rows([[label,fmt(0)]]);
+ const names=new Map(data.students.map(s=>[s.id,s]));
+ const attendance=r.marks.length?'<details><summary style="cursor:pointer;color:#164b95;padding:12px 0">View attendance · '+r.marks.length+' marked</summary>'+rows(r.marks.slice().sort((a,b)=>a.status.localeCompare(b.status)).map(m=>{const s=names.get(m.studentId);return [s?esc(s.name)+' · '+esc(s.batch):'Unknown student',esc(m.status)]}))+
+ '<button class="btn light small" data-report-day="'+esc(day)+'" onclick="reviewAttendance(this.dataset.reportDay)">Review attendance</button></details>':'<p>Attendance not taken · No marks recorded</p>';
+ return '<section class="panel"><h3>'+esc(title)+'</h3><p>'+esc(day)+' · Nepal time · Updated '+nepalTime(Date.now())+'</p><h3>Daily activity</h3>'+
+ rows([['Total Income',fmt(r.income)],['Total Expenses',fmt(r.expense)],['New Admissions',r.admissions],['New Enquiries',r.leads??'Unavailable']])+
+ debts('Pending fees due this day',r.dailyDue,r.dailyDebtors)+'<p>Uses the fee due date, or admission date when no due date is set.</p>'+
+ rows([['Present Students',r.present],['Late Students',r.late],['Absent Students',r.absent]])+attendance+
+ '</section><section class="panel"><h3>Overall balance · '+esc(day)+'</h3>'+
+ rows([['Opening Cash',fmt(cash.open)],['Closing Cash',fmt(cash.close)],['Bank Balance',fmt(bank.close)]])+debts('Total pending fees',r.due,r.allDebtors)+
  (warnings.length?'<p style="color:#92400e">'+warnings.join('<br>')+'</p>':'')+
  '<p>Income and expenses cover all accounts. Closing cash covers Petty Cash only.</p></section>'+
  (compact?'':'<section class="panel"><h3>Account breakdown</h3>'+table(['Account','Opening','Income','Expenses','Net transfers','Closing'],Object.entries(r.a).map(([k,v])=>'<tr><td>'+k+'</td>'+[v.open,v.income,v.expense,v.transfer,v.close].map(n=>'<td>'+fmt(n)+'</td>').join('')+'</tr>').join(''))+'<p>Transfers move funds between accounts. Pending fees use current fee plans and payments through the selected day. This report updates when records change.</p></section>');
 }
+function reviewAttendance(day){filterDate=day;filterBatch='';go('attendance',true)}
 function closingPage(){
  head('Daily Closing Report','Finance');
  return pageHeading('Daily Closing Report','Daily accounts and student activity',btn('Print / Save PDF','window.print()','light small'))+
@@ -1069,7 +1102,7 @@ function closeModal(){if($('#studentForm')?.inert)return;document.querySelectorA
 function openGlobalSearch(){if(currentUser?.role!=='admin')return;modal('Search students',searchInput('globalQuery','Name, student ID, phone or batch','globalResults()')+'<div class="search-results" id="globalResults"></div>');globalResults()}
 function globalResults(){let q=($('#globalQuery').value||'').trim().toLowerCase(),rows=db.students.filter(s=>[s.name,s.phone,s.batch,studentCode(s)].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,12);$('#globalResults').innerHTML=rows.length?rows.map(s=>'<button class="search-result" onclick="closeModal();openStudentProfile('+s.id+')">'+portrait(s)+'<div><b>'+esc(s.name)+'</b><small>'+esc(studentCode(s))+' · '+display(s.batch)+'</small></div>'+icon('arrow')+'</button>').join(''):emptyState('No matching students','Try a different name or phone number.')}
 function closeMenu(){$('#sidebar').classList.remove('open');$('#mobileShade').classList.remove('show');$('#menu').setAttribute('aria-expanded','false')}
-function go(p){if(!ready)return;if(currentUser.role!=='admin'&&!rolePages().includes(p))p='dashboard';page=p;sendActivity(p);document.querySelectorAll('.nav button[data-page]').forEach(b=>{let active=b.dataset.page===p;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});closeMenu();render();window.scrollTo({top:0,behavior:'instant'})}
+function go(p,keepDate=false){if(!ready)return;if(p==='attendance'&&!keepDate)filterDate=localDate();if(currentUser.role!=='admin'&&!rolePages().includes(p))p='dashboard';page=p;sendActivity(p);document.querySelectorAll('.nav button[data-page]').forEach(b=>{let active=b.dataset.page===p;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});closeMenu();render();window.scrollTo({top:0,behavior:'instant'})}
 function render(){if(!ready)return;completeBatches();
  if(currentUser.role!=='admin'){$('#view').innerHTML=teamView();if(page==='attendance')teamMarks();return}
  if(page==='access'){$('#view').innerHTML=accessView();loadAccess(0);return}
