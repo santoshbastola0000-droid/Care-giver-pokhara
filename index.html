@@ -464,9 +464,22 @@ function transactionTable(list){return table(['Date','Type','Description','Categ
 function editStudent(id){openStudent(db.students.find(s=>s.id===id))}function viewStudent(id){let s=db.students.find(x=>x.id===id);modal('Student Profile','<div class="receipt"><h2><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60">Pokhara Technical Training &amp; Study Center</h2><h3>'+esc(s.name)+'</h3><p><span class="status">'+esc(s.status)+'</span>　STU-'+String(s.id).padStart(4,'0')+'</p>'+[['Phone',s.phone],['Email',s.email],['Gender',s.gender],['Address',s.address],['Batch',s.batch],['Study duration','3 months']].map(x=>'<div class="receipt-line"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div><div class="modal-actions"><button class="btn light" onclick="editStudent('+id+')">Edit Profile</button><button class="btn" onclick="closeModal()">Close</button></div>')}
 function openBatch(b={}){modal(b.id?'Edit Batch':'Create Batch','<form id="batchForm"><div class="form-grid"><div class="form-group full"><label>Batch Name *</label><input name="name" required value="' +esc(b.name||'')+'" placeholder="Batch 2082-02"></div><div class="form-group full"><label>Period *</label><input name="period" required value="' +esc(b.period||'')+'" placeholder="May 2026 – Aug 2026"></div><div class="form-group"><label>Status</label><select name="status"><option>Active</option><option '+(b.status==='Upcoming'?'selected':'')+'>Upcoming</option><option '+(b.status==='Completed'?'selected':'')+'>Completed</option></select></div></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn green">Save Batch</button></div></form>');$('#batchForm').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));if(db.batches.some(x=>x.name===d.name&&x.id!==b.id)){alert('A batch with this name already exists.');return}if(b.id){let oldName=b.name;db.students.filter(x=>x.batch===oldName).forEach(x=>x.batch=d.name);Object.assign(db.batches.find(x=>x.id===b.id),d)}else{let id=Date.now();db.batches.push({id,...d});selectedBatch=id;selectedStudent=null;studentQuery=''}save();closeModal();render();toast('Changes saved successfully.')}}
 function editBatch(id){openBatch(db.batches.find(b=>b.id===id))}function showBatch(id){let b=db.batches.find(x=>x.id===id),ss=db.students.filter(s=>s.batch===b.name);modal(b.name+' · Students',ss.length?studentRows(ss):'<div class="empty">No students enrolled in this batch yet.</div>')}
-function openTransaction(){modal('Add Transaction','<form id="txForm"><div class="tabs" style="margin-bottom:15px"><button type="button" class="active" id="incomeTab" onclick="setTxType(\'Income\')">↗ Income</button><button type="button" id="expenseTab" onclick="setTxType(\'Expense\')">↘ Expense</button></div><input type="hidden" name="type" id="txType" value="Income"><div class="form-grid">'+(db.ledger?accountField():'')+'<div class="form-group full"><label>Description *</label><input name="desc" required placeholder="e.g. Batch 2082-01 Fee"></div><div class="form-group"><label>Amount (रु.) *</label><input name="amount" type="number" min="1" required placeholder="25000"></div><div class="form-group"><label>Date *</label><input name="date" type="date" required value="'+new Date().toISOString().slice(0,10)+'"></div><div class="form-group full"><label>Select Category *</label><select name="category" id="txCategory"><option>Student Fee</option><option>Training</option></select></div></div><div class="notice" id="txNotice">This amount will be added to institute income.</div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn green" id="txSubmit">Add Income</button></div></form>')}
-function setTxType(type){$('#txType').value=type;$('#incomeTab').classList.toggle('active',type==='Income');$('#expenseTab').classList.toggle('active',type==='Expense');$('#txCategory').innerHTML=(type==='Income'?['Student Fee','Training','Other Income']:expenseCats).map(c=>'<option>'+c+'</option>').join('');$('#txNotice').textContent=type==='Income'?'This amount will be added to institute income.':'This amount will be recorded as an institute expense.';$('#txSubmit').textContent='Add '+type}
-document.addEventListener('submit',async e=>{if(e.target.id==='txForm'){e.preventDefault();let d=Object.fromEntries(new FormData(e.target));const id=Date.now();db.transactions.push({id,...d,amount:+d.amount});if(d.type==='Expense'){db.settings=db.settings||{};db.settings.expenseRecordedAt=db.settings.expenseRecordedAt||{};db.settings.expenseRecordedAt[String(id)]=new Date().toISOString()}try{save();await pending;if(failed)throw Error('Save failed');closeModal();render();if(page==='daybook'){ $('#daybookDate').value=d.date;updateDaybook() }toast('Changes saved successfully.')}catch(err){toast('Could not save transaction. Check connection and reload.')}}});
+function openTransaction(){modal('Add Transaction','<form id="txForm"><div class="tabs" style="margin-bottom:15px"><button type="button" class="active" id="incomeTab" onclick="setTxType(\'Income\')">↗ Income</button><button type="button" id="expenseTab" onclick="setTxType(\'Expense\')">↘ Expense</button></div><input type="hidden" name="type" id="txType" value="Income"><div class="form-grid">'+(db.ledger?accountField():'')+'<div class="form-group full"><label>Description *</label><input name="desc" required placeholder="e.g. Batch 2082-01 Fee"></div><div class="form-group"><label>Amount (रु.) *</label><input name="amount" type="number" min="1" required placeholder="25000"></div><div class="form-group"><label>Date *</label><input name="date" type="date" required value="'+localDate()+'"></div><div class="form-group full"><label>Select Category *</label><select name="category" id="txCategory" onchange="syncFeeChoice()"><option>Student Fee</option><option>Training</option></select></div></div><div id="txStudentBox" class="form-group"><label for="txStudent">Student *</label><select id="txStudent"><option value="">Choose student</option>'+db.students.map(s=>'<option value="'+Number(s.id)+'">'+esc(s.name)+' · '+esc(s.batch)+' · '+money(studentFees(s).balance)+' due</option>').join('')+'</select></div><div class="notice" id="txNotice">This amount will be added to institute income.</div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn green" id="txSubmit">Add Income</button></div></form>');syncFeeChoice()}
+function syncFeeChoice(){
+ const fee=$('#txType').value==='Income'&&$('#txCategory').value==='Student Fee';
+ $('#txStudentBox').style.display=fee?'':'none';
+ $('#txStudent').required=fee;$('#txStudent').disabled=!fee;
+}
+function setTxType(type){$('#txType').value=type;$('#incomeTab').classList.toggle('active',type==='Income');$('#expenseTab').classList.toggle('active',type==='Expense');$('#txCategory').innerHTML=(type==='Income'?['Student Fee','Training','Other Income']:expenseCats).map(c=>'<option>'+c+'</option>').join('');$('#txNotice').textContent=type==='Income'?'This amount will be added to institute income.':'This amount will be recorded as an institute expense.';$('#txSubmit').textContent='Add '+type;syncFeeChoice()}
+document.addEventListener('submit',async e=>{if(e.target.id==='txForm'){e.preventDefault();let d=Object.fromEntries(new FormData(e.target));
+if(d.type==='Income'&&d.category==='Student Fee'){
+ const student=db.students.find(x=>x.id===Number($('#txStudent').value));
+ if(!student)return alert('Choose a student.');
+ return postStudentPayment(student,d);
+}
+if(e.target.dataset.saving)return;
+e.target.dataset.saving='yes';
+const id=Date.now();db.transactions.push({id,...d,amount:+d.amount});if(d.type==='Expense'){db.settings=db.settings||{};db.settings.expenseRecordedAt=db.settings.expenseRecordedAt||{};db.settings.expenseRecordedAt[String(id)]=new Date().toISOString()}try{save();await pending;if(failed)throw Error('Save failed');closeModal();render();if(page==='daybook'){ $('#daybookDate').value=d.date;updateDaybook() }toast('Changes saved successfully.')}catch(err){toast('Could not save transaction. Check connection and reload.')}}});
 function completion(day){
  if(!day)return '';
  const [y,m,d]=day.split('-').map(Number);
@@ -678,15 +691,19 @@ function editNotes(id){let s=db.students.find(x=>x.id===id);modal('Student notes
 function editFee(id){let s=db.students.find(x=>x.id===id);modal('Set student fee','<form id="feeForm"><div class="form-group"><label>Total training fee (NPR)</label><input name="total" type="number" min="0" step="1" required value="'+esc(courseFee(s))+'"></div>'+discountInput(s)+'<div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Save fee</button></div></form>');$('#feeForm').onsubmit=e=>{e.preventDefault();let fd=new FormData(e.target);if(+fd.get('discount')>+fd.get('total'))return alert('Discount exceeds fee.');if(db.ledger){s.discount=+fd.get('discount');if(s.feeDue!==fd.get('feeDue'))s.noticeCount=0;s.feeDue=fd.get('feeDue');}s.feeTotal=+fd.get('total');save();closeModal();renderWorkspaceSelection();toast('Changes saved successfully.')}}
 function recordFee(id){let s=db.students.find(x=>x.id===id);modal('Record fee payment','<form id="paymentForm"><div class="form-grid">'+(db.ledger?accountField():'')+'<div class="form-group"><label>Amount (NPR)</label><input name="amount" type="number" min="0.01" step="0.01" required></div><div class="form-group"><label>Payment date</label><input name="date" type="date" required value="'+localDate()+'"></div></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Record payment</button></div></form>');$('#paymentForm').onsubmit=async e=>{
  e.preventDefault();if(failed)return alert('Resolve the save error before entering another payment.');
- const d=Object.fromEntries(new FormData(e.target)),f=studentFees(s);
+ return postStudentPayment(s,Object.fromEntries(new FormData(e.target)));
+}}
+async function postStudentPayment(s,d){
+ if(failed||!ready)return;
+ const f=studentFees(s);
  if(f.set&&+d.amount>f.balance)return alert('Amount exceeds the remaining fee of '+money(f.balance));
  const t={id:Date.now(),account:d.account,studentId:s.id,type:'Income',category:'Student Fee',desc:'Student fee · '+s.name,amount:+d.amount,date:d.date};
  t.receipt={name:s.name,batch:s.batch,account:t.account,date:t.date,amount:t.amount,gross:f.gross,discount:f.discount,paid:Math.round((f.paid+t.amount)*100)/100};
  t.mailStatus=mailEnabled?(s.email?'queued':'missing email'):'off';
  db.transactions.push(t);save();closeModal();await pending;
  if(failed){db.transactions=db.transactions.filter(x=>x!==t);return}
- if(ready){renderWorkspaceSelection();receipt(t.id)}
-}}
+ if(ready){render();if(page==='daybook'){$('#daybookDate').value=d.date;updateDaybook()}receipt(t.id)}
+}
 
 // Shared interface components and accessible line icons.
 const icons={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',layers:'<path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 22v-2a8 8 0 0 1 16 0v2"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',check:'<path d="m5 12 4 4L19 6"/>',card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 8V5a2 2 0 0 1 2-2h14M15 11h6v5h-6a2.5 2.5 0 1 1 0-5Z"/>',exchange:'<path d="M3 7h16l-4-4M21 17H5l4 4M19 7l-4 4M5 17l4-4"/>',chart:'<path d="M3 3v18h18M8 16v-5M13 16V7M18 16V3"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M2 12h3m14 0h3M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/><circle cx="12" cy="12" r="8"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M4 12h4l2-3 3 6 2-3h5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',arrow:'<path d="m9 18 6-6-6-6"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',document:'<path d="M14 2H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9zM14 2v7h7M7 13h10M7 17h7"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',sort:'<path d="M8 4v16m-3-3 3 3 3-3M16 20V4m-3 3 3-3 3 3"/>',pin:'<path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2"/>',camera:'<path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/>',printer:'<path d="M6 8V3h12v5M6 17H3V9h18v8h-3M6 14h12v7H6z"/>'};
@@ -1030,7 +1047,7 @@ function closingFigures(data,day){
   due+=balance;
   const record={name:s.name,batch:s.batch,balance};
   allDebtors.push(record);
-  if((s.feeDue||s.admissionDate)===day){dailyDue+=balance;dailyDebtors.push(record)}
+  if(s.admissionDate===day||s.feeDue===day){dailyDue+=balance;dailyDebtors.push(record)}
  }
  const marks=[...new Map(data.attendance.filter(m=>m.date===day&&['Present','Absent','Late'].includes(m.status)).map(m=>[m.studentId,m])).values()];
  const attendanceCount=status=>marks.filter(m=>m.status===status).length;
@@ -1044,6 +1061,12 @@ function closingFigures(data,day){
   if(!batches.has(name))batches.set(name,{name,admissions:0,present:0,late:0,absent:0,fees:0,pending:0});
   return batches.get(name);
  }
+ const enrolled=new Map();
+ for(const s of data.students){
+  if(s.admissionDate>day)continue;
+  const key=s.batch||'Unassigned';
+  enrolled.set(key,(enrolled.get(key)||0)+1);
+ }
  const createdBatches=(data.batches||[]).filter(b=>npDay(b.id)===day);
  for(const b of createdBatches)group(b.name);
  for(const s of admitted)group(s.batch).admissions++;
@@ -1053,7 +1076,7 @@ function closingFigures(data,day){
  for(const t of dailyTransactions)if(t.type==='Income'&&t.category==='Student Fee'){
   fees+=cents(t.amount);group(byStudent.get(t.studentId)).fees+=cents(t.amount);
  }
- return {a,income,expense,unknown,unknownNet,due,missing,openings,admitted,enquiries,dailyTransactions,fees,createdBatches,batchRows:[...batches.values()],
+ return {a,income,expense,unknown,unknownNet,due,missing,openings,admitted,enquiries,dailyTransactions,fees,createdBatches,enrolled,batchRows:[...batches.values()].map(g=>({...g,enrolled:enrolled.get(g.name)||0})),
  admissions:admitted.length,leads:enquiries?.length,
  dailyDue,dailyDebtors,allDebtors,marks,present:attendanceCount('Present'),late:attendanceCount('Late'),absent:attendanceCount('Absent')};
 }
@@ -1076,7 +1099,7 @@ function closingBody(data,day,compact){
  const names=new Map(data.students.map(s=>[s.id,s]));
  const marks=state=>r.marks.filter(m=>m.status===state).map(m=>{const s=names.get(m.studentId);return [s?.name||'Unknown student',s?.batch||'Unassigned']});
  const account=x=>[['Opening',fmt(x.open)],['Income',fmt(x.income)],['Expenses',fmt(x.expense)],['Net transfers',fmt(x.transfer)]];
- const detail=r.batchRows.map((g,i)=>row('batch'+i,g.name,g.admissions+' new · '+(g.present+g.absent+g.late)+' marked',[['New admissions',g.admissions],['Present',g.present],['Late',g.late],['Absent',g.absent],['Fees received',fmt(g.fees)],['Due this day',fmt(g.pending)]])).join('');
+ const detail=r.batchRows.map((g,i)=>row('batch'+i,g.name,g.enrolled+' students · '+g.admissions+' new',[['New admissions',g.admissions],['Attendance marked',g.present+g.absent+g.late],['Present',g.present],['Late',g.late],['Absent',g.absent],['Fees received',fmt(g.fees)],['Pending fees',fmt(g.pending)]])).join('');
  return `<section class="crPanel">
  <header><div><small>${esc(title)}</small><h3 class="crPrintDate">Daily Closing Report · ${date}</h3><h3 class="crDisplayDate">${new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})} · ${date.slice(4).trim()}</h3></div><span>Last synced ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kathmandu"})} NPT</span></header>
  <div class="crBoxes">${[['Total Income',r.income],['Total Expenses',r.expense],['Net income',r.income-r.expense],['Closing Cash',cash.close]].map(([name,value])=>`<div><span>${name}</span><strong>${fmt(value)}</strong></div>`).join('')}</div>
@@ -1084,10 +1107,10 @@ function closingBody(data,day,compact){
  ${group('Admissions & enquiries','users')}
  ${row('admit','New Admissions',r.admissions,r.admitted.map(s=>[s.name,s.batch||'Unassigned']),'','By admission date')}
  ${row('enquiry','New Enquiries',r.leads??'Unavailable',(r.enquiries||[]).map(e=>[e.name,e.source||'—']))}
- ${row('batch','New Batches',r.createdBatches.length,r.createdBatches.map(b=>[b.name,b.period||'—']))}
+ ${row('batch','New Batches',r.createdBatches.length,r.createdBatches.map(b=>[b.name,(r.enrolled.get(b.name)||0)+' students']))}
  ${group('Fees','card')}
  ${row('collected','Fees received',fmt(r.fees),r.dailyTransactions.filter(t=>t.type==='Income'&&t.category==='Student Fee').map(t=>[names.get(t.studentId)?.name||t.desc,money(t.amount)]),'crIn','Included in total income')}
- ${row('pending','Pending Fees',fmt(r.dailyDue),debt(r.dailyDebtors),'crDue','Due on this date')}
+ ${row('pending','Pending Fees',fmt(r.dailyDue),debt(r.dailyDebtors),'crDue','New admissions or fees due this day')}
  ${row('overall','Total pending fees',fmt(r.due),debt(r.allDebtors),'','All outstanding balances through this date')}
  ${group('Attendance','calendar')}
  ${row('present','Present Students',r.present,marks('Present'),'crIn')}
@@ -1105,7 +1128,7 @@ function closingBody(data,day,compact){
  ${!compact&&detail?group('Batch activity','layers')+detail:''}
  </tbody></table></div>
  ${notes.length?`<aside><b>Check records</b>${notes.map(t=>`<div>${esc(t)}</div>`).join('')}${r.missing?`<details><summary style="cursor:pointer;padding:8px 0">View students missing admission dates</summary>${data.students.filter(s=>!s.admissionDate).map(s=>`<div>${esc(s.name)} · ${esc(s.batch||'Unassigned')}</div>`).join('')}</details>`:''}</aside>`:''}
- <footer>Pending fees use the fee due date or, if missing, the admission date. Balances reflect current fee plans. Transfers are excluded from income and expenses.</footer></section>`;
+ <footer>Pending fees include unpaid balances of new admissions and students due on this date, counted once per student. Balances reflect current fee plans. Transfers are excluded from income and expenses.</footer></section>`;
 }
 function toggleClosingRow(button){
  const tr=document.getElementById(button.getAttribute('aria-controls'));
@@ -1243,7 +1266,7 @@ setInterval(closingReminder,30000);
 document.addEventListener('visibilitychange',closingReminder);
 function daybookPage(){head('Day Book','Daily financial records');return pageHeading('Day Book','Review income and expenses by date, month and year.')+'<section class="panel"><h3>Add transaction</h3><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><button type="button" class="btn green small" style="width:auto;min-height:32px;padding:6px 10px;font-size:12px" onclick="daybookAdd(true)">+ Add Income</button><button type="button" class="btn small" style="width:auto;min-height:32px;padding:6px 10px;font-size:12px;background:#c53b3b;color:#fff;border-color:#c53b3b" onclick="daybookAdd(false)">+ Add Expense</button><button type="button" class="btn ghost small" style="width:auto;min-height:32px;padding:6px 10px;font-size:12px" onclick="daybookFee()">+ Student Fee</button></div></section>'+daybook()}
 function daybookSelectedDate(){return $('#daybookMode')?.value==='daily'?($('#daybookDate')?.value||localDate()):localDate()}
-function daybookAdd(income){const date=daybookSelectedDate();openTransaction();if(!$('#txForm'))return;setTxType(income?'Income':'Expense');$('#txForm [name=date]').value=date;if(income)$('#txCategory').innerHTML='<option>Training</option><option>Other Income</option>'}
+function daybookAdd(income){const date=daybookSelectedDate();openTransaction();if(!$('#txForm'))return;setTxType(income?'Income':'Expense');$('#txForm [name=date]').value=date;if(income)$('#txCategory').innerHTML='<option>Training</option><option>Other Income</option>';syncFeeChoice()}
 function daybookFee(){const date=daybookSelectedDate();modal('Select student','<div class="form-group"><label>Student</label><select id="daybookStudent">'+db.students.map(s=>'<option value="'+esc(String(s.id))+'">'+esc(s.name)+' · '+money(studentFees(s).balance)+' due</option>').join('')+'</select></div><button type="button" class="btn" id="daybookPay">Continue</button>');$('#daybookPay').onclick=()=>{const student=db.students.find(s=>String(s.id)===$('#daybookStudent').value);if(!student)return;recordFee(student.id);$('#paymentForm [name=date]').value=date}}
 function daybook(){return '<section class="panel"><div class="panel-head"><div><h3>Day Book</h3><p>Daily, monthly and yearly income and expenses</p></div></div><div class="toolbar"><select id="daybookMode" class="field" onchange="updateDaybook(true)"><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select><input class="field" id="daybookDate" type="date" value="'+localDate()+'" onchange="updateDaybook()"></div><div id="daybookResults">'+daybookRows('daily',localDate())+'</div></section>'}
 function daybookRows(mode,period){const length=mode==='daily'?10:mode==='monthly'?7:4;const list=db.transactions.filter(t=>String(t.date||'').slice(0,length)===period);const groups=new Map();for(const t of list){const key=String(t.date).slice(0,mode==='yearly'?7:10);const g=groups.get(key)||{income:0,expense:0};if(t.type==='Income')g.income+=Number(t.amount||0);if(t.type==='Expense')g.expense+=Number(t.amount||0);groups.set(key,g)}const income=list.filter(t=>t.type==='Income').reduce((n,t)=>n+Number(t.amount||0),0),expense=list.filter(t=>t.type==='Expense').reduce((n,t)=>n+Number(t.amount||0),0);return '<div class="stats">'+stat('Total Income',money(income),'chart',period)+stat('Expenses',money(expense),'wallet',period)+stat('Net income',money(income-expense),'card',period)+'</div>'+daybookStudentAnalysis(list,period,mode)+table(['Date / period','Income','Expenses','Net'],[...groups.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([k,g])=>'<tr><td>'+esc(k)+'</td><td>'+money(g.income)+'</td><td>'+money(g.expense)+'</td><td>'+money(g.income-g.expense)+'</td></tr>').join(''))+'<h3>Transaction details</h3>'+transactionTable(newest(list))}
