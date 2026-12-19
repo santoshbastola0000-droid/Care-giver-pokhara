@@ -573,22 +573,45 @@ function filterTx(){let q=$('#txSearch').value.toLowerCase(),month=$('#txMonth')
 function reports(){head('Reports','Performance reports');let {income,expense}=transactionTotals(),marked=db.attendance.length;return pageHeading('Reports','Review enrollment, attendance and financial performance.',btn('Print report','window.print()','ghost','printer'))+'<div class="stats">'+stat('Total students',db.students.length,'users','All records')+stat('Graduated',db.students.filter(s=>s.status==='Graduated').length,'check','Completed training')+stat('Attendance records',marked,'calendar','All recorded days')+stat('Net income',money(income-expense),'wallet','Calculated from transactions')+'</div><div class="grid2 equal"><section class="panel"><div class="panel-head"><h3>Batch enrollment</h3></div>'+table(['Batch','Students','Status'],db.batches.map(b=>'<tr><td><b>'+esc(b.name)+'</b></td><td>'+db.students.filter(s=>s.batch===b.name).length+'</td><td><span class="status '+stain(b.status)+'">'+esc(b.status)+'</span></td></tr>').join(''))+'</section><section class="panel"><div class="panel-head"><h3>Attendance summary</h3></div>'+table(['Status','Records'],['Present','Absent','Late'].map(v=>'<tr><td>'+v+'</td><td>'+db.attendance.filter(a=>a.status===v).length+'</td></tr>').join(''))+'</section></div><div class="grid2 equal"><section class="panel"><div class="panel-head"><h3>Financial summary</h3></div>'+detail([['Total income',money(income)],['Total expenses',money(expense)],['Net balance',money(income-expense)]])+'</section><section class="panel"><div class="panel-head"><h3>Expense breakdown</h3></div>'+expenseBars(expense)+'</section></div>'}
 function devicesPanel(){
  if(currentUser?.role!=='admin')return '';
- return '<section class="panel" style="margin-bottom:18px"><div class="panel-head"><div><h3>Devices</h3><p>Signed-in devices · Nepal time</p></div>'+btn('Refresh','loadDevices()','light small')+'</div><div class="form-group" style="margin-bottom:16px"><label for="deviceModel">This device · Model name</label><input id="deviceModel" maxlength="60" autocomplete="off" placeholder="e.g. iPhone 12 Pro Max" value="'+esc(localModel)+'"><small>iPhone Settings → General → About → Model Name</small><div>'+btn('Save model','saveDeviceModel(this)','light small')+'</div></div><div id="settingsDevices" aria-live="polite"></div></section>';
+ return '<section class="panel" style="margin-bottom:18px"><div class="panel-head"><div><h3>Devices</h3><p>Nepal time · Refreshes every 30 seconds</p></div>'+btn('Refresh','loadDevices()','light small')+'</div><div class="form-group" style="margin-bottom:16px"><label for="deviceModel">This device · Model name</label><input id="deviceModel" maxlength="60" autocomplete="off" placeholder="e.g. iPhone 12 Pro Max" value="'+esc(localModel)+'"><small>iPhone Settings → General → About → Model Name</small><div>'+btn('Save model','saveDeviceModel(this)','light small')+'</div></div><div id="settingsDevices" aria-live="polite"></div></section>';
 }
-async function loadDevices(){
+setInterval(()=>{
+ if(ready&&!document.hidden&&$('#settingsDevices'))loadDevices(undefined,true);
+},30000);
+function deviceStatus(s){
+ if(s.presence==='active')return '<b style="color:#08764a">● Active now</b>';
+ if(s.presence==='idle')return '<b style="color:#925800">● Recently connected</b>';
+ return s.presence==='away'?'Signed in · Away':'Signed in';
+}
+function useDuration(s){
+ const n=Number(s.seconds);
+ return s.seconds==null||!Number.isFinite(n)?'—':Math.floor(n/60)+'m '+n%60+'s';
+}
+function loginHistory(history,offset,more){
+ const rows=history.map(s=>'<tr><td>'+esc(s.username)+'<br>'+deviceLabel(s.device,s.model)+'</td><td>'+nepalTime(s.started)+'</td><td>'+nepalTime(s.last_active)+'<br>Seen · '+nepalTime(s.seen)+'</td><td>'+useDuration(s)+'</td><td>'+(s.ended?'Logged out<br>'+nepalTime(s.ended):s.signed_in===true?'Signed in':s.signed_in===false?'Session ended':'No logout recorded')+'</td></tr>').join('');
+ return '<h3 style="margin-top:22px">Login history · Last 30 days</h3><p>One row per login, including old devices.</p>'+
+ table(['Account / device','Logged in','Last active / seen','Active time','Session'],rows)+
+ (offset?btn('Newer','loadDevices('+(offset-20)+')','light small'):'')+
+ (more?btn('Older','loadDevices('+(offset+20)+')','light small'):'');
+}
+async function loadDevices(offset,background=false){
  const panel=$('#settingsDevices');
  if(!panel||currentUser?.role!=='admin')return;
  const key=panel.dataset.key=String(Number(panel.dataset.key||0)+1);
  const local='<p><b>This device</b> · '+deviceLabel(navigator.userAgent,localModel)+' · '+esc(currentUser.username)+'</p>';
- panel.innerHTML=local+'<p>Checking other sessions…</p>';
+ offset=offset??Number(panel.dataset.offset||0);
+ if(!background)panel.innerHTML=local+'<p>Checking other sessions…</p>';
  try{
- const {sessions}=await request('GET',undefined,'/activity');
+ const {sessions,history=[],more}=await request('GET',undefined,'/activity?offset='+offset);
  if(!panel.isConnected||panel.dataset.key!==key)return;
+ panel.dataset.offset=String(offset);
+ const scroll=panel.querySelector('.table-wrap')?.scrollLeft||0;
  const cards=sessions.slice().sort((a,b)=>Number(b.current_session)-Number(a.current_session)).map(s=>
  '<article style="padding:14px;border:1px solid #dce5f2;border-radius:12px;overflow-wrap:anywhere"><strong>'+deviceLabel(s.device||(s.current_session?navigator.userAgent:''),s.current_session?localModel:s.model)+'</strong>'+
  (s.current_session?' <span class="status">This device</span>':'')+
- '<p>'+esc(s.username)+' · '+esc(roles[s.role])+'</p><div style="font-size:13px;line-height:1.8">Signed in · '+nepalTime(s.created_at)+'<br>Last seen · '+nepalTime(s.seen)+'<br>Expires · '+nepalTime(s.expires_at)+'<br>'+networkInfo(s)+'</div></article>').join('');
- panel.innerHTML='<p>'+sessions.filter(s=>s.role==='admin').length+' admin sessions · '+sessions.length+' total, including idle sessions</p><div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">'+cards+'</div>';
+ '<p>'+esc(s.username)+' · '+esc(roles[s.role])+'</p>'+deviceStatus(s)+'<div style="font-size:13px;line-height:1.8">Logged in · '+nepalTime(s.created_at)+'<br>Last active · '+nepalTime(s.last_active)+'<br>Active time · '+useDuration(s)+'<br>Last seen · '+nepalTime(s.seen)+'<br>Expires · '+nepalTime(s.expires_at)+'<br>'+networkInfo(s)+'</div></article>').join('');
+ panel.innerHTML='<p><b>'+sessions.length+' signed in</b> · Updated '+nepalTime(Date.now())+'</p><p>Active now means a recent activity report. Active time is estimated.</p><div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">'+cards+'</div>'+loginHistory(history,offset,more);
+ if(background)panel.querySelector('.table-wrap').scrollLeft=scroll;
  }catch(e){
  if(panel.isConnected&&panel.dataset.key===key)panel.innerHTML=local+'<p role="status">'+([401,403].includes(e.status)?'Sign in again as admin.':!tracking||e.status===404?'Only this browser is shown. Update the Caregiver VPS to list all signed-in devices.':'Other sessions unavailable. Try Refresh.')+'</p>';
  }
