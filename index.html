@@ -183,6 +183,21 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 .crFrame .crTable .crDue td:last-child{color:#954e02}
 @media(max-width:650px){.crBoxes{grid-template-columns:1fr 1fr;padding:9px;gap:7px}.crBoxes>div{padding:10px}.crBoxes strong{font-size:16px}.crFrame{padding:0 8px 10px}.crFrame .crTable tr>:is(th,td){padding:10px 6px;font-size:12px}.crFrame .crTable tr>.crIndex,.crFrame .crTable thead tr th:first-child{padding:6px 1px;font-size:10px}.crFrame .crTable small{font-size:10px}.crFrame .crTable thead tr th{font-size:11px}.rbPanel .rbTable tr>:is(th,td){padding:10px 2px}}
 @media print{.crFrame .crTable tr>:is(th,td),.rbPanel .rbTable tr>:is(th,td){padding:3px 6px;font-size:10px}.crBoxes{padding:6px 16px}.crBoxes>div{padding:6px}.crBoxes strong{font-size:14px}.crFrame .crTable thead tr th{color:#143859;background:#eee}.crFrame .crTable small{display:inline;margin-left:6px}}
+</style><style>
+.dateTop{gap:12px}.crDateBar,.crPicker,.crPicker label,.crShort{display:flex;align-items:center}
+.crDateBar{gap:12px;flex-wrap:wrap}.crPicker{border:1px solid #cbd8e8;background:white;border-radius:12px;overflow:hidden}
+.crPicker label{position:relative;gap:10px;padding:9px 16px;border-inline:1px solid #dae3ef;cursor:pointer;margin:0}
+.crPicker label:focus-within{outline:2px solid #225dbd;outline-offset:-2px}
+.crPicker .icon{color:#1452aa;width:21px;height:21px}
+.crPicker strong,.crPicker small{display:block;line-height:1.4}.crPicker strong{font-size:15px}.crPicker small{font-weight:500;font-size:11px}
+.crPicker input[type=date]{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer;min-width:0}
+.crPicker input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.crPicker button,.crShort button{border:0;background:transparent;cursor:pointer;color:#134f9c;font:inherit;font-weight:600}
+.crPicker button{font-size:23px;width:40px;height:54px}.crPicker button:disabled{color:#b7c3d0;cursor:default}
+.crShort{gap:4px}.crShort button{font-size:12px;padding:9px;border-radius:8px}.crShort button[aria-pressed=true]{background:#dceafe}
+.crPrintDate{display:none}#rbHint{margin-left:auto;color:#526880;font-size:12px}
+@media(max-width:760px){.dateTop{display:grid;grid-template-columns:1fr auto;gap:8px}.crDateBar{display:contents}.crPicker{grid-column:1/-1;width:100%}.crPicker label{flex:1;justify-content:center}.dateTop .crActions{width:auto;gap:4px}.dateTop .crActions .btn,.crShort button{font-size:11px;padding:8px 6px;min-height:32px}#rbHint{display:none}}
+@media print{.dateTop,.crDisplayDate{display:none!important}.crPrintDate{display:block}}
 </style></head>
 <body><section class="login-screen" id="loginScreen" aria-labelledby="loginTitle"><div class="login-card">
 <div class="login-brand"><div class="logo" id="loginLogo" aria-hidden="true"><img src="./institute-logo.webp" alt="" width="60" height="60"></div><div><b>Pokhara Technical Training &amp; Study Center</b><small>Pokhara, Nepal</small></div></div>
@@ -1063,7 +1078,7 @@ function closingBody(data,day,compact){
  const account=x=>[['Opening',fmt(x.open)],['Income',fmt(x.income)],['Expenses',fmt(x.expense)],['Net transfers',fmt(x.transfer)]];
  const detail=r.batchRows.map((g,i)=>row('batch'+i,g.name,g.admissions+' new · '+(g.present+g.absent+g.late)+' marked',[['New admissions',g.admissions],['Present',g.present],['Late',g.late],['Absent',g.absent],['Fees received',fmt(g.fees)],['Due this day',fmt(g.pending)]])).join('');
  return `<section class="crPanel">
- <header><div><small>${esc(title)}</small><h3>${date}</h3></div><span>Updated ${nepalTime(Date.now()).split(', ').pop()} NPT</span></header>
+ <header><div><small>${esc(title)}</small><h3 class="crPrintDate">Daily Closing Report · ${date}</h3><h3 class="crDisplayDate">${new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})} · ${date.slice(4).trim()}</h3></div><span>Last synced ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kathmandu"})} NPT</span></header>
  <div class="crBoxes">${[['Total Income',r.income],['Total Expenses',r.expense],['Net income',r.income-r.expense],['Closing Cash',cash.close]].map(([name,value])=>`<div><span>${name}</span><strong>${fmt(value)}</strong></div>`).join('')}</div>
  <div class="crFrame"><table class="crTable" aria-label="Daily Closing Report"><colgroup><col style="width:10%"><col style="width:52%"><col style="width:38%"></colgroup><thead><tr><th scope="col">S.N.</th><th scope="col">Description</th><th scope="col">Count / Amount</th></tr></thead><tbody>
  ${group('Admissions & enquiries','users')}
@@ -1154,12 +1169,33 @@ function reportMode(running,day){
  field.dataset.mode=running?'running':'daily';
  $('#rbDaily').setAttribute('aria-pressed',String(!running));
  $('#rbRunning').setAttribute('aria-pressed',String(running));
- $('#rbHint').textContent=running?'Month through selected date · All amounts in NPR':'Tap a › row for details · Updates every minute';
+ $('#rbHint').textContent=running?'Month to selected date · NPR':'Select a row for details';
  loadClosing();
 }
 function closingPage(){
  head('Daily Closing Report','Finance');
- return '<div class="crTop"><div><h1>Daily Closing Report</h1><small id="rbHint">Tap a › row for details · Updates every minute</small></div><div class="crActions"><input aria-label="Report date" type="date" class="field" id="closingDay" data-today="'+localDate()+'" max="'+localDate()+'" value="'+localDate()+'" onchange="loadClosing()">'+btn('Refresh','loadClosing()','light small')+btn('Print / PDF','window.print()','small')+'</div></div><div class="rbModes"><button id="rbDaily" aria-pressed="true" onclick="reportMode(false)">Daily Report</button><button id="rbRunning" aria-pressed="false" onclick="reportMode(true)">Running Balance</button></div><div id="closingResults"></div>';
+ const today=localDate();
+ return `<div class="crTop dateTop"><div class="crDateBar">
+ <div class="crPicker"><button aria-label="Previous day" onclick="shiftClosing(-1)">‹</button>
+ <label for="closingDay">${icon('calendar')}<span><small>Report date</small><strong id="crSelected"></strong></span><input aria-label="Report date" type="date" id="closingDay" data-today="${today}" max="${today}" value="${today}" onchange="loadClosing()"></label>
+ <button id="crNext" aria-label="Next day" onclick="shiftClosing(1)">›</button></div>
+ <div class="crShort"><button id="crYesterday" onclick="shiftClosing('yesterday')">Yesterday</button><button id="crToday" onclick="shiftClosing('today')">Today</button></div></div>
+ <div class="crActions">${btn('Refresh','loadClosing()','light small')}${btn('Print / PDF','window.print()','small')}</div></div>
+ <div class="rbModes"><button id="rbDaily" aria-pressed="true" onclick="reportMode(false)">Daily Report</button><button id="rbRunning" aria-pressed="false" onclick="reportMode(true)">Running Balance</button><small id="rbHint">Select a row for details</small></div><div id="closingResults"></div>`;
+}
+function shiftClosing(step){
+ const field=$('#closingDay'),today=localDate();
+ const next=step==='today'?today:step==='yesterday'?smartPrevious(today):new Date(Date.parse(field.value||today)+step*86400000).toISOString().slice(0,10);
+ field.value=next>today?today:next;loadClosing();
+}
+function syncClosingDate(){
+ const field=$('#closingDay');if(!field)return;
+ const today=localDate();field.max=today;
+ if(!field.value||field.value>today)field.value=today;
+ $('#crSelected').textContent=new Date(field.value+'T00:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
+ $('#crNext').disabled=field.value>=today;
+ $('#crToday').setAttribute('aria-pressed',String(field.value===today));
+ $('#crYesterday').setAttribute('aria-pressed',String(field.value===smartPrevious(today)));
 }
 function refreshClosingReport(){
  if(!ready||document.hidden||currentUser?.role!=='admin')return;
@@ -1176,6 +1212,7 @@ function refreshClosingReport(){
 setInterval(refreshClosingReport,60000);
 document.addEventListener('visibilitychange',refreshClosingReport);
 async function loadClosing(background=false){
+ syncClosingDate();
  const box=$('#closingResults');if(!box||!ready||currentUser?.role!=='admin')return;
  const day=$('#closingDay')?.value||localDate(),key=box.dataset.seq=String(Number(box.dataset.seq||0)+1);
  if(day>localDate()){box.textContent='Choose today or an earlier date.';return}
