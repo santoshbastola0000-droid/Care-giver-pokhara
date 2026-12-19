@@ -76,6 +76,41 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 .smartBox button:hover,.smartTile:hover{background:#f1f8ff;box-shadow:inset 0 0 0 1px #7eaed4}
 .smartBox p{font-size:12px;color:#52657a;line-height:1.5}
 @media(max-width:650px){.smartTiles{gap:6px}.smartTile{padding:10px 7px;border-radius:11px}.smartTile span,.smartTile small,.smartLine small{font-size:10px}.smartTile strong{font-size:14px}.panel.smartBox{padding:10px}.smartBox .smartLine{font-size:11px;padding:10px 2px;gap:3px;grid-template-columns:1.2fr 1fr 1fr .95fr}}
+</style><style>
+.desk{--line:#e3e9f0;--ink:#183453;--blue:#104eab;color:var(--ink)}
+.desk .welcome{margin-bottom:14px}.desk .smartTile{display:flex;flex-direction:column;align-items:stretch;padding:16px 20px;border:0;border-radius:16px}
+.desk .smartTile span{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.desk .smartTile i{margin-left:auto;font-style:normal}.desk .smartTile strong{font-size:27px;margin:9px 0 6px}
+.desk .smartTile small{opacity:.9}.desk .icon{width:18px;height:18px;flex:none}
+.deskGrid{display:grid;grid-template-columns:minmax(0,2.12fr) minmax(260px,1fr);gap:16px;margin-bottom:16px}
+.desk .panel{margin:0;border-radius:16px;padding:18px;min-width:0}
+.desk .smartBox .panel-head{margin-bottom:12px}.desk .smartBox .smartLine{padding:11px 8px;font-size:13px}
+.desk .smartLine b{color:#114faa}.desk .smartHead{border-radius:8px 8px 0 0}
+.desk .smartLine:nth-child(5){background:#edf8f5;font-weight:700;color:#14614d}
+.deskSide{display:grid;gap:12px;align-content:start}
+.deskShort,.deskCounts{display:flex;gap:10px;margin-bottom:16px}
+.deskShort button,.deskClosing,.deskTask,.deskCounts button,.deskWarn{font:inherit;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink);background:white;border:1px solid var(--line);border-radius:11px;padding:12px;display:flex;align-items:center;justify-content:center;gap:8px;flex:1}
+.deskShort button:nth-child(2){color:#087456}.deskShort button:nth-child(3){color:#b63141}
+.deskShort button:hover,.deskTask:hover,.deskCounts button:hover{background:#edf5ff}
+.desk .deskTask{width:100%;padding:13px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:500}
+.deskTask b{margin-left:auto;color:var(--blue);background:#ebf3ff;border-radius:8px;padding:3px 9px}
+.desk .deskWarn{background:#fff7e6;color:#834305;border:0;width:100%;margin:0 0 14px;font-size:12px;flex-wrap:wrap;padding:9px}
+.deskCounts{margin:14px 0 10px}.deskCounts button{display:block;text-align:left;font-size:12px;color:#506783;font-weight:500}
+.deskCounts b{display:block;font-size:24px;color:var(--ink);margin:5px 0}
+.deskMeter{height:6px;background:#e6eef6;border-radius:6px;margin:15px 0 6px}.deskMeter span{display:block;height:100%;background:#0b9577;border-radius:6px}
+.deskSide small{color:#52657a}.desk .deskClosing{background:#134ca2;color:white;padding:16px}
+.desk .deskMore,.desk #closingSummary{margin-bottom:16px}.deskMore summary{cursor:pointer;font-weight:650}
+@media(max-width:1050px){.deskGrid{grid-template-columns:1fr}.deskSide{grid-template-columns:1fr 1fr}.deskClosing{grid-column:1/-1}}
+@media(max-width:650px){
+.desk .welcome{display:flex;flex-wrap:wrap;gap:8px}.desk .welcome h1{font-size:19px}.desk .welcome .muted{font-size:11px}
+.desk .heading-actions{display:flex;gap:5px}.desk .heading-actions .btn{padding:7px 9px;min-height:32px;font-size:11px}
+.desk .smartTiles{gap:6px;margin-bottom:10px}.desk .smartTile{padding:12px 8px;border-radius:12px}
+.desk .smartTile span{font-size:11px;gap:2px}.desk .smartTile .icon,.desk .smartTile i{display:none}
+.desk .smartTile strong{font-size:clamp(13px,3.7vw,18px);margin:7px 0}.desk .smartTile small{font-size:10px}
+.deskShort{gap:5px;margin-bottom:10px}.deskShort button{flex-direction:column;font-size:11px;padding:9px 2px;gap:4px}
+.desk .panel{padding:12px}.desk .smartBox .smartLine{font-size:12px;padding:10px 1px}
+.deskSide{grid-template-columns:1fr}.desk .smartBox p{font-size:11px}.desk .deskWarn{gap:3px;font-size:11px}
+}
 </style></head>
 <body><section class="login-screen" id="loginScreen" aria-labelledby="loginTitle"><div class="login-card">
 <div class="login-brand"><div class="logo" id="loginLogo" aria-hidden="true"><img src="./institute-logo.webp" alt="" width="60" height="60"></div><div><b>Pokhara Technical Training &amp; Study Center</b><small>Pokhara, Nepal</small></div></div>
@@ -373,8 +408,8 @@ setInterval(refreshBatchDay,60000);
 document.addEventListener('visibilitychange',refreshBatchDay);
 function needsCall(e){return e.status==='Interested'&&e.follow&&e.follow<=localDate()}
 function reminders(){
- const calls=(db.enquiries||[]).filter(needsCall),soon=db.students.filter(s=>{let days=(Date.parse(completion(s.admissionDate))-Date.parse(localDate()))/86400000;return s.status==='Active'&&days>=0&&days<=7});
- return (calls.length?'<div class="notice">'+btn(calls.length+' follow-ups due','go(\'enquiries\')','light small')+'</div>':'')+(soon.length?'<section class="panel" style="padding:16px;margin-bottom:16px"><b>Course completions within 7 days</b>'+soon.map(s=>'<div class="receipt-line">'+btn(esc(s.name),'openStudentProfile('+s.id+')','ghost small')+'<span>'+completion(s.admissionDate)+'</span></div>').join('')+'</section>':'');
+ const soon=db.students.filter(s=>{let days=(Date.parse(completion(s.admissionDate))-Date.parse(localDate()))/86400000;return s.status==='Active'&&days>=0&&days<=7});
+ return (soon.length?'<section class="panel" style="padding:16px;margin-bottom:16px"><b>Course completions within 7 days</b>'+soon.map(s=>'<div class="receipt-line">'+btn(esc(s.name),'openStudentProfile('+s.id+')','ghost small')+'<span>'+completion(s.admissionDate)+'</span></div>').join('')+'</section>':'');
 }
 function enquiries(){
  head('Enquiries','Admission follow-up');
@@ -534,14 +569,14 @@ function smartDay(day){
 const smartMetrics=[['income','Income','money'],['expense','Expenses','money'],['net','Net income','money'],['collected','Fees received','money'],['admissions','Admissions'],['leads','Enquiries'],['rate','Attendance','percent'],['absent','Absent']];
 function smartCompare(today,yesterday){
  const label=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
- return '<section class="panel smartBox" data-day="'+today.day+'"><div class="panel-head"><div><h3>Today vs yesterday</h3><p>Nepal time · Today so far compared with the full previous day</p></div></div>'+
+ return '<section class="panel smartBox" data-day="'+today.day+'"><div class="panel-head"><div><h3>Today vs yesterday</h3><p>NPR · Today so far vs all of yesterday</p></div></div>'+
  '<div class="smartLine smartHead"><span>Activity</span><span>Today<small>'+label(today.day)+'</small></span><span>Yesterday<small>'+label(yesterday.day)+'</small></span><span>Change</span></div>'+
  smartMetrics.map(([key,title,unit],i)=>{
  const a=today[key],b=yesterday[key],diff=a==null||b==null?null:Math.round((a-b)*100)/100;
  const show=(v,delta=false)=>v==null?'—':(delta&&v>0?'+':'')+(unit==='money'?(v/100).toLocaleString('en-IN'):v+(unit==='percent'?(delta?' pp':'%'):''));
  const color=diff===null||!diff?'#65758a':(diff>0)!==['expense','absent'].includes(key)?'#087258':'#b63735';
  return '<button type="button" class="smartLine" onclick="smartDetails('+i+',this.closest(&quot;section&quot;).dataset.day)"><span>'+title+' ›</span><b>'+show(a)+'</b><span>'+show(b)+'</span><span style="color:'+color+'">'+show(diff,true)+'</span></button>';
- }).join('')+'<p>Amounts in NPR · Fees are included in income. Attendance counts present and late students out of marked records. pp = percentage points. — = no records.</p></section>';
+ }).join('')+'<p>Fees are included in income. Tap a row for details. pp = percentage points. — = no data.</p></section>';
 }
 function smartDetails(i,day){
  const [key,title]=smartMetrics[i];
@@ -589,17 +624,25 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)smartRefre
 function dashboard(){
  head('Dashboard','Institute overview');
  const d=localDate(),r=smartDay(d),prior=smartDay(smartPrevious(d));
- const card=(label,value,hint,action)=>'<button class="smartTile" onclick="'+action+'"><span>'+label+' ↗</span><strong>'+value+'</strong><small>'+hint+'</small></button>';
+ const card=(label,value,hint,action,glyph)=>'<button class="smartTile" onclick="'+action+'"><span>'+icon(glyph)+label+' <i>↗</i></span><strong>'+value+'</strong><small>'+hint+'</small></button>';
+ const change=(v,w)=>v===w?'Same as yesterday':(v>w?'+':'−')+money(Math.abs(v-w)/100)+' vs yesterday';
+ const calls=(db.enquiries||[]).filter(needsCall).length;
+ const task=(name,count,action)=>'<button class="deskTask" onclick="'+action+'">'+name+'<b>'+count+'</b> ›</button>';
  const active=db.students.filter(s=>s.status==='Active').length,groups=db.batches.filter(b=>b.status==='Active').length;
  const stock=stockItems().filter(x=>invState(x).available<=x.minimum).length;
  const totals=transactionTotals();
- return pageHeading('Dashboard','<span id="smartTime">'+smartTime()+'</span>',btn('Refresh','smartRefresh(true)','light small')+btn('Add student','addStudent()','','plus'))+
- '<div class="smartTiles">'+card('Cash in hand',money(r.a['Petty Cash'].close/100),'Through today',"go('closing')")+card('Bank balance',money(r.a.Bank.close/100),'Through today',"go('closing')")+card('Pending fees',money(r.due/100),'Current fee plans','showFeeBalances(localDate())')+'</div>'+
- (r.unknown||r.openings.size<2?'<p class="notice">'+(r.unknown?r.unknown+' unassigned entries excluded from balances. ':'')+(r.openings.size<2?'Missing opening balances start at zero. ':'')+btn('Check accounts',"go('finance')",'light small')+'</p>':'')+
- smartCompare(r,prior)+
- '<div class="smartTiles">'+card('Total students',db.students.length,active+' active',"go('students')")+card('Total batches',db.batches.length,groups+' active','showAllBatches()')+card('Low / empty stock',stock,'Item types',"invGo(0)")+'</div>'+
- '<section class="panel" id="closingSummary"></section>'+invAlerts()+reminders()+bookPanel()+
- '<p class="muted">All recorded transactions · Net income '+money(Math.round((totals.income-totals.expense)*100)/100)+'</p>'+'<div class="grid2"><section class="panel"><div class="panel-head"><div><h3>Income & expenses</h3><p>Last six months · recorded transactions</p></div>'+btn('View finance',"go(\'finance\')",'ghost small')+'</div>'+financeChart()+'</section><section class="panel"><div class="panel-head"><div><h3>Quick actions</h3><p>Manage daily activity</p></div></div><div class="quick">'+[['Add student','addStudent()','users'],['Create batch','openBatch()','layers'],['Mark attendance',"go(\'attendance\')",'calendar'],['Add transaction','openTransaction()','wallet']].map(([l,a,i])=>'<button onclick="'+a+'">'+icon(i)+'<b>'+l+'</b></button>').join('')+'</div></section></div><section class="panel"><div class="panel-head"><div><h3>Recent students</h3><p>Latest enrollment records</p></div>'+btn('View all',"go(\'students\')",'ghost small')+'</div>'+studentRows(db.students.slice().reverse().slice(0,5))+'</section><section class="panel"><div class="panel-head"><div><h3>Recent transactions</h3><p>Latest income and expense records</p></div>'+btn('View all',"go(\'transactions\')",'ghost small')+'</div>'+transactionTable(newest(db.transactions).slice(0,5))+'</section>'}
+ const shortcuts=[['Student fee','daybookFee()','card'],['Income','daybookAdd(true)','plus'],['Expense','daybookAdd(false)','wallet'],['Attendance',"go('attendance')",'calendar']];
+ return '<div class="desk">'+pageHeading('Daily overview','<span id="smartTime">'+smartTime()+'</span>',btn('Refresh','smartRefresh(true)','light small')+btn('Add student','addStudent()','','plus'))+
+ '<div class="smartTiles">'+card('Cash in hand',money(r.a['Petty Cash'].close/100),change(r.a['Petty Cash'].close,prior.a['Petty Cash'].close),"go('closing')",'wallet')+card('Bank balance',money(r.a.Bank.close/100),change(r.a.Bank.close,prior.a.Bank.close),"go('closing')",'card')+card('Pending fees',money(r.due/100),'View unpaid students','showFeeBalances(localDate())','document')+'</div>'+
+ '<div class="deskShort">'+shortcuts.map(([label,action,g])=>'<button onclick="'+action+'">'+icon(g)+label+'</button>').join('')+'</div>'+
+ (r.unknown||r.openings.size<2?'<button class="deskWarn" onclick="go(&quot;finance&quot;)">'+(r.unknown?r.unknown+' entries without an account excluded from balances. ':'')+(r.openings.size<2?'Missing opening balances start at zero. ':'')+'<b>Check accounts ›</b></button>':'')+
+ '<div class="deskGrid">'+smartCompare(r,prior)+'<div class="deskSide"><section class="panel"><h3>Today’s tasks</h3>'+
+ task('Follow-ups due',calls,"go('enquiries')")+task('Low or empty stock',stock,'invGo(0)')+task('Attendance marked',r.marked,"go('attendance')")+
+ '<div class="deskMeter"><span style="width:'+(r.rate??0)+'%"></span></div><small>'+(r.marked?r.present+' of '+r.marked+' marked present or late':'No attendance recorded today')+'</small></section>'+
+ '<section class="panel"><h3>Institute</h3><div class="deskCounts"><button onclick="go(&quot;students&quot;)">Students<b>'+db.students.length+'</b>'+active+' active</button><button onclick="showAllBatches()">Batches<b>'+db.batches.length+'</b>'+groups+' active</button></div>'+btn('Create batch','openBatch()','light small')+'</section>'+
+ '<button class="deskClosing" onclick="go(&quot;closing&quot;)">'+icon('document')+' Daily Closing Report ↗</button></div></div>'+
+ invAlerts()+reminders()+'<section class="panel" id="closingSummary"></section>'+
+ '<details class="panel deskMore"><summary>Accounts &amp; six-month trend</summary>'+bookPanel()+'<p>All recorded transactions · Net income '+money(Math.round((totals.income-totals.expense)*100)/100)+'</p>'+financeChart()+btn('View finance',"go('finance')",'ghost small')+'</details></div>'+'<section class="panel"><div class="panel-head"><div><h3>Recent students</h3><p>Latest enrollment records</p></div>'+btn('View all',"go(\'students\')",'ghost small')+'</div>'+studentRows(db.students.slice().reverse().slice(0,5))+'</section><section class="panel"><div class="panel-head"><div><h3>Recent transactions</h3><p>Latest income and expense records</p></div>'+btn('View all',"go(\'transactions\')",'ghost small')+'</div>'+transactionTable(newest(db.transactions).slice(0,5))+'</section>'}
 function students(){head('Students','Student directory');return pageHeading('Students','Manage student profiles, contact details and enrollment.',btn('Add student','addStudent()','','plus'))+'<section class="panel"><div class="toolbar">'+searchInput('studentSearch','Search by name, ID or phone','filterStudents()')+'<select class="field" id="studentBatchFilter" aria-label="Filter by batch" onchange="filterStudents()">'+batchOptions()+'</select><select class="field" id="studentStatus" aria-label="Filter by status" onchange="filterStudents()"><option value="">All statuses</option><option>Active</option><option>Graduated</option><option>Inactive</option></select>'+btn('Export CSV','exportStudents()','ghost','download')+'</div><div id="studentCount" class="result-count"></div><div id="studentTable"></div></section>'}
 function studentRows(list=db.students){return table(['Student','Contact','Batch','Status','Actions'],list.map(s=>'<tr><td>'+tableStudent(s)+'</td><td>'+display(s.phone)+'<br><span class="muted">'+esc(s.email||'')+'</span></td><td>'+display(s.batch)+'</td><td><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></td><td><div class="table-actions">'+btn('View','openStudentProfile('+s.id+')','ghost small')+docButton(s)+btn('Edit','editStudent('+s.id+')','light small')+'</div></td></tr>').join(''))}
 function filterStudents(){let q=($('#studentSearch')?.value||'').trim().toLowerCase(),b=$('#studentBatchFilter')?.value||'',status=$('#studentStatus')?.value||'',ss=db.students.filter(s=>(!b||s.batch===b)&&(!status||s.status===status)&&[s.name,s.phone,s.email,studentCode(s)].some(v=>String(v||'').toLowerCase().includes(q)));$('#studentCount').textContent=ss.length+' of '+db.students.length+' students';$('#studentTable').innerHTML=studentRows(ss)}
@@ -864,7 +907,7 @@ function closingReminder(){
  const key=day+evening;
  if(box.dataset.period===key)return;
  box.dataset.period=key;
- box.innerHTML='<div class="panel-head"><h3>Daily Closing Report</h3>'+btn('View report',"go('closing')",'light small')+'</div>'+(evening?'<div id="closingResults"></div>':'<p>Today’s summary appears here at 6 PM Nepal time.</p>');
+ box.innerHTML='<div class="panel-head"><h3>Daily Closing Report</h3>'+btn('View report',"go('closing')",'light small')+'</div>'+(evening?'<div id="closingResults"></div>':'');box.hidden=!evening;
  if(evening)loadClosing();
 }
 setInterval(closingReminder,30000);
