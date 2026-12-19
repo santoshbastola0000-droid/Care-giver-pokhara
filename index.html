@@ -111,7 +111,36 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 .desk .panel{padding:12px}.desk .smartBox .smartLine{font-size:12px;padding:10px 1px}
 .deskSide{grid-template-columns:1fr}.desk .smartBox p{font-size:11px}.desk .deskWarn{gap:3px;font-size:11px}
 }
-</style><style>.stats.batchCards{grid-template-columns:repeat(4,minmax(0,1fr))}.batchCards button:nth-child(2){background:#e4f8ed;border-color:#80c9a5}.batchCards button:hover{outline:2px solid #4a80bf}.batchChoice{display:flex;align-items:center;justify-content:space-between;padding:14px 8px;color:#193456;background:white;border:0;border-bottom:1px solid #e2e8f0;width:100%;cursor:pointer;font:inherit;text-align:left;gap:10px}.batchChoice b{overflow-wrap:anywhere}.batchChoice span{color:#1851a4;white-space:nowrap;font-size:12px}.batchChoice:hover{background:#edf6ff}@media(max-width:760px){.stats.batchCards{grid-template-columns:repeat(2,minmax(0,1fr))}}</style></head>
+</style><style>.stats.batchCards{grid-template-columns:repeat(4,minmax(0,1fr))}.batchCards button:nth-child(2){background:#e4f8ed;border-color:#80c9a5}.batchCards button:hover{outline:2px solid #4a80bf}.batchChoice{display:flex;align-items:center;justify-content:space-between;padding:14px 8px;color:#193456;background:white;border:0;border-bottom:1px solid #e2e8f0;width:100%;cursor:pointer;font:inherit;text-align:left;gap:10px}.batchChoice b{overflow-wrap:anywhere}.batchChoice span{color:#1851a4;white-space:nowrap;font-size:12px}.batchChoice:hover{background:#edf6ff}@media(max-width:760px){.stats.batchCards{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><style>
+.crPanel,.crTop{max-width:960px;margin:0 auto;font-variant-numeric:tabular-nums;color:#172e4a}
+.crTop,.crActions,.crPanel header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.crTop{margin-bottom:16px}.crTop h1{font-size:23px;margin:0 0 4px}.crTop small,.crPanel footer{font-size:12px;color:#546982}
+.crActions input.field{width:auto;min-width:0;padding:8px;font-size:13px}
+.crPanel{background:white;border:1px solid #dfe6ef;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px #15325408}
+.crPanel header{padding:19px 24px;background:#143859;color:white}
+.crPanel header h3{font-size:20px;color:white;margin:5px 0 0}.crPanel header small,.crPanel header span{color:#d3e6fb;font-size:12px}
+.crPanel .crTable{border-collapse:collapse;table-layout:fixed;width:100%;min-width:0;font-size:14px}
+.crTable tr[hidden]{display:none!important}
+.crPanel .crTable :is(td,th){white-space:normal;overflow-wrap:anywhere;padding:10px 24px;border-bottom:1px solid #e9eff5;text-align:left;vertical-align:middle;font-size:inherit;color:inherit;background:transparent;letter-spacing:normal;text-transform:none;line-height:1.35}
+.crPanel .crTable th{font-weight:500;width:60%}
+.crPanel .crTable thead th{font-size:12px;color:#5a6e84;font-weight:650}
+.crPanel .crTable tr>:nth-child(2){width:40%;text-align:right;font-weight:700}
+.crPanel .crTable .crGroup th{background:#edf4fc;color:#154d93;font-size:13px;font-weight:700}
+.crGroup .icon{width:16px;height:16px;vertical-align:middle;margin-right:9px}
+.crTable button{display:flex;align-items:center;border:0;color:inherit;cursor:pointer;text-align:left;background:none;padding:0;font:inherit;width:100%}
+.crTable th>span{display:block;padding-left:22px}.crTable small{display:block;font-size:11px;color:#607288;margin-top:2px;font-weight:400}
+.crTable button i{font:600 20px/1 Arial;color:#1763b8;width:22px;flex:none}
+.crTable button[aria-expanded=true] i{transform:rotate(90deg);transform-origin:5px center}
+.crPanel .crTable tr:has(button[data-cr]):hover{background:#f4f9ff}
+.crPanel .crTable .crDetail td{padding:5px 24px 5px 46px;background:#f8fafc;font-size:13px;color:#475d75}
+.crDetail div{display:flex;justify-content:space-between;gap:14px;padding:8px 0}.crDetail b{text-align:right}
+.crPanel .crTable .crIn td{color:#087454}.crPanel .crTable .crOut td{color:#b62e40}
+.crPanel .crTable .crDue{background:#fff7e6;color:#8e4b04}.crPanel .crTable .crTotal{background:#f4f8fc;color:#123f76}
+.crPanel .crTable .crNote td{font-size:12px;color:#516478}.crNote button{float:right;width:auto;color:#1353ae}
+.crPanel aside,.crPanel footer{padding:14px 24px;line-height:1.6}.crPanel aside{background:#fff8ea;color:#865016;font-size:12px}
+@media(max-width:620px){.crTop h1{font-size:20px}.crActions{gap:5px;width:100%}.crActions .btn{font-size:12px;padding:8px}.crActions input.field{flex:1;width:115px}.crPanel header{padding:14px}.crPanel header h3{font-size:17px}.crPanel .crTable :is(th,td){padding:10px 12px;font-size:13px}.crPanel .crTable .crDetail td{padding:4px 12px 4px 20px}.crPanel aside,.crPanel footer{padding:12px}.crTable th>span{padding-left:15px}.crTable button i{width:15px}.crPanel header span{font-size:11px}}
+@media print{.crActions,.crTop small,.crNote button,.crTable i{display:none!important}.crPanel{overflow:visible;border:0;box-shadow:none}.crPanel header,.crPanel header *{background:white!important;color:black!important}.crPanel .crTable :is(th,td){padding:4px 10px;font-size:11px}.crPanel header,.crPanel footer,.crPanel aside{padding:6px 10px}.crTable tr{break-inside:avoid}.crTable .crGroup{break-after:avoid}.crTop{margin:0}.crPanel{print-color-adjust:exact}}
+</style></head>
 <body><section class="login-screen" id="loginScreen" aria-labelledby="loginTitle"><div class="login-card">
 <div class="login-brand"><div class="logo" id="loginLogo" aria-hidden="true"><img src="./institute-logo.webp" alt="" width="60" height="60"></div><div><b>Pokhara Technical Training &amp; Study Center</b><small>Pokhara, Nepal</small></div></div>
 <h1 id="loginTitle">Welcome back</h1><p id="loginDescription">Sign in to access the student management system.</p>
@@ -972,38 +1001,60 @@ function closingFigures(data,day){
 }
 function closingBody(data,day,compact){
  const r=closingFigures(data,day),cash=r.a['Petty Cash'],bank=r.a.Bank,fmt=n=>money(n/100);
- const warnings=[];
- if(r.unknown)warnings.push(r.unknown+' entries through this date have no account (net '+fmt(r.unknownNet)+'). They count in daily totals on their dates but are excluded from account balances.');
- for(const k of Object.keys(r.a))if(!r.openings.has(k))warnings.push(k+' opening entry missing. Starting from zero.');
- if(r.missing)warnings.push(r.missing+' students have no admission date. Included in dues, excluded from new admissions.');
  const title=data.settings?.name&&data.settings.name!=='Caregiver Institute'?data.settings.name:'Pokhara Technical Training & Study Center';
- const rows=items=>items.map(([label,value])=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e5eaf0"><span>'+label+'</span><b style="text-align:right">'+value+'</b></div>').join('');
- const debts=(label,total,people)=>people.length?'<details><summary style="cursor:pointer;color:#164b95;padding:12px 0">'+label+' · <b>'+fmt(total)+'</b> ('+people.length+')</summary>'+rows(people.map(p=>[esc(p.name)+' · '+esc(p.batch),fmt(p.balance)]))+'</details>':rows([[label,fmt(0)]]);
+ const date=new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+ const notes=[];
+ if(r.unknown)notes.push(`${r.unknown} entries without accounts (net ${fmt(r.unknownNet)}) are excluded from balances. Daily totals include them.`);
+ for(const name of Object.keys(r.a))if(!r.openings.has(name))notes.push(`${name} opening balance was not entered. Calculation starts at zero.`);
+ if(r.missing)notes.push(`${r.missing} students without admission dates count towards overall dues only, unless a due date is set.`);
+ const group=(name,glyph)=>`<tr class="crGroup"><th colspan="2">${icon(glyph)}${name}</th></tr>`;
+ const row=(key,label,value,lines=[],tone='',hint='')=>{
+ const name=esc(label)+(hint?`<small>${esc(hint)}</small>`:'');
+ const trigger=lines.length?`<button type="button" data-cr="${key}" aria-expanded="false" aria-controls="cr-${key}" onclick="toggleClosingRow(this)"><i aria-hidden="true">›</i><span>${name}</span></button>`:`<span>${name}</span>`;
+ return `<tr class="${tone}"><th scope="row">${trigger}</th><td>${esc(value)}</td></tr>`+(lines.length?`<tr id="cr-${key}" class="crDetail" hidden><td colspan="2">${lines.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</td></tr>`:'');
+ };
+ const entries=kind=>r.dailyTransactions.filter(t=>t.type===kind).map(t=>[(t.desc||t.category)+' · '+(t.account||'Unassigned'),money(t.amount)]);
+ const debt=list=>list.map(p=>[p.name+' · '+(p.batch||'Unassigned'),fmt(p.balance)]);
  const names=new Map(data.students.map(s=>[s.id,s]));
- const attendance=r.marks.length?'<details><summary style="cursor:pointer;color:#164b95;padding:12px 0">View attendance · '+r.marks.length+' marked</summary>'+rows(r.marks.slice().sort((a,b)=>a.status.localeCompare(b.status)).map(m=>{const s=names.get(m.studentId);return [s?esc(s.name)+' · '+esc(s.batch):'Unknown student',esc(m.status)]}))+
- '<button class="btn light small" data-report-day="'+esc(day)+'" onclick="reviewAttendance(this.dataset.reportDay)">Review attendance</button></details>':'<p>Attendance not taken · No marks recorded</p>';
- const section=(label,value,list)=>list.length?'<details><summary style="cursor:pointer;color:#164b95;padding:10px 0">'+label+' · <b>'+value+'</b></summary>'+rows(list)+'</details>':rows([[label,value]]);
- const entries=kind=>r.dailyTransactions.filter(t=>t.type===kind).map(t=>[esc(t.desc||t.category)+' · '+esc(t.account||'Unassigned'),money(t.amount)]);
- const batchSummary=r.batchRows.length?'<section class="panel"><h3>Batch activity</h3><p>Selected day · Current student batches</p>'+table(['Batch','New admissions','Present','Late','Absent','Fees received','Due this day'],r.batchRows.map(g=>'<tr><td>'+esc(g.name)+'</td><td>'+g.admissions+'</td><td>'+g.present+'</td><td>'+g.late+'</td><td>'+g.absent+'</td><td>'+fmt(g.fees)+'</td><td>'+fmt(g.pending)+'</td></tr>').join(''))+'</section>':'';
- return '<section class="panel"><h3>'+esc(title)+'</h3><p>'+esc(day)+' · Nepal time · Updated '+nepalTime(Date.now())+'</p><h3>Daily activity</h3>'+
- rows([['Opening Cash',fmt(cash.open)]])+section('Total Income',fmt(r.income),entries('Income'))+
- section('Total Expenses',fmt(r.expense),entries('Expense'))+rows([['Net income',fmt(r.income-r.expense)],['Student fees included in income',fmt(r.fees)]])+
- section('New Admissions',r.admissions,r.admitted.map(s=>[esc(s.name),esc(s.batch||'Unassigned')]))+
- section('New Enquiries',r.leads??'Unavailable',(r.enquiries||[]).map(e=>[esc(e.name),esc(e.source)]))+
- section('New Batches',r.createdBatches.length,r.createdBatches.map(b=>[esc(b.name),esc(b.period)]))+
- debts('Pending fees due this day',r.dailyDue,r.dailyDebtors)+'<p>Uses the fee due date, or admission date when no due date is set.</p>'+
- rows([['Present Students',r.present],['Late Students',r.late],['Absent Students',r.absent]])+attendance+
- '</section><section class="panel"><h3>Overall balance · '+esc(day)+'</h3>'+
- rows([['Closing Cash',fmt(cash.close)],['Bank Balance',fmt(bank.close)]])+debts('Total pending fees',r.due,r.allDebtors)+
- (warnings.length?'<p style="color:#92400e">'+warnings.join('<br>')+'</p>':'')+
- '<p>Income and expenses cover all accounts. Closing cash covers Petty Cash only.</p></section>'+
- (compact?'':batchSummary+'<section class="panel"><h3>Account breakdown</h3>'+table(['Account','Opening','Income','Expenses','Net transfers','Closing'],Object.entries(r.a).map(([k,v])=>'<tr><td>'+k+'</td>'+[v.open,v.income,v.expense,v.transfer,v.close].map(n=>'<td>'+fmt(n)+'</td>').join('')+'</tr>').join(''))+'<p>Transfers move funds between accounts. Pending fees use current fee plans and payments through the selected day. This report updates when records change.</p></section>');
+ const marks=state=>r.marks.filter(m=>m.status===state).map(m=>{const s=names.get(m.studentId);return [s?.name||'Unknown student',s?.batch||'Unassigned']});
+ const account=x=>[['Opening',fmt(x.open)],['Income',fmt(x.income)],['Expenses',fmt(x.expense)],['Net transfers',fmt(x.transfer)]];
+ const detail=r.batchRows.map((g,i)=>row('batch'+i,g.name,g.admissions+' new · '+(g.present+g.absent+g.late)+' marked',[['New admissions',g.admissions],['Present',g.present],['Late',g.late],['Absent',g.absent],['Fees received',fmt(g.fees)],['Due this day',fmt(g.pending)]])).join('');
+ return `<section class="crPanel">
+ <header><div><small>${esc(title)}</small><h3>${date}</h3></div><span>Updated ${nepalTime(Date.now()).split(', ').pop()} NPT</span></header>
+ <table class="crTable" aria-label="Daily Closing Report"><thead><tr><th scope="col">Description</th><th scope="col">Count / Amount</th></tr></thead><tbody>
+ ${group('Admissions & enquiries','users')}
+ ${row('admit','New Admissions',r.admissions,r.admitted.map(s=>[s.name,s.batch||'Unassigned']))}
+ ${row('enquiry','New Enquiries',r.leads??'Unavailable',(r.enquiries||[]).map(e=>[e.name,e.source||'—']))}
+ ${row('batch','New Batches',r.createdBatches.length,r.createdBatches.map(b=>[b.name,b.period||'—']))}
+ ${group('Fees','card')}
+ ${row('collected','Fees received',fmt(r.fees),r.dailyTransactions.filter(t=>t.type==='Income'&&t.category==='Student Fee').map(t=>[names.get(t.studentId)?.name||t.desc,money(t.amount)]),'crIn','Included in total income')}
+ ${row('pending','Pending Fees',fmt(r.dailyDue),debt(r.dailyDebtors),'crDue','Due on this date')}
+ ${row('overall','Total pending fees',fmt(r.due),debt(r.allDebtors),'','All outstanding balances through this date')}
+ ${group('Attendance','calendar')}
+ ${row('present','Present Students',r.present,marks('Present'),'crIn')}
+ ${row('late','Late Students',r.late,marks('Late'))}
+ ${row('absent','Absent Students',r.absent,marks('Absent'),r.absent?'crOut':'')}
+ <tr class="crNote"><td colspan="2">${r.marks.length?r.marks.length+' marked':'Attendance not taken'} <button type="button" data-report-day="${esc(day)}" onclick="reviewAttendance(this.dataset.reportDay)">Review attendance ↗</button></td></tr>
+ ${group('Income & expenses','chart')}
+ ${row('income','Total Income',fmt(r.income),entries('Income'),'crIn')}
+ ${row('expense','Total Expenses',fmt(r.expense),entries('Expense'),'crOut')}
+ ${row('net','Net income',fmt(r.income-r.expense),[],'crTotal')}
+ ${group('Cash & bank','wallet')}
+ ${row('open','Opening Cash',fmt(cash.open))}
+ ${row('cash','Closing Cash',fmt(cash.close),account(cash),'crTotal')}
+ ${row('bank','Bank Balance',fmt(bank.close),account(bank),'crTotal')}
+ ${!compact&&detail?group('Batch activity','layers')+detail:''}
+ </tbody></table>
+ ${notes.length?`<aside><b>Check records</b>${notes.map(t=>`<div>${esc(t)}</div>`).join('')}</aside>`:''}
+ <footer>Pending fees use the fee due date or, if missing, the admission date. Balances reflect current fee plans. Transfers are excluded from income and expenses.</footer></section>`;
 }
-function reviewAttendance(day){filterDate=day;filterBatch='';go('attendance',true)}
+function toggleClosingRow(button){
+ const tr=document.getElementById(button.getAttribute('aria-controls'));
+ tr.hidden=!tr.hidden;button.setAttribute('aria-expanded',String(!tr.hidden));
+}
 function closingPage(){
  head('Daily Closing Report','Finance');
- return pageHeading('Daily Closing Report','Saved records · Auto-refresh every 60 seconds',btn('Print / Save PDF','window.print()','light small'))+
- '<div class="toolbar"><label>Report date <input type="date" class="field" id="closingDay" data-today="'+localDate()+'" max="'+localDate()+'" value="'+localDate()+'" onchange="loadClosing()"></label>'+btn('Refresh','loadClosing()','light small')+'</div><div id="closingResults" aria-live="polite"></div>';
+ return '<div class="crTop"><div><h1>Daily Closing Report</h1><small>Tap a › row for details · Updates every minute</small></div><div class="crActions"><input aria-label="Report date" type="date" class="field" id="closingDay" data-today="'+localDate()+'" max="'+localDate()+'" value="'+localDate()+'" onchange="loadClosing()">'+btn('Refresh','loadClosing()','light small')+btn('Print / PDF','window.print()','small')+'</div></div><div id="closingResults"></div>';
 }
 function refreshClosingReport(){
  if(!ready||document.hidden||currentUser?.role!=='admin')return;
@@ -1024,15 +1075,15 @@ async function loadClosing(background=false){
  const day=$('#closingDay')?.value||localDate(),key=box.dataset.seq=String(Number(box.dataset.seq||0)+1);
  if(day>localDate()){box.textContent='Choose today or an earlier date.';return}
  box.dataset.busy='1';
- if(!background)box.textContent='Loading saved records…';
+ if(!background&&box.dataset.day!==day)box.textContent='Loading saved records…';
  try{
   await pending;
   if(failed)throw Error();
   const {data}=await request('GET');
   if(box.isConnected&&box.dataset.seq===key&&ready&&currentUser?.role==='admin'){
- const expanded=new Set([...box.querySelectorAll('details[open] summary')].map(el=>el.textContent.split(' · ')[0]));
- box.innerHTML=closingBody(data,day,page==='dashboard');
- for(const summary of box.querySelectorAll('details summary'))if(expanded.has(summary.textContent.split(' · ')[0]))summary.parentNode.open=true;
+ const expanded=new Set([...box.querySelectorAll('[data-cr][aria-expanded=true]')].map(el=>el.dataset.cr));
+ box.dataset.day=day;box.innerHTML=closingBody(data,day,page==='dashboard');
+ for(const button of box.querySelectorAll('[data-cr]'))if(expanded.has(button.dataset.cr))toggleClosingRow(button);
  }
  }catch{if(box.isConnected&&box.dataset.seq===key)box.textContent='Could not confirm saved records. Refresh to retry.'}finally{if(box.dataset.seq===key)delete box.dataset.busy}
 }
