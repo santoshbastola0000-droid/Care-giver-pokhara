@@ -1064,7 +1064,7 @@ function closingBody(data,day,compact){
  const notes=[];
  if(r.unknown)notes.push(`${r.unknown} entries without accounts (net ${fmt(r.unknownNet)}) are excluded from balances. Daily totals include them.`);
  for(const name of Object.keys(r.a))if(!r.openings.has(name))notes.push(`${name} opening balance was not entered. Calculation starts at zero.`);
- if(r.missing)notes.push(`${r.missing} students without admission dates count towards overall dues only, unless a due date is set.`);
+ if(r.missing)notes.push(`${r.missing} students have no admission date and are excluded from New Admissions.`);
  const group=(name,glyph)=>`<tr class="crGroup"><th colspan="3">${icon(glyph)}${name}</th></tr>`;
  const row=(key,label,value,lines=[],tone='',hint='')=>{
  const name=esc(label)+(hint?`<small>${esc(hint)}</small>`:'');
@@ -1082,7 +1082,7 @@ function closingBody(data,day,compact){
  <div class="crBoxes">${[['Total Income',r.income],['Total Expenses',r.expense],['Net income',r.income-r.expense],['Closing Cash',cash.close]].map(([name,value])=>`<div><span>${name}</span><strong>${fmt(value)}</strong></div>`).join('')}</div>
  <div class="crFrame"><table class="crTable" aria-label="Daily Closing Report"><colgroup><col style="width:10%"><col style="width:52%"><col style="width:38%"></colgroup><thead><tr><th scope="col">S.N.</th><th scope="col">Description</th><th scope="col">Count / Amount</th></tr></thead><tbody>
  ${group('Admissions & enquiries','users')}
- ${row('admit','New Admissions',r.admissions,r.admitted.map(s=>[s.name,s.batch||'Unassigned']))}
+ ${row('admit','New Admissions',r.admissions,r.admitted.map(s=>[s.name,s.batch||'Unassigned']),'','By admission date')}
  ${row('enquiry','New Enquiries',r.leads??'Unavailable',(r.enquiries||[]).map(e=>[e.name,e.source||'—']))}
  ${row('batch','New Batches',r.createdBatches.length,r.createdBatches.map(b=>[b.name,b.period||'—']))}
  ${group('Fees','card')}
@@ -1104,7 +1104,7 @@ function closingBody(data,day,compact){
  ${row('bank','Bank Balance',fmt(bank.close),account(bank),'crTotal')}
  ${!compact&&detail?group('Batch activity','layers')+detail:''}
  </tbody></table></div>
- ${notes.length?`<aside><b>Check records</b>${notes.map(t=>`<div>${esc(t)}</div>`).join('')}</aside>`:''}
+ ${notes.length?`<aside><b>Check records</b>${notes.map(t=>`<div>${esc(t)}</div>`).join('')}${r.missing?`<details><summary style="cursor:pointer;padding:8px 0">View students missing admission dates</summary>${data.students.filter(s=>!s.admissionDate).map(s=>`<div>${esc(s.name)} · ${esc(s.batch||'Unassigned')}</div>`).join('')}</details>`:''}</aside>`:''}
  <footer>Pending fees use the fee due date or, if missing, the admission date. Balances reflect current fee plans. Transfers are excluded from income and expenses.</footer></section>`;
 }
 function toggleClosingRow(button){
@@ -1388,9 +1388,35 @@ function initDocFields(form,id){
  }).catch(()=>{status.textContent='Existing files could not be checked. Check the VPS update before replacing files.'});
 }
 function addStudent(batch=''){openStudent({batch})}
-function openStudent(s={}){if(!db.batches.length){toast('Create a batch before adding a student.',true);openBatch();return}let photo=safePhoto(s),busy=false,opts=db.batches.map(b=>'<option value="'+esc(b.name)+'" '+(s.batch===b.name?'selected':'')+'>'+esc(b.name)+'</option>').join('');modal(s.id?'Edit student':'Add student','<form id="studentForm"><div class="form-grid"><div class="form-group"><label>Full name *</label><input name="name" required value="'+esc(s.name||'')+'" placeholder="Enter full name"></div><div class="form-group"><label>Phone *</label><input name="phone" type="tel" required value="'+esc(s.phone||'')+'" placeholder="98XXXXXXXX"></div><div class="form-group"><label>Email</label><input name="email" type="email" value="'+esc(s.email||'')+'" placeholder="name@example.com"></div><div class="form-group"><label>Gender</label><select name="gender">'+['Female','Male','Other'].map(x=>'<option '+(s.gender===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="form-group"><label>Address</label><input name="address" value="'+esc(s.address||'')+'" placeholder="City / Address"></div><div class="form-group"><label>Batch *</label><select name="batch" required>'+opts+'</select></div>'+courseInputs(s)+'<div class="form-group"><label>Study duration</label><input value="3 months" readonly></div><div class="form-group"><label>Total fee (NPR)</label><input type="number" min="0" max="999999999999" step="0.01" name="feeTotal" value="'+esc(courseFee(s))+'"></div><div class="form-group"><label>Guardian / contact person</label><input name="guardian" value="'+esc(s.guardian||'')+'"></div><div class="form-group"><label>Instructor</label><input name="instructor" value="'+esc(s.instructor||'')+'"></div><div class="form-group"><label>Status</label><select name="status">'+['Active','Graduated','Inactive'].map(x=>'<option '+(s.status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div></div><div class="photo-editor" style="margin-top:18px"><div id="studentPhotoPreview">'+portrait(s,true)+'</div><div class="photo-info"><b>Student photo</b><p>JPG, PNG or WEBP · up to 15 MB</p><div class="photo-actions"><label class="btn ghost small photo-upload">'+icon('camera')+'<span>Choose photo</span><input type="file" id="studentPhotoFile" accept="image/jpeg,image/png,image/webp" aria-label="Upload student photo"></label><button type="button" class="btn ghost small" id="removePhoto">Remove</button></div><span id="photoMessage" class="form-help" role="status"></span></div></div>'+enrolmentDocs()+'<div class="modal-actions">'+btn('Cancel','closeModal()','ghost')+'<button class="btn" id="studentSave">Save student</button></div></form>');
-let form=$('#studentForm'),preview=()=>{let el=$('#studentPhotoPreview');if(!el||!form.isConnected)return;el.innerHTML=portrait({...s,name:form.elements.name.value||s.name||'Student',photo},true);$('#removePhoto').disabled=!photo};preview();$('#studentPhotoFile').onchange=async e=>{if(!e.target.files[0])return;busy=true;$('#studentSave').disabled=true;$('#removePhoto').disabled=true;$('#photoMessage').textContent='Preparing photo…';try{let data=await resizePhoto(e.target.files[0]);if(!form.isConnected)return;photo=data;$('#photoMessage').textContent='Photo ready.';preview()}catch(err){if(form.isConnected)$('#photoMessage').textContent=err.message}finally{busy=false;if(form.isConnected){$('#studentSave').disabled=false;$('#removePhoto').disabled=!photo;e.target.value=''}}};$('#removePhoto').onclick=()=>{if(busy)return;photo='';$('#studentPhotoFile').value='';$('#photoMessage').textContent='';preview()};initDocFields(form,s.id);let savedId=s.id;form.onsubmit=async e=>{e.preventDefault();if(busy)return;let d=Object.fromEntries(new FormData(form));if(db.ledger){if(d.feeDue!==s.feeDue)d.noticeCount=0;d.discount=Number(d.discount);if(d.discount>courseFee(d))return alert('Discount exceeds fee.')}d.feeTotal=courseFee(d);delete d.photo;d.photo=photo;const files=[...form.querySelectorAll('[data-kind]')].filter(i=>i.files.length);
+function admissionFields(){
+ return `<div class="form-group"><label for="admPaid">Paid at admission (NPR)</label><input id="admPaid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="0"></div>
+ <div class="form-group" id="admAccountBox" hidden><label for="admAccount">Received in *</label><select id="admAccount"><option value="">Choose account</option><option value="Petty Cash">Cash (Petty Cash)</option><option value="Bank">Bank</option></select></div>
+ <div class="form-group full" style="background:#eef5ff;border-radius:10px;padding:12px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><span>Net fee <b id="admNet"></b></span><span>Due <strong id="admDue" aria-live="polite"></strong></span></div><small id="admHint"></small></div>`;
+}
+function admissionPreview(form){
+ const paid=form.querySelector('#admPaid'),account=form.querySelector('#admAccount');
+ const gross=Math.round(courseFee({feeTotal:form.elements.feeTotal.value})*100);
+ const discount=Math.round(Number(form.elements.discount?.value||0)*100);
+ const value=Math.round(Number(paid.value||0)*100),net=gross-discount,remaining=net-value;
+ paid.max=String(Math.max(0,net)/100);
+ account.required=value>0;account.disabled=!account.required;
+ $('#admAccountBox').hidden=!account.required;
+ $('#admAccountBox').style.display=account.required?'':'none';
+ $('#admNet').textContent=money(Math.max(0,net)/100);
+ $('#admDue').textContent=remaining<0?'Check amount':money(remaining/100);
+ $('#admDue').style.color=remaining===0?'#087454':'#ae391f';
+ $('#admHint').textContent=net<0?'Discount exceeds fee.':remaining<0?'Payment exceeds net fee.':value>0?'Recorded as Student Fee income on the admission date.':'Leave at zero if nothing was paid.';
+ return {amount:value/100,account:account.value,remaining};
+}
+function openStudent(s={}){if(!db.batches.length){toast('Create a batch before adding a student.',true);openBatch();return}let photo=safePhoto(s),busy=false,opts=db.batches.map(b=>'<option value="'+esc(b.name)+'" '+(s.batch===b.name?'selected':'')+'>'+esc(b.name)+'</option>').join('');modal(s.id?'Edit student':'Add student','<form id="studentForm"><div class="form-grid"><div class="form-group"><label>Full name *</label><input name="name" required value="'+esc(s.name||'')+'" placeholder="Enter full name"></div><div class="form-group"><label>Phone *</label><input name="phone" type="tel" required value="'+esc(s.phone||'')+'" placeholder="98XXXXXXXX"></div><div class="form-group"><label>Email</label><input name="email" type="email" value="'+esc(s.email||'')+'" placeholder="name@example.com"></div><div class="form-group"><label>Gender</label><select name="gender">'+['Female','Male','Other'].map(x=>'<option '+(s.gender===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="form-group"><label>Address</label><input name="address" value="'+esc(s.address||'')+'" placeholder="City / Address"></div><div class="form-group"><label>Batch *</label><select name="batch" required>'+opts+'</select></div>'+courseInputs(s)+'<div class="form-group"><label>Study duration</label><input value="3 months" readonly></div><div class="form-group"><label>Total fee (NPR)</label><input type="number" min="0" max="999999999999" step="0.01" name="feeTotal" value="'+esc(courseFee(s))+'"></div>'+(s.id?'':admissionFields())+'<div class="form-group"><label>Guardian / contact person</label><input name="guardian" value="'+esc(s.guardian||'')+'"></div><div class="form-group"><label>Instructor</label><input name="instructor" value="'+esc(s.instructor||'')+'"></div><div class="form-group"><label>Status</label><select name="status">'+['Active','Graduated','Inactive'].map(x=>'<option '+(s.status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div></div><div class="photo-editor" style="margin-top:18px"><div id="studentPhotoPreview">'+portrait(s,true)+'</div><div class="photo-info"><b>Student photo</b><p>JPG, PNG or WEBP · up to 15 MB</p><div class="photo-actions"><label class="btn ghost small photo-upload">'+icon('camera')+'<span>Choose photo</span><input type="file" id="studentPhotoFile" accept="image/jpeg,image/png,image/webp" aria-label="Upload student photo"></label><button type="button" class="btn ghost small" id="removePhoto">Remove</button></div><span id="photoMessage" class="form-help" role="status"></span></div></div>'+enrolmentDocs()+'<div class="modal-actions">'+btn('Cancel','closeModal()','ghost')+'<button class="btn" id="studentSave">Save student</button></div></form>');
+let form=$('#studentForm'),preview=()=>{let el=$('#studentPhotoPreview');if(!el||!form.isConnected)return;el.innerHTML=portrait({...s,name:form.elements.name.value||s.name||'Student',photo},true);$('#removePhoto').disabled=!photo};preview();$('#studentPhotoFile').onchange=async e=>{if(!e.target.files[0])return;busy=true;$('#studentSave').disabled=true;$('#removePhoto').disabled=true;$('#photoMessage').textContent='Preparing photo…';try{let data=await resizePhoto(e.target.files[0]);if(!form.isConnected)return;photo=data;$('#photoMessage').textContent='Photo ready.';preview()}catch(err){if(form.isConnected)$('#photoMessage').textContent=err.message}finally{busy=false;if(form.isConnected){$('#studentSave').disabled=false;$('#removePhoto').disabled=!photo;e.target.value=''}}};$('#removePhoto').onclick=()=>{if(busy)return;photo='';$('#studentPhotoFile').value='';$('#photoMessage').textContent='';preview()};initDocFields(form,s.id);let savedId=s.id;
+if(!savedId){form.addEventListener('input',()=>admissionPreview(form));admissionPreview(form)}
+form.onsubmit=async e=>{e.preventDefault();if(busy)return;let d=Object.fromEntries(new FormData(form));if(db.ledger){if(d.feeDue!==s.feeDue)d.noticeCount=0;d.discount=Number(d.discount);if(d.discount>courseFee(d))return alert('Discount exceeds fee.')}d.feeTotal=courseFee(d);delete d.photo;d.photo=photo;const files=[...form.querySelectorAll('[data-kind]')].filter(i=>i.files.length);
 if(files.some(i=>i.dataset.saved)&&!confirm('Replace the selected saved documents?'))return;
+const initial=savedId?null:admissionPreview(form);
+if(initial&&(initial.remaining<0||initial.amount<0||!Number.isFinite(initial.amount)))return alert('Check the payment amount.');
+if(initial?.amount>0&&(!initial.account||d.admissionDate>localDate()))return alert('Select the payment account and an admission date no later than today.');
+let payment=null;
 const submit=form.querySelector('#studentSave'),staged=[];
 let before=db.students.slice(),id=savedId||Date.now(),confirmed=false;
 busy=true;form.inert=true;submit.textContent='Saving…';
@@ -1398,6 +1424,15 @@ try{
  for(const input of files)staged.push([input,await documentJpeg(input.files[0])]);
  if(!form.isConnected||!ready)return;
  if(!savedId&&!d.admissionDate)d.admissionDate=localDate();
+ if(initial?.amount>0){
+ let txId=Date.now();
+ while(db.transactions.some(t=>t.id===txId))txId++;
+ const {amount,account}=initial,date=d.admissionDate;
+ payment={id:txId,studentId:id,account,amount,date,type:'Income',category:'Student Fee',desc:'Student fee · '+d.name,
+ receipt:{name:d.name,batch:d.batch,account,date,amount,gross:d.feeTotal,discount:d.discount||0,paid:amount},
+ mailStatus:mailEnabled?(d.email?'queued':'missing email'):'off'};
+ db.transactions.push(payment);
+ }
  db.students=savedId?db.students.map(x=>x.id===savedId?{...x,...d}:x):[...db.students,{id,...d}];save();await pending;
  if(failed)throw Error('save');
  confirmed=true;savedId=id;
@@ -1409,13 +1444,14 @@ try{
   input.nextElementSibling.nextElementSibling.onclick();input.dataset.saved='yes';
  }
 }catch(err){
- if(!confirmed)db.students=before;
+ if(!confirmed){db.students=before;if(payment)db.transactions=db.transactions.filter(t=>t!==payment)}
+ if(confirmed&&payment){$('#admPaid').disabled=true;$('#admAccount').disabled=true;$('#admHint').textContent='Payment saved. Retry documents only.'}
  if(confirmed)render();
  alert(confirmed?'Student saved. Document upload incomplete. Check the VPS backend and retry the remaining files in Edit student.':err.message==='image'?'Cannot read a document. Try a smaller JPG or PNG.':'Student save not confirmed. Refresh and check the student list.');
  return;
 }finally{form.inert=false;busy=false;submit.textContent='Save student'}
 if(!form.isConnected||!ready)return;
-closeModal();if(page==='batches'){let b=db.batches.find(b=>b.name===d.batch);selectedBatch=b?.id;selectedStudent=id;studentQuery='';studentPage=Math.max(0,Math.floor(rosterStudents().findIndex(x=>x.id===id)/pageSize));profileTab='Overview'}render();toast('Student '+(s.id?'updated':'added')+' successfully.')}
+closeModal();if(page==='batches'){let b=db.batches.find(b=>b.name===d.batch);selectedBatch=b?.id;selectedStudent=id;studentQuery='';studentPage=Math.max(0,Math.floor(rosterStudents().findIndex(x=>x.id===id)/pageSize));profileTab='Overview'}render();toast('Student '+(s.id?'updated':'added')+' successfully.');if(payment)receipt(payment.id)}
 }
 function citizenPreview(s){
  return currentUser?.role==='admin'?'<citizen-preview data-id="'+esc(String(s.id))+'" style="display:block;margin:16px 0"></citizen-preview>':'';
