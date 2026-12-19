@@ -140,6 +140,49 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 .crPanel aside,.crPanel footer{padding:14px 24px;line-height:1.6}.crPanel aside{background:#fff8ea;color:#865016;font-size:12px}
 @media(max-width:620px){.crTop h1{font-size:20px}.crActions{gap:5px;width:100%}.crActions .btn{font-size:12px;padding:8px}.crActions input.field{flex:1;width:115px}.crPanel header{padding:14px}.crPanel header h3{font-size:17px}.crPanel .crTable :is(th,td){padding:10px 12px;font-size:13px}.crPanel .crTable .crDetail td{padding:4px 12px 4px 20px}.crPanel aside,.crPanel footer{padding:12px}.crTable th>span{padding-left:15px}.crTable button i{width:15px}.crPanel header span{font-size:11px}}
 @media print{.crActions,.crTop small,.crNote button,.crTable i{display:none!important}.crPanel{overflow:visible;border:0;box-shadow:none}.crPanel header,.crPanel header *{background:white!important;color:black!important}.crPanel .crTable :is(th,td){padding:4px 10px;font-size:11px}.crPanel header,.crPanel footer,.crPanel aside{padding:6px 10px}.crTable tr{break-inside:avoid}.crTable .crGroup{break-after:avoid}.crTop{margin:0}.crPanel{print-color-adjust:exact}}
+</style><style>
+.rbModes,.rbNav{display:flex;align-items:center;gap:6px;max-width:960px;margin:0 auto 14px}
+.rbModes button,.rbNav button,.rbTable button{background:transparent;border:none;cursor:pointer;color:#1152a2;font:inherit;font-weight:650;padding:0}
+.rbModes button{border-radius:9px;padding:10px 18px;font-size:13px;background:#e4ebf5}
+.rbModes button[aria-pressed=true]{background:#104c9d;color:white}
+.rbNav{font-size:12px;justify-content:space-between;margin:0;padding:12px 18px;color:#596e84}
+.rbPanel header>div:last-child{text-align:right}
+.rbPanel table.rbTable{border-collapse:collapse;table-layout:fixed;width:100%;min-width:0;font-size:14px}
+.rbPanel .rbTable :is(th,td){white-space:normal;overflow-wrap:anywhere;text-align:right;padding:11px 14px;border-bottom:1px solid #e3ebf4;font-size:inherit;letter-spacing:normal;text-transform:none}
+.rbPanel .rbTable th:first-child{width:15%;text-align:left}
+.rbPanel .rbTable thead th{color:#354f6e;background:#eaf1fa}
+.rbPanel .rbTable td:nth-child(3){color:#067751}
+.rbPanel .rbTable td:nth-child(4),.rbPanel .rbTable td.rbNegative{color:#b0343d}
+.rbPanel .rbTable td:last-child{font-weight:750;background:#f2f7fd}
+.rbPanel .rbTable tbody tr.rbSelected>*{background:#e5f6f0;font-weight:700}
+.rbPanel .rbTable tfoot tr>*{background:#edf2f8;font-weight:700}
+.rbPanel .rbTable tbody tr:hover>*{background:#eef5ff}
+@media(max-width:650px){.rbModes button{flex:1;padding:10px 4px}.rbPanel table.rbTable{font-size:clamp(10px,2.85vw,13px)}.rbPanel .rbTable :is(th,td){padding:12px 3px}.rbPanel .rbTable th:first-child{width:14%;padding-left:5px}.rbNav{padding:10px;font-size:11px}.rbPanel header h3{font-size:15px}.rbPanel .rbTable thead th{font-size:10px}}
+@media print{.rbModes,.rbNav,#rbHint{display:none}.rbPanel .rbTable :is(th,td){font-size:11px;padding:4px 8px}.rbPanel .rbTable tr{break-inside:avoid}}
+</style><style>
+.crBoxes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:16px;gap:12px}
+.crBoxes>div{border:1px solid #b5dacf;background:#effaf6;color:#095c48;border-radius:10px;padding:14px}
+.crBoxes>div:nth-child(2){color:#a52d37;border-color:#efc6c8;background:#fff3f3}
+.crBoxes>div:nth-child(3){color:#154c96;border-color:#bfd3ef;background:#eef5ff}
+.crBoxes>div:last-child{color:#51368c;border-color:#d5c9ef;background:#f6f3ff}
+.crBoxes span{display:block;font-size:12px;font-weight:600}
+.crBoxes strong{display:block;font-size:21px;margin-top:5px;overflow-wrap:anywhere}
+.crFrame{padding:0 16px 16px}
+.crFrame table{counter-reset:crSerial}
+.crFrame .crTable .crIndex{counter-increment:crSerial;text-align:center;color:#597088;font-size:12px}
+.crIndex:before{content:counter(crSerial,decimal-leading-zero)}
+.crFrame .crTable tr>:is(th,td),.rbPanel .rbTable tr>:is(th,td){border:1px solid #c0cddc;padding:11px 15px}
+.crFrame .crTable tr>:nth-child(2){width:auto;text-align:left;font-weight:500}
+.crFrame .crTable tr>:nth-child(3){text-align:right;font-weight:700}
+.crFrame .crTable thead tr th{background:#23466d;color:white;font-weight:650;width:auto}
+.crFrame .crTable thead th:first-child{text-align:center}
+.crFrame .crTable .crGroup th{border-left:4px solid #2871bd;background:#dfeefa;color:#113e72}
+.crFrame .crTable .crNote td{background:#f7f9fc}
+.crFrame .crTable .crDetail td{background:#f7fbff}
+.crDetail div+div{border-top:1px dashed #bfd1e5}
+.crFrame .crTable .crDue td:last-child{color:#954e02}
+@media(max-width:650px){.crBoxes{grid-template-columns:1fr 1fr;padding:9px;gap:7px}.crBoxes>div{padding:10px}.crBoxes strong{font-size:16px}.crFrame{padding:0 8px 10px}.crFrame .crTable tr>:is(th,td){padding:10px 6px;font-size:12px}.crFrame .crTable tr>.crIndex,.crFrame .crTable thead tr th:first-child{padding:6px 1px;font-size:10px}.crFrame .crTable small{font-size:10px}.crFrame .crTable thead tr th{font-size:11px}.rbPanel .rbTable tr>:is(th,td){padding:10px 2px}}
+@media print{.crFrame .crTable tr>:is(th,td),.rbPanel .rbTable tr>:is(th,td){padding:3px 6px;font-size:10px}.crBoxes{padding:6px 16px}.crBoxes>div{padding:6px}.crBoxes strong{font-size:14px}.crFrame .crTable thead tr th{color:#143859;background:#eee}.crFrame .crTable small{display:inline;margin-left:6px}}
 </style></head>
 <body><section class="login-screen" id="loginScreen" aria-labelledby="loginTitle"><div class="login-card">
 <div class="login-brand"><div class="logo" id="loginLogo" aria-hidden="true"><img src="./institute-logo.webp" alt="" width="60" height="60"></div><div><b>Pokhara Technical Training &amp; Study Center</b><small>Pokhara, Nepal</small></div></div>
@@ -1007,11 +1050,11 @@ function closingBody(data,day,compact){
  if(r.unknown)notes.push(`${r.unknown} entries without accounts (net ${fmt(r.unknownNet)}) are excluded from balances. Daily totals include them.`);
  for(const name of Object.keys(r.a))if(!r.openings.has(name))notes.push(`${name} opening balance was not entered. Calculation starts at zero.`);
  if(r.missing)notes.push(`${r.missing} students without admission dates count towards overall dues only, unless a due date is set.`);
- const group=(name,glyph)=>`<tr class="crGroup"><th colspan="2">${icon(glyph)}${name}</th></tr>`;
+ const group=(name,glyph)=>`<tr class="crGroup"><th colspan="3">${icon(glyph)}${name}</th></tr>`;
  const row=(key,label,value,lines=[],tone='',hint='')=>{
  const name=esc(label)+(hint?`<small>${esc(hint)}</small>`:'');
  const trigger=lines.length?`<button type="button" data-cr="${key}" aria-expanded="false" aria-controls="cr-${key}" onclick="toggleClosingRow(this)"><i aria-hidden="true">›</i><span>${name}</span></button>`:`<span>${name}</span>`;
- return `<tr class="${tone}"><th scope="row">${trigger}</th><td>${esc(value)}</td></tr>`+(lines.length?`<tr id="cr-${key}" class="crDetail" hidden><td colspan="2">${lines.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</td></tr>`:'');
+ return `<tr class="${tone}"><td class="crIndex"></td><th scope="row">${trigger}</th><td>${esc(value)}</td></tr>`+(lines.length?`<tr id="cr-${key}" class="crDetail" hidden><td colspan="3">${lines.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</td></tr>`:'');
  };
  const entries=kind=>r.dailyTransactions.filter(t=>t.type===kind).map(t=>[(t.desc||t.category)+' · '+(t.account||'Unassigned'),money(t.amount)]);
  const debt=list=>list.map(p=>[p.name+' · '+(p.batch||'Unassigned'),fmt(p.balance)]);
@@ -1021,7 +1064,8 @@ function closingBody(data,day,compact){
  const detail=r.batchRows.map((g,i)=>row('batch'+i,g.name,g.admissions+' new · '+(g.present+g.absent+g.late)+' marked',[['New admissions',g.admissions],['Present',g.present],['Late',g.late],['Absent',g.absent],['Fees received',fmt(g.fees)],['Due this day',fmt(g.pending)]])).join('');
  return `<section class="crPanel">
  <header><div><small>${esc(title)}</small><h3>${date}</h3></div><span>Updated ${nepalTime(Date.now()).split(', ').pop()} NPT</span></header>
- <table class="crTable" aria-label="Daily Closing Report"><thead><tr><th scope="col">Description</th><th scope="col">Count / Amount</th></tr></thead><tbody>
+ <div class="crBoxes">${[['Total Income',r.income],['Total Expenses',r.expense],['Net income',r.income-r.expense],['Closing Cash',cash.close]].map(([name,value])=>`<div><span>${name}</span><strong>${fmt(value)}</strong></div>`).join('')}</div>
+ <div class="crFrame"><table class="crTable" aria-label="Daily Closing Report"><colgroup><col style="width:10%"><col style="width:52%"><col style="width:38%"></colgroup><thead><tr><th scope="col">S.N.</th><th scope="col">Description</th><th scope="col">Count / Amount</th></tr></thead><tbody>
  ${group('Admissions & enquiries','users')}
  ${row('admit','New Admissions',r.admissions,r.admitted.map(s=>[s.name,s.batch||'Unassigned']))}
  ${row('enquiry','New Enquiries',r.leads??'Unavailable',(r.enquiries||[]).map(e=>[e.name,e.source||'—']))}
@@ -1034,7 +1078,7 @@ function closingBody(data,day,compact){
  ${row('present','Present Students',r.present,marks('Present'),'crIn')}
  ${row('late','Late Students',r.late,marks('Late'))}
  ${row('absent','Absent Students',r.absent,marks('Absent'),r.absent?'crOut':'')}
- <tr class="crNote"><td colspan="2">${r.marks.length?r.marks.length+' marked':'Attendance not taken'} <button type="button" data-report-day="${esc(day)}" onclick="reviewAttendance(this.dataset.reportDay)">Review attendance ↗</button></td></tr>
+ <tr class="crNote"><td colspan="3">${r.marks.length?r.marks.length+' marked':'Attendance not taken'} <button type="button" data-report-day="${esc(day)}" onclick="reviewAttendance(this.dataset.reportDay)">Review attendance ↗</button></td></tr>
  ${group('Income & expenses','chart')}
  ${row('income','Total Income',fmt(r.income),entries('Income'),'crIn')}
  ${row('expense','Total Expenses',fmt(r.expense),entries('Expense'),'crOut')}
@@ -1044,7 +1088,7 @@ function closingBody(data,day,compact){
  ${row('cash','Closing Cash',fmt(cash.close),account(cash),'crTotal')}
  ${row('bank','Bank Balance',fmt(bank.close),account(bank),'crTotal')}
  ${!compact&&detail?group('Batch activity','layers')+detail:''}
- </tbody></table>
+ </tbody></table></div>
  ${notes.length?`<aside><b>Check records</b>${notes.map(t=>`<div>${esc(t)}</div>`).join('')}</aside>`:''}
  <footer>Pending fees use the fee due date or, if missing, the admission date. Balances reflect current fee plans. Transfers are excluded from income and expenses.</footer></section>`;
 }
@@ -1052,9 +1096,70 @@ function toggleClosingRow(button){
  const tr=document.getElementById(button.getAttribute('aria-controls'));
  tr.hidden=!tr.hidden;button.setAttribute('aria-expanded',String(!tr.hidden));
 }
+function runningFigures(data,end){
+ const start=end.slice(0,7)+'-01',days=new Map(),cents=v=>Math.round(Number(v)*100);
+ let balance=0,unknown=0,netUnknown=0;
+ for(let t=Date.parse(start);t<=Date.parse(end);t+=86400000){
+ const date=new Date(t).toISOString().slice(0,10);
+ days.set(date,{date,initial:0,income:0,expense:0});
+ }
+ for(const e of data.ledger||[]){
+ if(e.kind!=='Opening'||!['Petty Cash','Bank'].includes(e.account)||!e.date||e.date>end)continue;
+ if(e.date<start)balance+=cents(e.amount);
+ else if(days.has(e.date))days.get(e.date).initial+=cents(e.amount);
+ }
+ for(const t of data.transactions){
+ if(!t.date||t.date>end||!['Income','Expense'].includes(t.type))continue;
+ const n=cents(t.amount),delta=t.type==='Income'?n:-n;
+ if(!['Petty Cash','Bank'].includes(t.account)){unknown++;netUnknown+=delta}
+ if(t.date<start)balance+=delta;
+ else if(days.has(t.date))days.get(t.date)[t.type==='Income'?'income':'expense']+=n;
+ }
+ let income=0,expense=0;
+ for(const d of days.values()){
+ d.open=balance+d.initial;
+ balance=d.close=d.open+d.income-d.expense;
+ income+=d.income;expense+=d.expense;
+ }
+ return {days:[...days.values()],income,expense,balance,unknown,netUnknown};
+}
+function runningBody(data,day){
+ const r=runningFigures(data,day),fmt=v=>(v/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+ const month=new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+ const first=r.days[0],last=r.days.at(-1);
+ const amount=n=>`<td${n<0?' class="rbNegative"':''}>${fmt(n)}</td>`;
+ const asc=$('#closingDay')?.dataset.sort==='asc';
+ const rows=(asc?r.days:r.days.slice().reverse()).map(d=>`<tr class="${d.date===day?'rbSelected':''}"><th scope="row"><button title="Open daily report" onclick="reportMode(false,'${d.date}')">${d.date.slice(8)} ${month.slice(0,3)}</button></th>${amount(d.open)}${amount(d.income)}${amount(d.expense)}${amount(d.close)}</tr>`).join('');
+ return `<section class="crPanel rbPanel"><header><div><small>Running Balance · NPR</small><h3>${month} · 01–${day.slice(8)}</h3></div><div><small>Closing balance</small><h3>${money(r.balance/100)}</h3></div></header>
+ <div class="rbNav"><button onclick="reportMode(true,smartPrevious('${first.date}'))">‹ Previous month</button><span>Tap a date for details</span><button onclick="reportMode(true,localDate())">Today</button></div>
+ <table class="rbTable" aria-label="Daily running balance in NPR"><thead><tr><th aria-sort="${asc?'ascending':'descending'}"><button aria-label="Sort dates" onclick="sortRunning()">Date ${asc?'↑':'↓'}</button></th><th>Opening</th><th>Income</th><th>Expenses</th><th>Closing</th></tr></thead><tbody>${rows}</tbody>
+ <tfoot><tr><th scope="row">Period</th>${amount(first.open)}${amount(r.income)}${amount(r.expense)}${amount(last.close)}</tr></tfoot></table>
+ ${r.unknown?`<aside>${r.unknown} entries without an account are included (net ${money(r.netUnknown/100)}). Cash and bank balances exclude these entries. <button class="btn light small" onclick="go('finance')">Check accounts</button></aside>`:''}
+ ${r.days.slice(1).filter(d=>d.initial).map(d=>`<aside>${d.date} · Opening entry ${money(d.initial/100)} added before daily transactions.</aside>`).join('')}
+ <footer>Opening + income − expenses = closing. The balance carries across months. Account transfers and unpaid fees are excluded. Period shows the first opening, total income and expenses, and final closing.</footer></section>`;
+}
+function sortRunning(){
+ const field=$('#closingDay');
+ field.dataset.sort=field.dataset.sort==='asc'?'desc':'asc';
+ const body=$('.rbTable tbody');
+ for(const row of [...body.rows].reverse())body.append(row);
+ const th=$('.rbTable thead th'),asc=field.dataset.sort==='asc';
+ th.setAttribute('aria-sort',asc?'ascending':'descending');
+ th.querySelector('button').textContent=asc?'Date ↑':'Date ↓';
+}
+function reportMode(running,day){
+ const field=$('#closingDay');
+ if(!field)return;
+ if(day)field.value=day;
+ field.dataset.mode=running?'running':'daily';
+ $('#rbDaily').setAttribute('aria-pressed',String(!running));
+ $('#rbRunning').setAttribute('aria-pressed',String(running));
+ $('#rbHint').textContent=running?'Month through selected date · All amounts in NPR':'Tap a › row for details · Updates every minute';
+ loadClosing();
+}
 function closingPage(){
  head('Daily Closing Report','Finance');
- return '<div class="crTop"><div><h1>Daily Closing Report</h1><small>Tap a › row for details · Updates every minute</small></div><div class="crActions"><input aria-label="Report date" type="date" class="field" id="closingDay" data-today="'+localDate()+'" max="'+localDate()+'" value="'+localDate()+'" onchange="loadClosing()">'+btn('Refresh','loadClosing()','light small')+btn('Print / PDF','window.print()','small')+'</div></div><div id="closingResults"></div>';
+ return '<div class="crTop"><div><h1>Daily Closing Report</h1><small id="rbHint">Tap a › row for details · Updates every minute</small></div><div class="crActions"><input aria-label="Report date" type="date" class="field" id="closingDay" data-today="'+localDate()+'" max="'+localDate()+'" value="'+localDate()+'" onchange="loadClosing()">'+btn('Refresh','loadClosing()','light small')+btn('Print / PDF','window.print()','small')+'</div></div><div class="rbModes"><button id="rbDaily" aria-pressed="true" onclick="reportMode(false)">Daily Report</button><button id="rbRunning" aria-pressed="false" onclick="reportMode(true)">Running Balance</button></div><div id="closingResults"></div>';
 }
 function refreshClosingReport(){
  if(!ready||document.hidden||currentUser?.role!=='admin')return;
@@ -1082,7 +1187,7 @@ async function loadClosing(background=false){
   const {data}=await request('GET');
   if(box.isConnected&&box.dataset.seq===key&&ready&&currentUser?.role==='admin'){
  const expanded=new Set([...box.querySelectorAll('[data-cr][aria-expanded=true]')].map(el=>el.dataset.cr));
- box.dataset.day=day;box.innerHTML=closingBody(data,day,page==='dashboard');
+ box.dataset.day=day;box.innerHTML=$('#closingDay')?.dataset.mode==='running'?runningBody(data,day):closingBody(data,day,page==='dashboard');
  for(const button of box.querySelectorAll('[data-cr]'))if(expanded.has(button.dataset.cr))toggleClosingRow(button);
  }
  }catch{if(box.isConnected&&box.dataset.seq===key)box.textContent='Could not confirm saved records. Refresh to retry.'}finally{if(box.dataset.seq===key)delete box.dataset.busy}
