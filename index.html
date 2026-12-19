@@ -59,7 +59,7 @@ html{scroll-behavior:smooth}body{font-size:14px;line-height:1.45;letter-spacing:
 <form id="loginForm">
 <div class="auth-field"><label for="loginId">Login ID</label><input name="username" id="loginId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Enter your login ID" required minlength="3" maxlength="32"></div>
 <div class="auth-field"><label for="loginPassword">Password</label><input name="password" id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required maxlength="128"></div>
-<div class="auth-field"><label for="loginModel">Device model (optional, visible to admin)</label><input id="loginModel" maxlength="60" autocomplete="off" placeholder="e.g. iPhone 12 Pro Max"></div><p style="font-size:12px;line-height:1.5">Admins can review signed-in devices, IP addresses, page visits and estimated active time for 30 days.</p><label style="display:flex;gap:8px;align-items:center;font-size:13px"><input style="width:auto;height:auto" type="checkbox" id="shareArea">Share approximate location for this login (optional)</label><button class="btn" id="loginButton" type="submit">Sign in</button>
+<p style="font-size:12px;line-height:1.5">Admins can review signed-in devices, IP addresses, page visits and estimated active time for 30 days.</p><label style="display:flex;gap:8px;align-items:center;font-size:13px"><input style="width:auto;height:auto" type="checkbox" id="shareArea">Share approximate location for this login (optional)</label><button class="btn" id="loginButton" type="submit">Sign in</button>
 </form>
 <form id="signupForm" hidden>
 <div class="auth-field"><label for="signupId">Create login ID</label><input name="username" id="signupId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. caregiver.admin" pattern="[A-Za-z0-9._\-]{3,32}" required minlength="3" maxlength="32"><p class="auth-helper">Use 3–32 letters, numbers, dots, underscores or hyphens.</p></div>
@@ -86,7 +86,7 @@ const $=s=>document.querySelector(s), money=n=>'रु. '+Number(n||0).toLocaleS
 const seed={students:[{id:1,name:'Aarati Gurung',phone:'9812345678',email:'aarati@example.com',gender:'Female',address:'Pokhara-8',batch:'Batch 2082-01',status:'Active'},{id:2,name:'Suman Thapa',phone:'9801234567',email:'suman@example.com',gender:'Male',address:'Lakeside, Pokhara',batch:'Batch 2082-01',status:'Active'},{id:3,name:'Nisha Karki',phone:'9860123456',email:'nisha@example.com',gender:'Female',address:'Chipledhunga',batch:'Batch 2081-12',status:'Active'},{id:4,name:'Bikash Adhikari',phone:'9841234567',email:'bikash@example.com',gender:'Male',address:'Bagar, Pokhara',batch:'Batch 2081-12',status:'Graduated'}],batches:[{id:1,name:'Batch 2082-01',period:'Jan 2026 – Apr 2026',status:'Active'},{id:2,name:'Batch 2081-12',period:'Oct 2025 – Jan 2026',status:'Active'},{id:3,name:'Batch 2081-11',period:'Jul 2025 – Oct 2025',status:'Completed'}],transactions:[{id:1,type:'Income',desc:'Batch 2082-01 Fee',category:'Student Fee',amount:25000,date:'2026-12-10'},{id:2,type:'Expense',desc:'Kitchen Supplies',category:'Kitchen',amount:5500,date:'2026-12-09'},{id:3,type:'Expense',desc:'Caregiver Honorarium',category:'Caregiver',amount:12000,date:'2026-12-08'},{id:4,type:'Income',desc:'Training Fee',category:'Training',amount:20000,date:'2026-12-07'},{id:5,type:'Expense',desc:'Electricity Bill',category:'Office',amount:2800,date:'2026-12-05'},{id:6,type:'Expense',desc:'Practical Materials',category:'Practical',amount:4200,date:'2026-12-03'}],attendance:[]};
 let mailEnabled=false;let db={students:[],batches:[],transactions:[],attendance:[]},revision=0,sessionToken='',currentUser=null,ready=false,pending=Promise.resolve(),failed=false,authMode='login',authBusy=false;
 const API='https://caregiver.roomkhoj.com/api';
-async function request(method,body,path='/state',authenticated=true){const res=await fetch(API+path,{method,cache:'no-store',headers:{...(authenticated&&sessionToken?{Authorization:'Bearer '+sessionToken}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});let data;try{data=await res.json()}catch{}if(!res.ok){const e=new Error(data?.error||'API '+res.status);e.status=res.status;throw e;}return data;}
+async function request(method,body,path='/state',authenticated=true){const res=await fetch(API+path,{method,cache:'no-store',headers:{...(authenticated&&sessionToken?{Authorization:'Bearer '+sessionToken}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});let data;try{data=await res.json()}catch{}if(!res.ok){if(res.status===401&&ready&&authenticated){forgetSession();location.reload()}const e=new Error(data?.error||'API '+res.status);e.status=res.status;throw e;}return data;}
 function save(){if(!ready||failed)throw Error('Backend unavailable');completeBatches();const snapshot=JSON.parse(JSON.stringify(db));pending=pending.then(async()=>{if(failed)return;try{const result=await request('PUT',{data:snapshot,revision});revision=result.revision;}catch(e){failed=true;alert('Server save failed. Changes are not confirmed. Keep this tab open and export recovery data using the button at the top.');}});}
 function authMessage(message,error=true){const el=$('#loginMessage');el.textContent=message;el.hidden=!message;el.classList.toggle('error',error);}
 function setAuthMode(mode){if(authBusy)return;authMode=mode;const signup=mode==='signup';$('#loginForm').hidden=signup;$('#signupForm').hidden=!signup;$('#loginTitle').textContent=signup?'Create your account':'Welcome back';$('#loginDescription').textContent=signup?'Register an authorized institute account.':'Sign in to access the student management system.';$('#switchPrompt').textContent=signup?'Already have an account?':"Don't have an account?";$('#switchAuth').textContent=signup?'Sign in':'Create account';authMessage('');$('#loginPassword').value='';$('#signupPassword').value='';$('#confirmPassword').value='';$('#registrationCode').value='';(signup?$('#signupId'):$('#loginId')).focus();}
@@ -159,10 +159,10 @@ async function saveTeamMarks(button){
 function nepalTime(value){return value?new Date(value).toLocaleString('en-GB',{timeZone:'Asia/Kathmandu',hour12:false}):'—'}
 let localModel='';
 try{localModel=localStorage.getItem('caregiver-device-model')||''}catch{}
-$('#loginModel').value=localModel;
+
 function rememberModel(value){
  localModel=value.trim().slice(0,60);
- $('#loginModel').value=localModel;
+ 
  try{localStorage.setItem('caregiver-device-model',localModel);return true}catch{return false}
 }
 async function saveDeviceModel(button){
@@ -223,18 +223,92 @@ authMessage('');authBusy=true;$('#signupButton').disabled=true;$('#signupButton'
 let success=false;try{const result=await request('POST',{username,password,registrationCode},'/auth/signup',false);if(!result?.user)throw Error('Invalid server response');success=true;$('#loginId').value=result.user.username;}catch(err){authMessage(authError(err,'Could not create the account. Check the Caregiver server connection.'));}
 finally{authBusy=false;$('#signupButton').disabled=false;$('#signupButton').textContent='Create account';$('#switchAuth').disabled=false;$('#signupPassword').value='';$('#confirmPassword').value='';$('#registrationCode').value='';}
 if(success){setAuthMode('login');authMessage('Account created. Team members need admin approval before signing in.',false);$('#loginPassword').focus();}}
-async function connectBackend(e){e.preventDefault();if(ready||authBusy)return;const username=$('#loginId').value.trim(),password=$('#loginPassword').value;
-if(!username||!password){authMessage('Enter your login ID and password.');return;}
-authMessage('');authBusy=true;$('#loginButton').disabled=true;$('#loginButton').textContent='Signing in…';$('#switchAuth').disabled=true;
-try{const login=await request('POST',{username,password,model:$('#loginModel').value.trim()},'/auth/login',false);if(!login?.token||!login?.user)throw Error('Invalid login response');rememberModel($('#loginModel').value);sessionToken=login.token;currentUser=login.user;tracking=login.tracking===true;
+const sessionLimit=15*24*60*60*1000;
+let expiresAt=0,expiryTimer,entryId='';
+function sessionStore(mode,action){
+ return new Promise((resolve,reject)=>{
+  const open=indexedDB.open('caregiver-login',1);
+  open.onupgradeneeded=()=>open.result.createObjectStore('sessions');
+  open.onerror=()=>reject(open.error);
+  open.onsuccess=()=>{
+   const database=open.result;
+   const tx=database.transaction('sessions',mode);
+   const req=action(tx.objectStore('sessions'));
+   tx.oncomplete=()=>{database.close();resolve(req.result)};
+   tx.onabort=()=>{database.close();reject(tx.error)};
+  };
+ });
+}
+function activeEntry(){try{return localStorage.getItem('caregiver-active-session')}catch{return null}}
+function forgetSession(){
+ const id=entryId;
+ if(!id)return;
+ entryId='';
+ try{if(activeEntry()===id)localStorage.removeItem('caregiver-active-session')}catch{}
+ sessionStore('readwrite',store=>store.delete(id)).catch(()=>{});
+}
+async function persistSession(){
+ const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(sessionToken));
+ const id=crypto.randomUUID();
+ await sessionStore('readwrite',store=>{store.clear();return store.put({key,iv,data,expiresAt,tracking},id)});
+ localStorage.setItem('caregiver-active-session',id);
+ entryId=id;
+}
+function checkExpiry(){
+ if(!ready||!expiresAt)return;
+ clearTimeout(expiryTimer);
+ const remaining=expiresAt-Date.now();
+ if(remaining<=0){forgetSession();sessionToken='';ready=false;$('#app').hidden=true;location.reload();return}
+ expiryTimer=setTimeout(checkExpiry,remaining);
+}
+window.addEventListener('pageshow',checkExpiry);
+document.addEventListener('visibilitychange',checkExpiry);
+window.addEventListener('storage',event=>{
+ if(entryId&&event.key==='caregiver-active-session'&&event.newValue!==entryId)location.reload();
+});
+async function resumeLogin(){
+ const id=activeEntry();
+ if(!id)return;
+ entryId=id;
+ authBusy=true;$('#loginButton').disabled=true;$('#switchAuth').disabled=true;
+ authMessage('Checking saved login…',false);
+ try{
+  const saved=await sessionStore('readonly',store=>store.get(id));
+  if(!saved||!Number.isFinite(saved.expiresAt)||saved.expiresAt<=Date.now()){
+   forgetSession();authMessage('Session expired. Sign in again.');return;
+  }
+  const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:saved.iv},saved.key,saved.data);
+  sessionToken=new TextDecoder().decode(bytes);
+  expiresAt=saved.expiresAt;
+  const me=await request('GET',undefined,'/auth/me');
+  if(activeEntry()!==id||Date.now()>=expiresAt){location.reload();return}
+  currentUser=me.user;tracking=saved.tracking===true;
+  await enterPortal(true);
+ }catch(err){
+  if([401,403].includes(err.status)||err.name==='OperationError')forgetSession();
+  sessionToken='';currentUser=null;
+  authMessage(authError(err,'Could not restore your session. Refresh to retry or sign in.'));
+ }finally{authBusy=false;$('#loginButton').disabled=false;$('#switchAuth').disabled=false}
+}
+async function enterPortal(restoring){
 if(currentUser.role!=='admin'&&!tracking){const e=new Error('Team access requires a Caregiver server update.');e.status=403;throw e}const result=await request('GET');if(!result?.data||!Number.isSafeInteger(result.revision)||!['students','batches','transactions','attendance'].every(k=>Array.isArray(result.data[k])))throw Error('Invalid server response');if(currentUser.role!=='admin'&&!result.limited){const error=new Error('Administrator approval requires the updated Caregiver API.');error.status=403;throw error}mailEnabled=!!result.mailEnabled;db=result.data;revision=result.revision;failed=false;
 let old;try{old=JSON.parse(localStorage.getItem('caregiver-db'))}catch{}let importFailed=false;
 if(currentUser.role==='admin'&&revision===0&&old&&['students','transactions','attendance','batches'].every(k=>db[k].length===0)&&confirm('Import existing browser records? Only proceed if these are real institute records, not sample data.')){try{const imported=await request('PUT',{data:{...old,...(db.ledger?{ledger:[],enquiries:[]}:{})},revision});db=imported.data||{...db,...old};revision=imported.revision;}catch(err){importFailed=true;}}
-ready=true;setupRole();startActivity();applyUser();applyInstitute();go('dashboard');$('#app').hidden=false;$('#app').inert=false;$('#loginScreen').hidden=true;document.title='Pokhara Technical Training & Study Center · Dashboard';if(importFailed)toast('Import failed. Existing browser records have not been deleted.',true);
+if(!restoring){try{await persistSession()}catch{toast('Could not remember login on this device.',true)}}
+ready=true;checkExpiry();if(!ready)return;setupRole();if(!restoring)startActivity();else sendActivity('opened',{active:false});applyUser();applyInstitute();go('dashboard');$('#app').hidden=false;$('#app').inert=false;$('#loginScreen').hidden=true;document.title='Pokhara Technical Training & Study Center · Dashboard';if(importFailed)toast('Import failed. Existing browser records have not been deleted.',true);
+}
+async function connectBackend(e){e.preventDefault();if(ready||authBusy)return;const username=$('#loginId').value.trim(),password=$('#loginPassword').value;
+if(!username||!password){authMessage('Enter your login ID and password.');return;}
+authMessage('');authBusy=true;$('#loginButton').disabled=true;$('#loginButton').textContent='Signing in…';$('#switchAuth').disabled=true;
+try{const login=await request('POST',{username,password,model:localModel},'/auth/login',false);if(!login?.token||!login?.user)throw Error('Invalid login response');sessionToken=login.token;currentUser=login.user;tracking=login.tracking===true;
+expiresAt=Date.now()+Math.min(sessionLimit,(Number(login.expiresIn)||43200)*1000);
+await enterPortal(false);
 }catch(err){if(sessionToken){try{await request('POST',undefined,'/auth/logout')}catch{}}ready=false;sessionToken='';currentUser=null;db={students:[],batches:[],transactions:[],attendance:[]};revision=0;$('#app').hidden=true;$('#app').inert=true;$('#view').replaceChildren();$('#loginScreen').hidden=false;authMessage(authError(err,'Could not connect to the Caregiver server. Please try again.'));}
 finally{authBusy=false;$('#loginPassword').value='';$('#loginButton').disabled=false;$('#loginButton').textContent='Sign in';$('#switchAuth').disabled=false;if(!ready)$('#loginPassword').focus();}}
 function exportRecovery(){if(!ready)return;const url=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='caregiver-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-async function logout(){if(!ready||$('#logoutButton').disabled)return;$('#logoutButton').disabled=true;$('#app').inert=true;await pending;if(failed&&!confirm('Some changes may not have been saved to the server. Log out anyway? Cancel to export recovery data.')){$('#logoutButton').disabled=false;$('#app').inert=false;return;}try{await request('POST',undefined,'/auth/logout')}catch{}ready=false;sessionToken='';currentUser=null;db={students:[],batches:[],transactions:[],attendance:[]};revision=0;$('#app').hidden=true;$('#view').replaceChildren();$('#modalBody').replaceChildren();$('#modalBack').classList.remove('show');$('#toast').hidden=true;$('#loginScreen').hidden=false;location.reload();}
+async function logout(){if(!ready||$('#logoutButton').disabled)return;$('#logoutButton').disabled=true;$('#app').inert=true;await pending;if(failed&&!confirm('Some changes may not have been saved to the server. Log out anyway? Cancel to export recovery data.')){$('#logoutButton').disabled=false;$('#app').inert=false;return;}forgetSession();clearTimeout(expiryTimer);try{await request('POST',undefined,'/auth/logout')}catch{}ready=false;sessionToken='';currentUser=null;db={students:[],batches:[],transactions:[],attendance:[]};revision=0;$('#app').hidden=true;$('#view').replaceChildren();$('#modalBody').replaceChildren();$('#modalBack').classList.remove('show');$('#toast').hidden=true;$('#loginScreen').hidden=false;location.reload();}
 
 let page='dashboard',txFilter='All';
 const expenseCats=['Caregiver','Kitchen','Practical','Office','Salary','Rent','Utilities','Marketing','Transport','Supplies','Other'];
@@ -636,4 +710,5 @@ async function openDocs(id){
 }
 setupUI();$('#loginForm').addEventListener('submit',connectBackend);$('#signupForm').addEventListener('submit',createAccount);$('#switchAuth').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));for(const id of ['#loginId','#loginPassword','#signupId','#signupPassword','#confirmPassword','#registrationCode'])$(id).addEventListener('input',()=>authMessage(''));$('#logoutButton').addEventListener('click',logout);$('#recoveryButton').addEventListener('click',exportRecovery);document.title='Pokhara Technical Training & Study Center · Login';
 
+resumeLogin();
 </script></body></html>
