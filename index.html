@@ -519,8 +519,14 @@ function saveAttendance(){let date=$('#attDate').value;if(!date){toast('Please c
 function showReceivedPayments(){
  const received=db.students.map(s=>({s,f:studentFees(s)})).filter(x=>x.f.payments.length>0);
  const total=received.reduce((sum,x)=>sum+x.f.paid,0);
- const rows=received.map(({s,f})=>'<tr><td><b>'+esc(s.name)+'</b><small>'+esc(studentCode(s))+' · '+esc(s.batch)+'</small><small>'+esc(f.status)+' · '+f.payments.length+' payment(s)</small></td><td><b>'+money(f.paid)+'</b><small>Remaining '+money(f.balance)+'</small></td></tr>'+f.payments.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map((p,i)=>'<tr><td><small>Payment '+(i+1)+' · '+esc(p.date||'Date not set')+'</small></td><td>'+money(Number(p.amount||0))+'</td></tr>').join('')).join('');
- modal('Payments received',received.length?'<p>'+received.length+' students · '+money(total)+' received</p><table class="due-list"><thead><tr><th>Student / installment</th><th>Amount</th></tr></thead><tbody>'+rows+'</tbody></table>':'<p>No student payments recorded.</p>');
+ const rows=received.map(({s,f})=>'<tr><td><button type="button" class="btn ghost small" onclick="showStudentPaymentDetails('+db.students.indexOf(s)+')">'+esc(s.name)+' ↗</button><small>'+esc(studentCode(s))+' · '+esc(s.batch)+'</small></td><td><b>'+money(f.paid)+'</b></td></tr>').join('');
+ modal('Payments received',received.length?'<p>'+received.length+' students · '+money(total)+' received</p><table class="due-list"><thead><tr><th>Student</th><th>Total paid</th></tr></thead><tbody>'+rows+'</tbody></table>':'<p>No student payments recorded.</p>');
+ $('#modalBody').closest('.modal').scrollTop=0;
+}
+function showStudentPaymentDetails(index){
+ const s=db.students[index];if(!s)return;const f=studentFees(s);
+ const rows=f.payments.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map((p,i)=>'<tr><td><b>Payment '+(i+1)+'</b><small>'+esc(p.date||'Date not set')+'</small></td><td>'+money(Number(p.amount||0))+'</td></tr>').join('');
+ modal('Student payment details','<button type="button" class="btn ghost small" onclick="showReceivedPayments()">← Back to students</button><h3>'+esc(s.name)+'</h3><p>'+esc(studentCode(s))+' · '+esc(s.batch)+' · '+esc(f.status)+'</p><table class="due-list"><thead><tr><th>Installment / date</th><th>Amount</th></tr></thead><tbody>'+rows+'<tr><td>Total fee</td><td>'+money(f.total)+'</td></tr><tr><td><b>Total paid</b></td><td><b>'+money(f.paid)+'</b></td></tr><tr><td><b>Remaining balance</b></td><td><b>'+money(f.balance)+'</b></td></tr></tbody></table>');
  $('#modalBody').closest('.modal').scrollTop=0;
 }
 function showFeeBalances(){
