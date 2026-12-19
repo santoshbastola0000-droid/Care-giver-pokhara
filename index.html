@@ -508,7 +508,7 @@ function transactionTotals(list=db.transactions){return {income:list.filter(t=>t
 function newest(list){return list.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.id)-Number(a.id))}
 function financeChart(){let now=new Date(),months=Array.from({length:6},(_,i)=>{let d=new Date(now.getFullYear(),now.getMonth()-5+i,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),totals=transactionTotals(db.transactions.filter(t=>t.date?.startsWith(key)));return {label:d.toLocaleDateString('en',{month:'short'}),...totals}}),high=Math.max(1000,...months.flatMap(m=>[m.income,m.expense])),unit=Math.pow(10,Math.floor(Math.log10(high))),max=Math.ceil(high/unit)*unit,fmt=v=>v>=100000?'रु '+(v/100000).toFixed(1)+'L':v>=1000?'रु '+Math.round(v/1000)+'k':'रु '+v;
 return '<div class="chart-shell"><div class="chart-axis"><div class="chart-ticks">'+[1,.75,.5,.25,0].map(v=>'<span>'+fmt(Math.round(max*v))+'</span>').join('')+'</div><div class="chart-body" role="img" aria-label="Monthly income and expense totals">'+months.map(m=>'<div class="month"><div class="bar" title="'+esc(m.label+' income '+money(m.income))+'" style="height:'+m.income/max*100+'%"></div><div class="bar exp" title="'+esc(m.label+' expense '+money(m.expense))+'" style="height:'+m.expense/max*100+'%"></div><span>'+m.label+'</span></div>').join('')+'</div></div><div class="legend"><span><i class="dot"></i>Income</span><span><i class="dot green"></i>Expenses</span></div></div>'}
-function dashboard(){head('Dashboard','Institute overview');let {income,expense}=transactionTotals(),today=localDate(),att=db.attendance.filter(a=>a.date===today);return pageHeading('Dashboard','Overview of students, training and institute finances.',btn('Add student','addStudent()','','plus'))+reminders()+bookPanel()+'<div class="stats">'+stat('Total students',db.students.length,'users','All enrollments')+stat('Active batches',db.batches.filter(b=>b.status==='Active').length,'layers','Current training groups')+stat('Attendance today',att.length,'calendar','Students marked')+stat('Net income',money(income-expense),'wallet','Total income less expenses')+stat('Remaining fees to collect',money(db.students.reduce((sum,s)=>sum+studentFees(s).balance,0)),'card','View unpaid students ↗').replace('<div class="stat">','<div class="stat fee-list-link"><button type="button" aria-label="Remaining fees · View students with unpaid fees" aria-haspopup="dialog" onclick="showFeeBalances()"></button>')+'</div><div class="grid2"><section class="panel"><div class="panel-head"><div><h3>Income & expenses</h3><p>Last six months · recorded transactions</p></div>'+btn('View finance',"go(\'finance\')",'ghost small')+'</div>'+financeChart()+'</section><section class="panel"><div class="panel-head"><div><h3>Quick actions</h3><p>Manage daily activity</p></div></div><div class="quick">'+[['Add student','addStudent()','users'],['Create batch','openBatch()','layers'],['Mark attendance',"go(\'attendance\')",'calendar'],['Add transaction','openTransaction()','wallet']].map(([l,a,i])=>'<button onclick="'+a+'">'+icon(i)+'<b>'+l+'</b></button>').join('')+'</div></section></div><section class="panel"><div class="panel-head"><div><h3>Recent students</h3><p>Latest enrollment records</p></div>'+btn('View all',"go(\'students\')",'ghost small')+'</div>'+studentRows(db.students.slice().reverse().slice(0,5))+'</section><section class="panel"><div class="panel-head"><div><h3>Recent transactions</h3><p>Latest income and expense records</p></div>'+btn('View all',"go(\'transactions\')",'ghost small')+'</div>'+transactionTable(newest(db.transactions).slice(0,5))+'</section>'}
+function dashboard(){head('Dashboard','Institute overview');let {income,expense}=transactionTotals(),today=localDate(),att=db.attendance.filter(a=>a.date===today);return pageHeading('Dashboard','Overview of students, training and institute finances.',btn('Add student','addStudent()','','plus'))+invAlerts()+reminders()+bookPanel()+'<div class="stats">'+stat('Total students',db.students.length,'users','All enrollments')+stat('Active batches',db.batches.filter(b=>b.status==='Active').length,'layers','Current training groups')+stat('Attendance today',att.length,'calendar','Students marked')+stat('Net income',money(income-expense),'wallet','Total income less expenses')+stat('Remaining fees to collect',money(db.students.reduce((sum,s)=>sum+studentFees(s).balance,0)),'card','View unpaid students ↗').replace('<div class="stat">','<div class="stat fee-list-link"><button type="button" aria-label="Remaining fees · View students with unpaid fees" aria-haspopup="dialog" onclick="showFeeBalances()"></button>')+'</div><div class="grid2"><section class="panel"><div class="panel-head"><div><h3>Income & expenses</h3><p>Last six months · recorded transactions</p></div>'+btn('View finance',"go(\'finance\')",'ghost small')+'</div>'+financeChart()+'</section><section class="panel"><div class="panel-head"><div><h3>Quick actions</h3><p>Manage daily activity</p></div></div><div class="quick">'+[['Add student','addStudent()','users'],['Create batch','openBatch()','layers'],['Mark attendance',"go(\'attendance\')",'calendar'],['Add transaction','openTransaction()','wallet']].map(([l,a,i])=>'<button onclick="'+a+'">'+icon(i)+'<b>'+l+'</b></button>').join('')+'</div></section></div><section class="panel"><div class="panel-head"><div><h3>Recent students</h3><p>Latest enrollment records</p></div>'+btn('View all',"go(\'students\')",'ghost small')+'</div>'+studentRows(db.students.slice().reverse().slice(0,5))+'</section><section class="panel"><div class="panel-head"><div><h3>Recent transactions</h3><p>Latest income and expense records</p></div>'+btn('View all',"go(\'transactions\')",'ghost small')+'</div>'+transactionTable(newest(db.transactions).slice(0,5))+'</section>'}
 function students(){head('Students','Student directory');return pageHeading('Students','Manage student profiles, contact details and enrollment.',btn('Add student','addStudent()','','plus'))+'<section class="panel"><div class="toolbar">'+searchInput('studentSearch','Search by name, ID or phone','filterStudents()')+'<select class="field" id="studentBatchFilter" aria-label="Filter by batch" onchange="filterStudents()">'+batchOptions()+'</select><select class="field" id="studentStatus" aria-label="Filter by status" onchange="filterStudents()"><option value="">All statuses</option><option>Active</option><option>Graduated</option><option>Inactive</option></select>'+btn('Export CSV','exportStudents()','ghost','download')+'</div><div id="studentCount" class="result-count"></div><div id="studentTable"></div></section>'}
 function studentRows(list=db.students){return table(['Student','Contact','Batch','Status','Actions'],list.map(s=>'<tr><td>'+tableStudent(s)+'</td><td>'+display(s.phone)+'<br><span class="muted">'+esc(s.email||'')+'</span></td><td>'+display(s.batch)+'</td><td><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></td><td><div class="table-actions">'+btn('View','openStudentProfile('+s.id+')','ghost small')+docButton(s)+btn('Edit','editStudent('+s.id+')','light small')+'</div></td></tr>').join(''))}
 function filterStudents(){let q=($('#studentSearch')?.value||'').trim().toLowerCase(),b=$('#studentBatchFilter')?.value||'',status=$('#studentStatus')?.value||'',ss=db.students.filter(s=>(!b||s.batch===b)&&(!status||s.status===status)&&[s.name,s.phone,s.email,studentCode(s)].some(v=>String(v||'').toLowerCase().includes(q)));$('#studentCount').textContent=ss.length+' of '+db.students.length+' students';$('#studentTable').innerHTML=studentRows(ss)}
@@ -536,12 +536,146 @@ function showStudentPaymentDetails(index){
 }
 
 function stockItems(){db.settings=db.settings||{};return db.settings.stockItems||(db.settings.stockItems=[])}
-function stockBalance(item){return item.moves.reduce((n,m)=>n+(m.kind==='In'?m.qty:-m.qty),0)}
-function stock(){head('Stock','Inventory management');const items=stockItems();return pageHeading('Stock management','Manage supplies, available quantities and usage history.',btn('Add item','stockAdd()','','plus'))+'<div class="stats">'+stat('Item types',items.length,'layers','Registered supplies')+stat('Low stock',items.filter(x=>stockBalance(x)<=x.minimum).length,'layers','At or below minimum')+'</div><section class="panel">'+table(['Item','Available','Unit','Actions'],items.map((x,i)=>'<tr><td><b>'+esc(x.name)+'</b></td><td>'+stockBalance(x)+'</td><td>'+esc(x.unit)+'</td><td><div class="table-actions">'+btn('Stock in','stockMove('+i+',true)','ghost small')+btn('Stock out','stockMove('+i+',false)','light small')+btn('History','stockHistory('+i+')','ghost small')+'</div></td></tr>').join(''))+'</section>'}
-function stockAdd(){modal('Add stock item','<form id="stockForm"><div class="form-group"><label>Item name</label><input name="name" required maxlength="100"></div><div class="form-group"><label>Unit (pcs, boxes, kg)</label><input name="unit" required maxlength="30"></div><div class="form-group"><label>Opening quantity</label><input name="qty" type="number" min="0" step="1" required></div><div class="form-group"><label>Minimum stock</label><input name="minimum" type="number" min="0" step="1" value="5" required></div><div class="form-group"><label>Supplier / note</label><input name="note" maxlength="300"></div><button class="btn">Save item</button></form>');$('#stockForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));const items=stockItems();if(!f.name.trim()||!f.unit.trim()||items.some(x=>x.name.toLowerCase()===f.name.trim().toLowerCase()))return toast('Enter a unique item name and unit.',true);items.push({name:f.name.trim(),unit:f.unit.trim(),minimum:Number(f.minimum),moves:[{kind:'In',qty:Number(f.qty),date:localDate(),note:f.note,person:currentUser.name||currentUser.email||'Admin'}]});save();await pending;if(!failed){closeModal();render();toast('Stock item saved.')}}}
-function stockMove(i,inward){const x=stockItems()[i];if(!x)return;modal(inward?'Stock in':'Stock out','<p>'+esc(x.name)+' · Available '+stockBalance(x)+' '+esc(x.unit)+'</p><form id="stockForm"><div class="form-group"><label>Quantity</label><input name="qty" type="number" min="1" step="1" '+(inward?'':'max="'+stockBalance(x)+'"')+' required></div><div class="form-group"><label>Date</label><input name="date" type="date" value="'+localDate()+'" required></div><div class="form-group"><label>Received from / issued to</label><input name="person" required maxlength="100"></div><div class="form-group"><label>Purpose / notes</label><textarea name="note" required maxlength="500"></textarea></div><button class="btn">Save movement</button></form>');$('#stockForm').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),qty=Number(f.qty);if(!Number.isSafeInteger(qty)||qty<=0||(!inward&&qty>stockBalance(x)))return toast('Invalid quantity or insufficient stock.',true);x.moves.push({kind:inward?'In':'Out',qty,date:f.date,person:f.person,note:f.note,recordedBy:currentUser.name||currentUser.email||'Admin'});save();await pending;if(!failed){closeModal();render();toast('Stock updated.')}}}
-function stockHistory(i){const x=stockItems()[i];if(!x)return;modal(esc(x.name)+' - Stock history','<p>Available: '+stockBalance(x)+' '+esc(x.unit)+'</p>'+table(['Date','Movement','Quantity','Person','Purpose','Recorded by'],x.moves.slice().reverse().map(m=>'<tr><td>'+esc(m.date)+'</td><td>'+esc(m.kind)+'</td><td>'+m.qty+'</td><td>'+esc(m.person)+'</td><td>'+esc(m.note)+'</td><td>'+esc(m.recordedBy||m.person)+'</td></tr>').join('')))}
-
+let stockTab=0,stockMonth='',stockFilter=-1;
+const invTabs=['Inventory','Stock In','Stock Out','History','Reports'];
+function invState(x){
+ const a={available:0,issued:0,repair:0,damaged:0,lost:0,used:0,total:0,cost:0,lots:[],rows:[]};
+ for(const m of x.moves){
+  const q=Number(m.qty),from=m.from||'available';
+  if(m.kind==='In'){
+   a.total+=q;a.available+=q;a.cost+=Number(m.cost||0);
+   a.lots.push({left:q,expiry:m.expiry,rate:q?(m.cost||0)/q:0});
+   a.lots.sort((u,v)=>(u.expiry||'9999').localeCompare(v.expiry||'9999'));
+  }else{
+   a[from]-=q;
+   const to=({Issue:'issued',Return:'available',Repair:'repair',Damaged:'damaged',Lost:'lost',Repaired:'available'})[m.kind]||'used';
+   a[to]+=q;
+   if(x.type!=='Reusable'){
+    let rest=q;
+    for(const lot of a.lots){const n=Math.min(rest,lot.left);lot.left-=n;rest-=n}
+   }
+  }
+  a.rows.push({...m,balance:a.available,item:x.name,unit:x.unit});
+ }
+ a.value=x.type==='Reusable'?(a.total?a.cost*a.available/a.total:0):a.lots.reduce((v,l)=>v+l.left*l.rate,0);
+ a.expiry=x.type==='Reusable'?'':a.lots.find(l=>l.left&&l.expiry)?.expiry;
+ a.status=!a.available?'Out of Stock':a.available<=x.minimum?'Low Stock':'Available';
+ return a;
+}
+function invAlerts(){
+ const items=stockItems(),alerts=[],today=localDate(),soon=new Date(Date.parse(today)+30*86400000).toISOString().slice(0,10);
+ items.forEach(x=>{
+  const a=invState(x),name=esc(x.name);
+  if(a.status!=='Available')alerts.push(name+' · '+a.status+' ('+a.available+' '+esc(x.unit)+')');
+  if(a.expiry&&a.expiry<=soon)alerts.push(name+(a.expiry<today?' · Expired ':' · Expires ')+esc(a.expiry));
+ });
+ return alerts.length?'<details class="panel" style="border-left:4px solid #d97706;padding:14px;margin-bottom:16px"><summary style="cursor:pointer;color:#994600"><b>Stock alerts ('+alerts.length+')</b> · Low, empty or expiring within 30 days</summary><p>'+alerts.join('<br>')+'</p>'+btn('View inventory',"invGo(0)",'light small')+'</details>':'';
+}
+function invGo(t,i=-1){stockTab=t;stockFilter=i;go('stock')}
+function invTable(headers,rows){return table(headers,rows.map(row=>'<tr>'+row.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join(''))}
+function invTotals(rows){
+ const units=new Map();
+ for(const r of rows)units.set(r.unit,(units.get(r.unit)||0)+Number(r.qty));
+ return [...units].map(([u,q])=>q+' '+esc(u)).join(' · ')||'0';
+}
+function stock(){
+ head('Stock','Inventory management');
+ const items=stockItems(),states=items.map(invState),rows=states.flatMap(a=>a.rows);
+ const available=invTotals(items.map((x,i)=>({qty:states[i].available,unit:x.unit})));
+ const top=pageHeading('Stock management','Supplies and equipment · Nepal time',btn('+ Add item','stockAdd()'))+
+ '<div class="stats">'+stat('Total Items',items.length,'layers','Item types')+stat('Available Stock',available,'layers','Ready to use')+stat('Low Stock',states.filter(a=>a.status==='Low Stock').length,'chart','At or below minimum')+stat('Out of Stock',states.filter(a=>!a.available).length,'layers','Empty items')+'</div>'+invAlerts()+
+ '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:14px 0">'+invTabs.map((n,i)=>btn(n,'invGo('+i+')',i===stockTab?'small':'light small')).join('')+'</div>';
+ let body='';
+ if(stockTab===0){
+ body='<div class="toolbar"><input class="field" placeholder="Search inventory" aria-label="Search inventory" oninput="invSearch(this.value)"></div><div id="inventoryList">'+invTable(['Item','Received','Used / issued','Available','Status','Actions'],items.map((x,i)=>{
+ const a=states[i],reuse=x.type==='Reusable';
+ return ['<b>'+esc(x.name)+'</b><br>'+esc(x.type||'Consumable')+' · '+esc(x.unit)+(a.expiry?'<br>Expiry '+esc(a.expiry):'')+'<br>Min '+Number(x.minimum),a.total,reuse?a.issued+' issued<br>'+a.repair+' repair · '+a.damaged+' damaged<br>'+a.lost+' lost':a.used,'<b>'+a.available+'</b><br>'+money(a.value),'<b style="color:'+(a.available?a.available<=x.minimum?'#a65b00':'#08764a':'#bf2437')+'">'+a.status+'</b>','<div style="display:flex;flex-wrap:wrap;gap:5px;min-width:165px">'+btn('Add Stock','stockMove('+i+',true)','green small')+'<button class="btn small" style="background:#be3044;color:white" onclick="stockMove('+i+',false)">'+(reuse?'Issue / Return':'Use Stock')+'</button>'+btn('History','invGo(3,'+i+')','light small')+btn('Edit','stockAdd('+i+')','light small')+'</div>'];
+ }))+'</div>';
+ }else if(stockTab<3){
+ const inward=stockTab===1;
+ body='<h3>'+invTabs[stockTab]+'</h3><p>'+(inward?'Record purchases or deliveries here. Day Book stays separate.':'Record usage, issues, returns and equipment changes.')+'</p>'+invTable(['Item','Available','Action'],items.map((x,i)=>[esc(x.name),states[i].available+' '+esc(x.unit),btn(inward?'Add Stock':x.type==='Reusable'?'Manage equipment':'Use Stock','stockMove('+i+','+inward+')','small')]));
+ }else if(stockTab===3){
+ const list=(states[stockFilter]?.rows||rows).slice().reverse().sort((a,b)=>(b.at||b.date).localeCompare(a.at||a.date));
+ body='<select class="field" aria-label="Filter history" onchange="invGo(3,+this.value)"><option value="-1">All items</option>'+items.map((x,i)=>'<option value="'+i+'" '+(i===stockFilter?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>'+invTable(['Date / time','Item','Movement','Quantity','Balance','Batch','Person','Purpose','Cost','Recorded by'],list.map(m=>[esc(m.date)+(m.at?'<br>'+nepalTime(m.at):''),esc(m.item),(m.opening?'Opening':esc(m.kind))+(m.from?' from '+esc(m.from):''),Number(m.qty)+' '+esc(m.unit),m.balance,esc(m.batch),esc(m.person),esc(m.note),m.cost?money(m.cost):'—',esc(m.recordedBy||m.person)]));
+ }else body=invReports(items,states,rows);
+ return top+'<section class="panel">'+body+'</section>';
+}
+function invSearch(q){document.querySelectorAll('#inventoryList tbody tr').forEach(r=>r.hidden=!r.cells[0].textContent.toLowerCase().includes(q.toLowerCase()))}
+function invReports(items,states,rows){
+ const month=stockMonth||localDate().slice(0,7),list=rows.filter(m=>m.date.startsWith(month)),incoming=list.filter(m=>m.kind==='In'&&!m.opening),out=list.filter(m=>['Use','Out','Issue'].includes(m.kind)),groups=new Map();
+ for(const m of out){
+ const key=JSON.stringify([m.batch,m.item,m.kind]);
+ if(!groups.has(key))groups.set(key,{...m,qty:0});
+ groups.get(key).qty+=Number(m.qty);
+ }
+ const usage=items.map(x=>[esc(x.name),out.filter(m=>m.item===x.name).reduce((n,m)=>n+m.qty,0),esc(x.unit)]).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]);
+ return '<h3>Monthly report</h3><input type="month" class="field" aria-label="Report month" value="'+esc(month)+'" onchange="stockMonth=this.value;render()"><p>Received · '+invTotals(incoming)+'<br>Purchase cost · <b>'+money(incoming.reduce((n,m)=>n+Number(m.cost||0),0))+'</b><br>Used / issued · '+invTotals(out)+'</p><h3>Most used / issued</h3>'+invTable(['Item','Quantity','Unit'],usage)+'<h3>Batch usage</h3>'+invTable(['Batch','Item','Movement','Quantity'],[...groups.values()].map(m=>[esc(m.batch||'Unassigned'),esc(m.item),esc(m.kind),m.qty+' '+esc(m.unit)]))+'<h3>Purchase list · Current stock</h3>'+invTable(['Item','Available','Target','Suggested order'],items.flatMap((x,i)=>states[i].available<=x.minimum?[[esc(x.name),states[i].available,x.target||Number(x.minimum)+1,((x.target||Number(x.minimum)+1)-states[i].available)+' '+esc(x.unit)]]:[]))+'<p>Available value today · <b>'+money(states.reduce((n,a)=>n+a.value,0))+'</b><br>Based on recorded costs. Earliest expiry used first for supplies, average cost for equipment. Missing costs count as zero.</p>';
+}
+function invField(label,name,value='',attrs='required'){
+ return '<div class="form-group"><label>'+label+'</label><input name="'+name+'" value="'+esc(value)+'" '+attrs+'></div>';
+}
+function invSelect(label,name,choices){
+ return '<div class="form-group"><label>'+label+'</label><select name="'+name+'">'+choices.map(c=>'<option>'+esc(c)+'</option>').join('')+'</select></div>';
+}
+const invNumber='required type="number" min="0" max="999999999" step="1"';
+function invCost(reuse){return invField('Total cost (Rs.)','cost',0,invNumber.replace('step="1"','step="0.01"'))+(reuse?'':invField('Expiry date (optional)','expiry','','type="date"'))}
+async function invSave(form){
+ form.querySelector('button').disabled=true;save();await pending;
+ if(!failed){closeModal();render();toast('Stock saved.')}
+}
+function stockAdd(i=-1){
+ const items=stockItems(),x=items[i],locked=x?.moves.some(m=>m.qty>0);
+ modal(x?'Edit item':'Add item','<form id="stockForm">'+invField('Item name','name',x?.name,'required maxlength="100"')+
+ (locked?'<p>'+esc(x.type||'Consumable')+' · '+esc(x.unit)+' (recorded unit and type)</p>':invSelect('Type','type',x?.type==='Reusable'?['Reusable','Consumable']:['Consumable','Reusable'])+invField('Unit (pcs, pairs, boxes)','unit',x?.unit||'pcs','required maxlength="30"'))+
+ invField('Minimum stock','minimum',x?.minimum??5,invNumber)+invField('Restock target','target',x?.target??Math.max(20,(x?.minimum||0)+1),invNumber)+
+ (x?'':invField('Opening quantity','qty',0,invNumber)+invCost(false))+
+ invField('Supplier / notes','note',x?.note||'','maxlength="300"')+'<button class="btn">Save item</button></form>');
+ const form=$('#stockForm');
+ if(!x)form.elements.type.onchange=()=>{form.elements.expiry.disabled=form.elements.type.value==='Reusable'};
+ form.onsubmit=e=>{
+ e.preventDefault();
+ const f=Object.fromEntries(new FormData(form)),name=f.name.trim(),unit=(locked?x.unit:f.unit).trim(),type=locked?x.type||'Consumable':f.type;
+ if(!name||!unit||items.some(y=>y!==x&&y.name.toLowerCase()===name.toLowerCase()))return toast('Enter a unique name and unit.',true);
+ if(+f.target<=+f.minimum)return toast('Target must exceed minimum.',true);
+ if(!x&&!+f.qty&&+f.cost)return toast('Enter opening quantity for this cost.',true);
+ const data={name,unit,type,minimum:+f.minimum,target:+f.target,note:f.note};
+ if(x)Object.assign(x,data);
+ else items.push({...data,moves:+f.qty?[{...f,kind:'In',opening:true,qty:+f.qty,cost:+f.cost,date:localDate(),at:new Date().toISOString(),recordedBy:currentUser.username}]:[]});
+ invSave(form);
+ };
+}
+function stockMove(i,inward){
+ const x=stockItems()[i],a=invState(x),reuse=x.type==='Reusable';
+ const options=inward?['In']:reuse?['Issue','Return','Damaged','Lost','Repair','Repaired']:['Use','Discard'];
+ modal((inward?'Add Stock':reuse?'Equipment':'Use Stock')+' · '+x.name,'<form id="stockForm"><p>Available · '+a.available+' '+esc(x.unit)+'</p>'+
+ invSelect('Movement','kind',options)+'<div id="invSource"></div>'+invField('Quantity','qty',1,invNumber.replace('min="0"','min="1"'))+'<p id="invPreview"></p>'+
+ invField('Date','date',localDate(),'required type="date" max="'+localDate()+'"')+
+ (inward?invCost(reuse):invSelect('Batch','batch',['',...db.batches.map(b=>b.name)]))+
+ invField(inward?'Supplier / received from':'Used by / responsible person','person','','required maxlength="100"')+
+ invField('Purpose / notes','note','','required maxlength="500"')+'<button class="btn">Save movement</button></form>');
+ const form=$('#stockForm'),fields=form.elements;
+ function preview(){
+ const k=fields.kind.value,src=fields.from?.value,q=+fields.qty.value;
+ const remaining=a.available+(inward||k==='Return'||k==='Repaired'?q:src==='available'?-q:0);
+ $('#invPreview').textContent='Remaining available · '+remaining+' '+x.unit+(src?' · From '+src+': '+a[src]:'');
+ fields.qty.max=src?a[src]:999999999-a.total;
+ }
+ function sources(){
+ const src={In:[],Issue:['available'],Use:['available'],Discard:['available'],Return:['issued'],Damaged:['available','issued','repair'],Lost:['available','issued','damaged','repair'],Repair:['available','issued','damaged'],Repaired:['repair']}[fields.kind.value];
+ $('#invSource').innerHTML=src.length?invSelect('From','from',src.sort((u,v)=>Number(!a[u])-Number(!a[v]))):'';
+ preview();
+ }
+ fields.kind.onchange=sources;form.oninput=preview;sources();
+ form.onsubmit=e=>{
+ e.preventDefault();
+ const f=Object.fromEntries(new FormData(form)),qty=+f.qty;
+ if(!Number.isSafeInteger(qty)||qty<1||(!inward&&qty>a[f.from]))return toast('Insufficient stock.',true);
+ if(!f.person.trim()||!f.note.trim())return toast('Enter person and purpose.',true);
+ if(f.kind==='Use'&&a.expiry&&a.expiry<localDate())return toast('Discard expired units first.',true);
+ x.moves.push({...f,qty,cost:+f.cost||0,at:new Date().toISOString(),recordedBy:currentUser.username});
+ invSave(form);
+ };
+}
 function showFeeBalances(){
  const due=db.students.map(s=>({s,f:studentFees(s)})).filter(x=>x.f.balance>0).sort((a,b)=>b.f.balance-a.f.balance);
  const total=due.reduce((sum,x)=>sum+x.f.balance,0);
