@@ -59,7 +59,7 @@ html{scroll-behavior:smooth}body{font-size:14px;line-height:1.45;letter-spacing:
 <form id="loginForm">
 <div class="auth-field"><label for="loginId">Login ID</label><input name="username" id="loginId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Enter your login ID" required minlength="3" maxlength="32"></div>
 <div class="auth-field"><label for="loginPassword">Password</label><input name="password" id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required maxlength="128"></div>
-<p style="font-size:12px;line-height:1.5">Admins can review signed-in devices, IP addresses, page visits and estimated active time for 30 days.</p><label style="display:flex;gap:8px;align-items:center;font-size:13px"><input style="width:auto;height:auto" type="checkbox" id="shareArea">Share approximate location for this login (optional)</label><button class="btn" id="loginButton" type="submit">Sign in</button>
+<div class="auth-field"><label for="loginModel">Device model (optional, visible to admin)</label><input id="loginModel" maxlength="60" autocomplete="off" placeholder="e.g. iPhone 12 Pro Max"></div><p style="font-size:12px;line-height:1.5">Admins can review signed-in devices, IP addresses, page visits and estimated active time for 30 days.</p><label style="display:flex;gap:8px;align-items:center;font-size:13px"><input style="width:auto;height:auto" type="checkbox" id="shareArea">Share approximate location for this login (optional)</label><button class="btn" id="loginButton" type="submit">Sign in</button>
 </form>
 <form id="signupForm" hidden>
 <div class="auth-field"><label for="signupId">Create login ID</label><input name="username" id="signupId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. caregiver.admin" pattern="[A-Za-z0-9._\-]{3,32}" required minlength="3" maxlength="32"><p class="auth-helper">Use 3–32 letters, numbers, dots, underscores or hyphens.</p></div>
@@ -157,11 +157,30 @@ async function saveTeamMarks(button){
  finally{button.disabled=false}
 }
 function nepalTime(value){return value?new Date(value).toLocaleString('en-GB',{timeZone:'Asia/Kathmandu',hour12:false}):'—'}
-function deviceLabel(ua){
+let localModel='';
+try{localModel=localStorage.getItem('caregiver-device-model')||''}catch{}
+$('#loginModel').value=localModel;
+function rememberModel(value){
+ localModel=value.trim().slice(0,60);
+ $('#loginModel').value=localModel;
+ try{localStorage.setItem('caregiver-device-model',localModel);return true}catch{return false}
+}
+async function saveDeviceModel(button){
+ const stored=rememberModel($('#deviceModel').value);
+ button.disabled=true;
+ let synced=false;
+ try{if(tracking){const data=await request('PUT',{model:localModel},'/device-model');synced=data.model===localModel}}catch{}
+ finally{button.disabled=false}
+ toast(synced?'Device model updated.':stored?'Saved in this browser only.':'Updated for this session only.');
+ loadDevices();
+}
+function deviceLabel(ua,model=''){
  if(!ua)return 'Unknown device';
  const os=['iPhone','iPad','Android','Windows','Macintosh','Linux'].find(x=>ua.includes(x))||'Other';
  const browser=/Edg/.test(ua)?'Edge':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Browser';
- return '<span title="'+esc(ua)+'">'+os+' · '+browser+'</span>';
+ const version=ua.match(/(?:iPhone OS|CPU OS) ([0-9_]+)/);
+ const info=[os,version?'iOS '+version[1].replaceAll('_','.'):'',browser].filter(Boolean).join(' · ');
+ return (model?'<b>'+esc(model)+'</b> <small>(user-entered)</small><br>':'')+'<span title="'+esc(ua)+'">'+info+'</span>';
 }
 function networkInfo(s){
  return esc(s.ip||'Unknown IP')+(s.area&&/^-?[0-9.]+,-?[0-9.]+$/.test(s.area)?'<br><a target="_blank" rel="noopener noreferrer" href="https://maps.google.com/?q='+encodeURIComponent(s.area)+'">Approx. area ↗</a>':'');
@@ -190,8 +209,8 @@ async function loadAccess(offset=0){
  historyOffset=offset;
  root.innerHTML=table(['Login ID','Role','Allow','Action'],users.map(u=>'<tr><td>'+esc(u.username)+'</td><td><select aria-label="Role">'+['md','staff','teacher'].map(r=>'<option value="'+r+'" '+(r===u.role?'selected':'')+'>'+roles[r]+'</option>').join('')+'</select></td><td><input type="checkbox" aria-label="Allow access" '+(u.enabled?'checked':'')+'></td><td><button class="btn small" data-uid="'+esc(u.id)+'" onclick="saveAccess(this)">Save</button></td></tr>').join(''));
  const who=s=>esc(s.username)+'<br>'+esc(roles[s.role]);
- $('#sessionList').innerHTML=table(['Account','Device','Network','Signed in','Last seen','Expires'],log.sessions.map(s=>'<tr><td>'+who(s)+'</td><td>'+deviceLabel(s.device)+(s.current_session?'<br><b>This device</b>':'')+'</td><td>'+networkInfo(s)+'</td><td>'+nepalTime(s.created_at)+'</td><td>'+nepalTime(s.seen)+'</td><td>'+nepalTime(s.expires_at)+'</td></tr>').join(''));
- $('#historyList').innerHTML=table(['Account','Device / network','Login / last seen','Active time','Pages'],log.history.map(s=>'<tr><td>'+who(s)+'</td><td>'+deviceLabel(s.device)+'<br>'+networkInfo(s)+'</td><td>'+nepalTime(s.started)+'<br>'+nepalTime(s.seen)+(s.ended?'<br>Logout '+nepalTime(s.ended):'')+'</td><td>'+Math.floor(s.seconds/60)+'m '+s.seconds%60+'s</td><td><details><summary>'+(s.events||[]).length+' events</summary>'+(s.events||[]).map(e=>nepalTime(e.time)+' · '+esc(e.page)+' · '+esc(e.ip)).join('<br>')+'</details></td></tr>').join(''))+(offset?btn('Previous','loadAccess(historyOffset-20)','light small'):'')+(log.more?btn('Next','loadAccess(historyOffset+20)','light small'):'');
+ $('#sessionList').innerHTML=table(['Account','Device','Network','Signed in','Last seen','Expires'],log.sessions.map(s=>'<tr><td>'+who(s)+'</td><td>'+deviceLabel(s.device,s.current_session?localModel:s.model)+(s.current_session?'<br><b>This device</b>':'')+'</td><td>'+networkInfo(s)+'</td><td>'+nepalTime(s.created_at)+'</td><td>'+nepalTime(s.seen)+'</td><td>'+nepalTime(s.expires_at)+'</td></tr>').join(''));
+ $('#historyList').innerHTML=table(['Account','Device / network','Login / last seen','Active time','Pages'],log.history.map(s=>'<tr><td>'+who(s)+'</td><td>'+deviceLabel(s.device,s.model)+'<br>'+networkInfo(s)+'</td><td>'+nepalTime(s.started)+'<br>'+nepalTime(s.seen)+(s.ended?'<br>Logout '+nepalTime(s.ended):'')+'</td><td>'+Math.floor(s.seconds/60)+'m '+s.seconds%60+'s</td><td><details><summary>'+(s.events||[]).length+' events</summary>'+(s.events||[]).map(e=>nepalTime(e.time)+' · '+esc(e.page)+' · '+esc(e.ip)).join('<br>')+'</details></td></tr>').join(''))+(offset?btn('Previous','loadAccess(historyOffset-20)','light small'):'')+(log.more?btn('Next','loadAccess(historyOffset+20)','light small'):'');
  }catch{if(root.isConnected)root.textContent='Access service unavailable. Check the Caregiver API version and admin session.'}
 }
 
@@ -207,7 +226,7 @@ if(success){setAuthMode('login');authMessage('Account created. Team members need
 async function connectBackend(e){e.preventDefault();if(ready||authBusy)return;const username=$('#loginId').value.trim(),password=$('#loginPassword').value;
 if(!username||!password){authMessage('Enter your login ID and password.');return;}
 authMessage('');authBusy=true;$('#loginButton').disabled=true;$('#loginButton').textContent='Signing in…';$('#switchAuth').disabled=true;
-try{const login=await request('POST',{username,password},'/auth/login',false);if(!login?.token||!login?.user)throw Error('Invalid login response');sessionToken=login.token;currentUser=login.user;tracking=login.tracking===true;
+try{const login=await request('POST',{username,password,model:$('#loginModel').value.trim()},'/auth/login',false);if(!login?.token||!login?.user)throw Error('Invalid login response');rememberModel($('#loginModel').value);sessionToken=login.token;currentUser=login.user;tracking=login.tracking===true;
 if(currentUser.role!=='admin'&&!tracking){const e=new Error('Team access requires a Caregiver server update.');e.status=403;throw e}const result=await request('GET');if(!result?.data||!Number.isSafeInteger(result.revision)||!['students','batches','transactions','attendance'].every(k=>Array.isArray(result.data[k])))throw Error('Invalid server response');if(currentUser.role!=='admin'&&!result.limited){const error=new Error('Administrator approval requires the updated Caregiver API.');error.status=403;throw error}mailEnabled=!!result.mailEnabled;db=result.data;revision=result.revision;failed=false;
 let old;try{old=JSON.parse(localStorage.getItem('caregiver-db'))}catch{}let importFailed=false;
 if(currentUser.role==='admin'&&revision===0&&old&&['students','transactions','attendance','batches'].every(k=>db[k].length===0)&&confirm('Import existing browser records? Only proceed if these are real institute records, not sample data.')){try{const imported=await request('PUT',{data:{...old,...(db.ledger?{ledger:[],enquiries:[]}:{})},revision});db=imported.data||{...db,...old};revision=imported.revision;}catch(err){importFailed=true;}}
@@ -425,19 +444,19 @@ function filterTx(){let q=$('#txSearch').value.toLowerCase(),month=$('#txMonth')
 function reports(){head('Reports','Performance reports');let {income,expense}=transactionTotals(),marked=db.attendance.length;return pageHeading('Reports','Review enrollment, attendance and financial performance.',btn('Print report','window.print()','ghost','printer'))+'<div class="stats">'+stat('Total students',db.students.length,'users','All records')+stat('Graduated',db.students.filter(s=>s.status==='Graduated').length,'check','Completed training')+stat('Attendance records',marked,'calendar','All recorded days')+stat('Net income',money(income-expense),'wallet','Calculated from transactions')+'</div><div class="grid2 equal"><section class="panel"><div class="panel-head"><h3>Batch enrollment</h3></div>'+table(['Batch','Students','Status'],db.batches.map(b=>'<tr><td><b>'+esc(b.name)+'</b></td><td>'+db.students.filter(s=>s.batch===b.name).length+'</td><td><span class="status '+stain(b.status)+'">'+esc(b.status)+'</span></td></tr>').join(''))+'</section><section class="panel"><div class="panel-head"><h3>Attendance summary</h3></div>'+table(['Status','Records'],['Present','Absent','Late'].map(v=>'<tr><td>'+v+'</td><td>'+db.attendance.filter(a=>a.status===v).length+'</td></tr>').join(''))+'</section></div><div class="grid2 equal"><section class="panel"><div class="panel-head"><h3>Financial summary</h3></div>'+detail([['Total income',money(income)],['Total expenses',money(expense)],['Net balance',money(income-expense)]])+'</section><section class="panel"><div class="panel-head"><h3>Expense breakdown</h3></div>'+expenseBars(expense)+'</section></div>'}
 function devicesPanel(){
  if(currentUser?.role!=='admin')return '';
- return '<section class="panel" style="margin-bottom:18px"><div class="panel-head"><div><h3>Devices</h3><p>Signed-in devices · Nepal time</p></div>'+btn('Refresh','loadDevices()','light small')+'</div><div id="settingsDevices" aria-live="polite"></div></section>';
+ return '<section class="panel" style="margin-bottom:18px"><div class="panel-head"><div><h3>Devices</h3><p>Signed-in devices · Nepal time</p></div>'+btn('Refresh','loadDevices()','light small')+'</div><div class="form-group" style="margin-bottom:16px"><label for="deviceModel">This device · Model name</label><input id="deviceModel" maxlength="60" autocomplete="off" placeholder="e.g. iPhone 12 Pro Max" value="'+esc(localModel)+'"><small>iPhone Settings → General → About → Model Name</small><div>'+btn('Save model','saveDeviceModel(this)','light small')+'</div></div><div id="settingsDevices" aria-live="polite"></div></section>';
 }
 async function loadDevices(){
  const panel=$('#settingsDevices');
  if(!panel||currentUser?.role!=='admin')return;
  const key=panel.dataset.key=String(Number(panel.dataset.key||0)+1);
- const local='<p><b>This device</b> · '+deviceLabel(navigator.userAgent)+' · '+esc(currentUser.username)+'</p>';
+ const local='<p><b>This device</b> · '+deviceLabel(navigator.userAgent,localModel)+' · '+esc(currentUser.username)+'</p>';
  panel.innerHTML=local+'<p>Checking other sessions…</p>';
  try{
  const {sessions}=await request('GET',undefined,'/activity');
  if(!panel.isConnected||panel.dataset.key!==key)return;
  const cards=sessions.slice().sort((a,b)=>Number(b.current_session)-Number(a.current_session)).map(s=>
- '<article style="padding:14px;border:1px solid #dce5f2;border-radius:12px;overflow-wrap:anywhere"><strong>'+deviceLabel(s.device||(s.current_session?navigator.userAgent:''))+'</strong>'+
+ '<article style="padding:14px;border:1px solid #dce5f2;border-radius:12px;overflow-wrap:anywhere"><strong>'+deviceLabel(s.device||(s.current_session?navigator.userAgent:''),s.current_session?localModel:s.model)+'</strong>'+
  (s.current_session?' <span class="status">This device</span>':'')+
  '<p>'+esc(s.username)+' · '+esc(roles[s.role])+'</p><div style="font-size:13px;line-height:1.8">Signed in · '+nepalTime(s.created_at)+'<br>Last seen · '+nepalTime(s.seen)+'<br>Expires · '+nepalTime(s.expires_at)+'<br>'+networkInfo(s)+'</div></article>').join('');
  panel.innerHTML='<p>'+sessions.filter(s=>s.role==='admin').length+' admin sessions · '+sessions.length+' total, including idle sessions</p><div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">'+cards+'</div>';
