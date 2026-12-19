@@ -460,15 +460,19 @@ let page='dashboard',txFilter='All';
 const expenseCats=['Caregiver','Kitchen','Practical','Office','Salary','Rent','Utilities','Marketing','Transport','Supplies','Other'];
 $('#nav').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)go(b.dataset.page)});$('#menu').onclick=()=>$('#sidebar').classList.toggle('open');$('#today').textContent=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
 function head(title,sub){$('#pageTitle').textContent=title;$('#pageSub').textContent=sub}
-function transactionTable(list){return table(['Date','Type','Description','Category','Account','Amount','Action'],list.map(t=>'<tr><td>'+esc(t.date)+'</td><td><span class="status '+(t.type==='Income'?'':'red')+'">'+esc(t.type)+'</span></td><td><b>'+esc(t.desc)+'</b></td><td>'+esc(t.category)+'</td><td>'+(db.ledger?btn(esc(t.account||'Unassigned'),'assignAccount('+t.id+')','light small'):'—')+'</td><td style="font-weight:700;color:'+(t.type==='Income'?'#166534':'#c84444')+'">'+(t.type==='Income'?'+ ':'− ')+money(t.amount)+'</td><td><button class="btn ghost small" onclick="receipt('+t.id+')">Receipt</button></td></tr>').join(''))}
+function transactionTable(list){return table(['Date','Type','Description','Category','Account','Amount','Action'],list.map(t=>'<tr><td>'+esc(t.date)+'</td><td><span class="status '+(t.type==='Income'?'':'red')+'">'+esc(t.type)+'</span></td><td><b>'+esc(t.desc)+'</b></td><td>'+esc(t.category)+'</td><td>'+(db.ledger?btn(esc(t.account||'Unassigned'),'assignAccount('+t.id+')','light small'):'—')+'</td><td style="font-weight:700;color:'+(t.type==='Income'?'#166534':'#c84444')+'">'+(t.type==='Income'?'+ ':'− ')+money(t.amount)+'</td><td><button class="btn ghost small" onclick="receipt('+t.id+')">Receipt</button>'+(t.type==='Expense'&&currentUser?.role==='admin'?btn(t.studentId?'Change student':'Link student','linkExpense('+Number(t.id)+')','light small'):'')+'</td></tr>').join(''))}
 function editStudent(id){openStudent(db.students.find(s=>s.id===id))}function viewStudent(id){let s=db.students.find(x=>x.id===id);modal('Student Profile','<div class="receipt"><h2><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60">Pokhara Technical Training &amp; Study Center</h2><h3>'+esc(s.name)+'</h3><p><span class="status">'+esc(s.status)+'</span>　STU-'+String(s.id).padStart(4,'0')+'</p>'+[['Phone',s.phone],['Email',s.email],['Gender',s.gender],['Address',s.address],['Batch',s.batch],['Study duration','3 months']].map(x=>'<div class="receipt-line"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div><div class="modal-actions"><button class="btn light" onclick="editStudent('+id+')">Edit Profile</button><button class="btn" onclick="closeModal()">Close</button></div>')}
 function openBatch(b={}){modal(b.id?'Edit Batch':'Create Batch','<form id="batchForm"><div class="form-grid"><div class="form-group full"><label>Batch Name *</label><input name="name" required value="' +esc(b.name||'')+'" placeholder="Batch 2082-02"></div><div class="form-group full"><label>Period *</label><input name="period" required value="' +esc(b.period||'')+'" placeholder="May 2026 – Aug 2026"></div><div class="form-group"><label>Status</label><select name="status"><option>Active</option><option '+(b.status==='Upcoming'?'selected':'')+'>Upcoming</option><option '+(b.status==='Completed'?'selected':'')+'>Completed</option></select></div></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn green">Save Batch</button></div></form>');$('#batchForm').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));if(db.batches.some(x=>x.name===d.name&&x.id!==b.id)){alert('A batch with this name already exists.');return}if(b.id){let oldName=b.name;db.students.filter(x=>x.batch===oldName).forEach(x=>x.batch=d.name);Object.assign(db.batches.find(x=>x.id===b.id),d)}else{let id=Date.now();db.batches.push({id,...d});selectedBatch=id;selectedStudent=null;studentQuery=''}save();closeModal();render();toast('Changes saved successfully.')}}
 function editBatch(id){openBatch(db.batches.find(b=>b.id===id))}function showBatch(id){let b=db.batches.find(x=>x.id===id),ss=db.students.filter(s=>s.batch===b.name);modal(b.name+' · Students',ss.length?studentRows(ss):'<div class="empty">No students enrolled in this batch yet.</div>')}
 function openTransaction(){modal('Add Transaction','<form id="txForm"><div class="tabs" style="margin-bottom:15px"><button type="button" class="active" id="incomeTab" onclick="setTxType(\'Income\')">↗ Income</button><button type="button" id="expenseTab" onclick="setTxType(\'Expense\')">↘ Expense</button></div><input type="hidden" name="type" id="txType" value="Income"><div class="form-grid">'+(db.ledger?accountField():'')+'<div class="form-group full"><label>Description *</label><input name="desc" required placeholder="e.g. Batch 2082-01 Fee"></div><div class="form-group"><label>Amount (रु.) *</label><input name="amount" type="number" min="1" required placeholder="25000"></div><div class="form-group"><label>Date *</label><input name="date" type="date" required value="'+localDate()+'"></div><div class="form-group full"><label>Select Category *</label><select name="category" id="txCategory" onchange="syncFeeChoice()"><option>Student Fee</option><option>Training</option></select></div></div><div id="txStudentBox" class="form-group"><label for="txStudent">Student *</label><select id="txStudent"><option value="">Choose student</option>'+db.students.map(s=>'<option value="'+Number(s.id)+'">'+esc(s.name)+' · '+esc(s.batch)+' · '+money(studentFees(s).balance)+' due</option>').join('')+'</select></div><div class="notice" id="txNotice">This amount will be added to institute income.</div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn green" id="txSubmit">Add Income</button></div></form>');syncFeeChoice()}
 function syncFeeChoice(){
  const fee=$('#txType').value==='Income'&&$('#txCategory').value==='Student Fee';
- $('#txStudentBox').style.display=fee?'':'none';
- $('#txStudent').required=fee;$('#txStudent').disabled=!fee;
+ const expense=$('#txType').value==='Expense';
+ $('#txStudentBox').style.display=fee||expense?'':'none';
+ $('#txStudentBox label').textContent=expense?'Student (optional)':'Student *';
+ $('#txStudent').options[0].textContent=expense?'Institute expense':'Choose student';
+ $('#txStudent').value='';
+ $('#txStudent').required=fee;$('#txStudent').disabled=!fee&&!expense;
 }
 function setTxType(type){$('#txType').value=type;$('#incomeTab').classList.toggle('active',type==='Income');$('#expenseTab').classList.toggle('active',type==='Expense');$('#txCategory').innerHTML=(type==='Income'?['Student Fee','Training','Other Income']:expenseCats).map(c=>'<option>'+c+'</option>').join('');$('#txNotice').textContent=type==='Income'?'This amount will be added to institute income.':'This amount will be recorded as an institute expense.';$('#txSubmit').textContent='Add '+type;syncFeeChoice()}
 document.addEventListener('submit',async e=>{if(e.target.id==='txForm'){e.preventDefault();let d=Object.fromEntries(new FormData(e.target));
@@ -477,6 +481,7 @@ if(d.type==='Income'&&d.category==='Student Fee'){
  if(!student)return alert('Choose a student.');
  return postStudentPayment(student,d);
 }
+if(d.type==='Expense'&&$('#txStudent').value)d.studentId=Number($('#txStudent').value);
 if(e.target.dataset.saving)return;
 e.target.dataset.saving='yes';
 const id=Date.now();db.transactions.push({id,...d,amount:+d.amount});if(d.type==='Expense'){db.settings=db.settings||{};db.settings.expenseRecordedAt=db.settings.expenseRecordedAt||{};db.settings.expenseRecordedAt[String(id)]=new Date().toISOString()}try{save();await pending;if(failed)throw Error('Save failed');closeModal();render();if(page==='daybook'){ $('#daybookDate').value=d.date;updateDaybook() }toast('Changes saved successfully.')}catch(err){toast('Could not save transaction. Check connection and reload.')}}});
@@ -529,14 +534,44 @@ function editEnquiry(id){
  modal(id?'Edit enquiry':'New enquiry','<form id="enquiryForm"><div class="form-grid">'+field('name','Name *','text',true)+field('phone','Phone *','tel',true)+field('address','Address')+choice('source','Source',['Walk-in','TikTok','Facebook','Referral','Phone','Other'])+choice('status','Status',['Interested','Admitted','Not interested'])+field('follow','Next follow-up','date')+field('staff','Assigned to')+'<div class="form-group full"><label>Call notes</label><textarea maxlength="3000" name="notes">'+esc(e.notes||'')+'</textarea></div></div><div class="modal-actions"><button class="btn">Save enquiry</button></div></form>');
  $('#enquiryForm').onsubmit=async ev=>{ev.preventDefault();let d=Object.fromEntries(new FormData(ev.target));if(!d.name.trim()||!d.phone.trim())return alert('Enter name and phone.');if(failed)return alert('Resolve the previous save error first.');if(id)Object.assign(e,d);else db.enquiries.unshift({...d,id:Date.now(),enquiryDate:localDate()});save();closeModal();leadRows();await pending;if(!failed)toast('Enquiry saved.')};
 }
+function openEntryReport(id){
+ const t=db.transactions.find(x=>x.id===id);if(!t)return;
+ closeModal();go('closing');reportMode(false,t.date);
+}
+function reviewEntryDate(id){
+ const t=db.transactions.find(x=>x.id===id);
+ if(!t||currentUser?.role!=='admin')return;
+ const student=db.students.find(x=>x.id===t.studentId);
+ modal('Review transaction date',`<p>${esc(t.desc)} · ${money(t.amount)}</p><p>Recorded on ${esc(t.date)}${student?.admissionDate?' · Admission '+esc(student.admissionDate):''}</p>
+ <form id="correctDate"><div class="form-group"><label>Actual ${t.type==='Expense'?'expense':'payment'} date</label><input type="date" required max="${localDate()}" name="day" value="${esc(t.date)}"></div>
+ <p>Change the date only if this transaction was recorded on the wrong day. Previous emails are unchanged.</p>
+ <div class="modal-actions"><button type="button" class="btn light" onclick="receipt(${id})">Cancel</button><button class="btn">Save correction</button></div></form>`);
+ $('#correctDate').onsubmit=async e=>{
+ e.preventDefault();
+ if(failed||!ready||e.target.dataset.busy)return;
+ const day=e.target.elements.day.value,original=t.date;
+ if(day===original)return receipt(id);
+ if(!confirm('Move '+money(t.amount)+' from '+original+' to '+day+'? Both daily reports will change.'))return;
+ e.target.dataset.busy='1';
+ const history=(db.settings??={}).dateCorrections??=[];
+ history.push({id,original,day,by:currentUser.username,at:new Date().toISOString()});
+ t.date=day;save();await pending;
+ if(failed){t.date=original;history.pop();return}
+ if(!ready)return;
+ render();
+ if(page==='daybook'){$('#daybookDate').value=day;updateDaybook()}
+ receipt(id);
+ };
+}
 function receipt(id){
  const t=db.transactions.find(x=>x.id===id),s=db.students.find(x=>x.id===t.studentId);
  const rows=[['Receipt no.','PTTSC-'+id],['Date',t.date],...(s?[['Student',s.name],['Student ID',studentCode(s)],['Batch',s.batch]]:[]),['Account',t.account||'Unassigned'],['Category',t.category],['Description',t.desc]];
  if(t.receipt){
  const p=t.receipt,net=p.gross==null?null:Math.round((p.gross-p.discount)*100)/100,due=net==null?null:Math.max(0,Math.round((net-p.paid)*100)/100);
- rows.splice(0,rows.length,['Receipt no.','PTTSC-'+id],['Date',p.date],['Student',p.name],['Batch',p.batch||'—'],['Account',p.account||'—'],['Gross fee',net==null?'Not set':money(p.gross)],['Discount',money(p.discount)],['Net fee',net==null?'Not set':money(net)],['Previously paid',money(Math.round((p.paid-p.amount)*100)/100)],['This payment',money(p.amount)],['Total paid',money(p.paid)],['Status',due==null?'Received':due===0?'Paid in full':'Partial payment']);
+ rows.splice(0,rows.length,['Receipt no.','PTTSC-'+id],['Date',t.date],...(p.date!==t.date?[['Original receipt date',p.date]]:[]),['Student',p.name],['Batch',p.batch||'—'],['Account',p.account||'—'],['Gross fee',net==null?'Not set':money(p.gross)],['Discount',money(p.discount)],['Net fee',net==null?'Not set':money(net)],['Previously paid',money(Math.round((p.paid-p.amount)*100)/100)],['This payment',money(p.amount)],['Total paid',money(p.paid)],['Status',due==null?'Received':due===0?'Paid in full':'Partial payment']);
  }else if(s&&t.category==='Student Fee'){const f=studentFees(s);if(f.set)rows.push(['Discount (current)',money(f.discount)],['Net fee (current)',money(f.total)],['Balance today',money(f.balance)])}
- modal('Receipt','<div class="receipt"><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60"><h2>Pokhara Technical Training &amp; Study Center</h2><p style="text-align:center">Pokhara, Nepal · '+(t.type==='Income'?'Payment':'Expense')+' receipt</p>'+rows.map(([k,v])=>'<div class="receipt-line"><span>'+k+'</span><b>'+esc(v)+'</b></div>').join('')+'<div class="receipt-line" style="color:#0e4ea8;font-size:18px"><b>'+(t.receipt?'Remaining due':'Transaction amount')+'</b><b>'+(t.receipt?(t.receipt.gross==null?'Not set':money(Math.max(0,Math.round((t.receipt.gross-t.receipt.discount-t.receipt.paid)*100)/100))):money(t.amount))+'</b></div><p style="margin-top:38px">Authorized signature __________________</p></div><div class="modal-actions">'+(t.receipt?'<span class="muted">Email: '+esc(t.mailStatus||'off')+'</span>':'')+btn('Print / Save PDF','window.print()')+btn('Close','closeModal()','ghost')+'</div>');
+ if(s?.admissionDate&&s.admissionDate!==t.date)rows.push(['Admission date',s.admissionDate]);
+ modal('Receipt','<div class="receipt"><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60"><h2>Pokhara Technical Training &amp; Study Center</h2><p style="text-align:center">Pokhara, Nepal · '+(t.type==='Income'?'Payment':'Expense')+' receipt</p>'+rows.map(([k,v])=>'<div class="receipt-line"><span>'+k+'</span><b>'+esc(v)+'</b></div>').join('')+'<div class="receipt-line" style="color:#0e4ea8;font-size:18px"><b>'+(t.receipt?'Remaining due':'Transaction amount')+'</b><b>'+(t.receipt?(t.receipt.gross==null?'Not set':money(Math.max(0,Math.round((t.receipt.gross-t.receipt.discount-t.receipt.paid)*100)/100))):money(t.amount))+'</b></div><p style="margin-top:38px">Authorized signature __________________</p></div><div class="modal-actions">'+(t.receipt?'<span class="muted">Email: '+esc(t.mailStatus||'off')+'</span>':'')+(currentUser?.role==='admin'?btn('View daily report','openEntryReport('+t.id+')','light small')+btn('Correct date','reviewEntryDate('+t.id+')','ghost small'):'')+btn('Print / Save PDF','window.print()')+btn('Close','closeModal()','ghost')+'</div>');
 }
 function accountField(selected='',label='Account'){
  return '<div class="form-group"><label>'+label+'</label><select required name="account"><option value="">Choose account</option>'+['Bank','Petty Cash'].map(a=>'<option '+(selected===a?'selected':'')+'>'+a+'</option>').join('')+'</select></div>'
@@ -689,7 +724,7 @@ return title+batchCards()+'<div class="toolbar">'+(db.batches.length>1?btn('Arra
 function renderWorkspaceSelection(){let roster=$('#workspaceRoster');if(!roster)return;let b=getBatch(),ss=rosterStudents(),total=db.students.filter(s=>b&&s.batch===b.name).length;let maxPage=Math.max(0,Math.ceil(ss.length/pageSize)-1);studentPage=Math.min(maxPage,Math.max(0,studentPage));let shown=ss.slice(studentPage*pageSize,(studentPage+1)*pageSize);if(!shown.some(s=>s.id===selectedStudent)){selectedStudent=shown[0]?.id??null;profileTab='Overview'}let s=shown.find(s=>s.id===selectedStudent);$('#rosterCount').textContent=studentQuery?ss.length+' of '+total+' students':total+' students';roster.innerHTML=shown.length?shown.map(s=>'<button class="student-row '+(s.id===selectedStudent?'selected':'')+'" aria-pressed="'+(s.id===selectedStudent)+'" onclick="selectStudent('+s.id+')">'+portrait(s)+'<div><b class="name">'+esc(s.name)+'</b><span class="sid">'+studentCode(s)+'</span></div><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></button>').join(''):'<div class="empty">'+(studentQuery?'No matching students.':'No students in this batch.')+'</div>';$('#workspaceListFoot').innerHTML='<button '+(studentPage===0?'disabled':'')+' onclick="changeStudentPage('+(studentPage-1)+')" aria-label="Previous page">‹</button><span>Page '+(studentPage+1)+' of '+(maxPage+1)+'</span><button '+(studentPage>=maxPage?'disabled':'')+' onclick="changeStudentPage('+(studentPage+1)+')" aria-label="Next page">›</button><button onclick="addStudent(getBatch()?.name)">＋ Add</button>';$('#workspaceProfile').innerHTML=s?profileContent(s,b):'<div class="empty-profile"><div><h3>No student selected</h3><p>'+(studentQuery?'Try a different search.':'Add a student to view their profile here.')+'</p>'+(b?'<button class="btn" onclick="addStudent(getBatch()?.name)">Add student</button>':'<button class="btn" onclick="openBatch()">Create batch</button>')+'</div></div>'}
 function editNotes(id){let s=db.students.find(x=>x.id===id);modal('Student notes','<form id="noteForm"><div class="form-group"><label>Notes for '+esc(s.name)+'</label><textarea name="notes" rows="5">'+esc(s.notes||'')+'</textarea></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Save notes</button></div></form>');$('#noteForm').onsubmit=e=>{e.preventDefault();s.notes=new FormData(e.target).get('notes');s.notesUpdated=localDate();save();closeModal();renderWorkspaceSelection();toast('Changes saved successfully.')}}
 function editFee(id){let s=db.students.find(x=>x.id===id);modal('Set student fee','<form id="feeForm"><div class="form-group"><label>Total training fee (NPR)</label><input name="total" type="number" min="0" step="1" required value="'+esc(courseFee(s))+'"></div>'+discountInput(s)+'<div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Save fee</button></div></form>');$('#feeForm').onsubmit=e=>{e.preventDefault();let fd=new FormData(e.target);if(+fd.get('discount')>+fd.get('total'))return alert('Discount exceeds fee.');if(db.ledger){s.discount=+fd.get('discount');if(s.feeDue!==fd.get('feeDue'))s.noticeCount=0;s.feeDue=fd.get('feeDue');}s.feeTotal=+fd.get('total');save();closeModal();renderWorkspaceSelection();toast('Changes saved successfully.')}}
-function recordFee(id){let s=db.students.find(x=>x.id===id);modal('Record fee payment','<form id="paymentForm"><div class="form-grid">'+(db.ledger?accountField():'')+'<div class="form-group"><label>Amount (NPR)</label><input name="amount" type="number" min="0.01" step="0.01" required></div><div class="form-group"><label>Payment date</label><input name="date" type="date" required value="'+localDate()+'"></div></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Record payment</button></div></form>');$('#paymentForm').onsubmit=async e=>{
+function recordFee(id){let s=db.students.find(x=>x.id===id);const suggested=$('#daybookDate')?.value&&$('#daybookMode')?.value==='daily'?$('#daybookDate').value:localDate();modal('Record fee payment','<form id="paymentForm"><div class="form-grid">'+(db.ledger?accountField():'')+'<div class="form-group"><label>Amount (NPR)</label><input name="amount" type="number" min="0.01" step="0.01" required></div><div class="form-group"><label>Payment date</label><input name="date" type="date" required value="'+suggested+'">'+(s.admissionDate?'<button type="button" class="btn light small" id="useAdmissionDate">Use admission date · '+esc(s.admissionDate)+'</button>':'')+'</div></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Record payment</button></div></form>');if($('#useAdmissionDate'))$('#useAdmissionDate').onclick=()=>{$('#paymentForm [name=date]').value=s.admissionDate};$('#paymentForm').onsubmit=async e=>{
  e.preventDefault();if(failed)return alert('Resolve the save error before entering another payment.');
  return postStudentPayment(s,Object.fromEntries(new FormData(e.target)));
 }}
@@ -807,7 +842,51 @@ function dashboard(){
  invAlerts()+reminders()+'<section class="panel" id="closingSummary"></section>'+
  '<details class="panel deskMore"><summary>Accounts &amp; six-month trend</summary>'+bookPanel()+'<p>All recorded transactions · Net income '+money(Math.round((totals.income-totals.expense)*100)/100)+'</p>'+financeChart()+btn('View finance',"go('finance')",'ghost small')+'</details></div>'+'<section class="panel"><div class="panel-head"><div><h3>Recent students</h3><p>Latest enrollment records</p></div>'+btn('View all',"go(\'students\')",'ghost small')+'</div>'+studentRows(db.students.slice().reverse().slice(0,5))+'</section><section class="panel"><div class="panel-head"><div><h3>Recent transactions</h3><p>Latest income and expense records</p></div>'+btn('View all',"go(\'transactions\')",'ghost small')+'</div>'+transactionTable(newest(db.transactions).slice(0,5))+'</section>'}
 function students(){head('Students','Student directory');return pageHeading('Students','Manage student profiles, contact details and enrollment.',btn('Add student','addStudent()','','plus'))+'<section class="panel"><div class="toolbar">'+searchInput('studentSearch','Search by name, ID or phone','filterStudents()')+'<select class="field" id="studentBatchFilter" aria-label="Filter by batch" onchange="filterStudents()">'+batchOptions()+'</select><select class="field" id="studentStatus" aria-label="Filter by status" onchange="filterStudents()"><option value="">All statuses</option><option>Active</option><option>Graduated</option><option>Inactive</option></select>'+btn('Export CSV','exportStudents()','ghost','download')+'</div><div id="studentCount" class="result-count"></div><div id="studentTable"></div></section>'}
-function studentRows(list=db.students){return table(['Student','Contact','Batch','Status','Actions'],list.map(s=>'<tr><td>'+tableStudent(s)+'</td><td>'+display(s.phone)+'<br><span class="muted">'+esc(s.email||'')+'</span></td><td>'+display(s.batch)+'</td><td><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></td><td><div class="table-actions">'+btn('View','openStudentProfile('+s.id+')','ghost small')+docButton(s)+btn('Edit','editStudent('+s.id+')','light small')+'</div></td></tr>').join(''))}
+function deleteStudentDialog(id){
+ if(currentUser?.role!=='admin'||failed)return;
+ const student=db.students.find(x=>x.id===id);if(!student)return;
+ const linked=db.transactions.filter(t=>t.studentId===id),totals=transactionTotals(linked);
+ const other=db.transactions.filter(t=>t.type==='Expense'&&!t.studentId);
+ modal('Delete student',`<p><b>${esc(student.name)}</b> · ${esc(studentCode(student))} · ${esc(student.batch)}</p>
+ <p>This permanently deletes the student, photos, documents, attendance, notes, fees, reminders and linked transactions. All affected reports will change.</p>
+ <p>Income removed: <b>${money(totals.income)}</b><br>Expenses removed: <b>${money(totals.expense)}</b></p>
+ ${linked.length?`<details><summary>Review ${linked.length} linked transactions</summary>${linked.map(t=>`<p>${esc(t.date)} · ${esc(t.desc)} · ${money(t.amount)}</p>`).join('')}</details>`:''}
+ ${other.length?`<p>${other.length} unassigned expenses will stay. Link any relevant expenses in Transactions before deleting.</p>`:''}
+ <label style="display:flex;gap:10px;align-items:center"><input style="width:auto" type="checkbox" id="confirmStudentRemoval">I have reviewed the linked records.</label>
+ <div class="modal-actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" style="background:#b42336;color:white" disabled id="removeStudentNow">Delete permanently</button></div><p role="status" id="removeStatus"></p>`);
+ const check=$('#confirmStudentRemoval'),button=$('#removeStudentNow'),status=$('#removeStatus'),version=revision;
+ check.onchange=()=>button.disabled=!check.checked;
+ button.onclick=async()=>{
+ if(button.disabled||!check.checked||failed)return;
+ check.disabled=button.disabled=true;
+ status.textContent='Deleting…';
+ const app=$('#app');app.inert=true;
+ try{
+ await pending;
+ if(failed||version!==revision)throw Error('Records changed. Reload before deleting.');
+ const result=await request('POST',{revision:version,confirmId:id},'/students/'+id+'/delete');
+ if(result?.deleted!==id)throw Error('Deletion unconfirmed. Reload and check.');
+ location.reload();
+ }catch(e){
+ app.inert=false;
+ status.textContent=e.status===404?'Update the Caregiver backend on the VPS to enable full deletion.':e.message;
+ if(!status.isConnected)alert(status.textContent);
+ }
+ };
+}
+function linkExpense(id){
+ const t=db.transactions.find(x=>x.id===id&&x.type==='Expense');
+ if(!t||currentUser?.role!=='admin')return;
+ modal('Expense assignment',`<p>${esc(t.desc)} · ${money(t.amount)} · ${esc(t.date)}</p><label>Student<select class="field" id="expenseOwner"><option value="">Institute expense</option>${db.students.map(s=>`<option value="${Number(s.id)}" ${s.id===t.studentId?'selected':''}>${esc(s.name)} · ${esc(s.batch)} · ${esc(studentCode(s))}</option>`).join('')}</select></label>
+ <p>This expense will be removed if the linked student is deleted.</p><button class="btn" id="saveExpenseOwner">Save assignment</button>`);
+ $('#saveExpenseOwner').onclick=async e=>{
+ if(failed)return;
+ e.target.disabled=true;
+ t.studentId=Number($('#expenseOwner').value)||null;
+ save();await pending;if(!failed){closeModal();render();toast('Expense updated.')}
+ };
+}
+function studentRows(list=db.students){return table(['Student','Contact','Batch','Status','Actions'],list.map(s=>'<tr><td>'+tableStudent(s)+'</td><td>'+display(s.phone)+'<br><span class="muted">'+esc(s.email||'')+'</span></td><td>'+display(s.batch)+'</td><td><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></td><td><div class="table-actions">'+btn('View','openStudentProfile('+s.id+')','ghost small')+docButton(s)+btn('Edit','editStudent('+s.id+')','light small')+(currentUser?.role==='admin'?'<button class="btn small" style="background:#fff0f1;color:#ac1d31" onclick="deleteStudentDialog('+Number(s.id)+')">Delete</button>':'')+'</div></td></tr>').join(''))}
 function filterStudents(){let q=($('#studentSearch')?.value||'').trim().toLowerCase(),b=$('#studentBatchFilter')?.value||'',status=$('#studentStatus')?.value||'',ss=db.students.filter(s=>(!b||s.batch===b)&&(!status||s.status===status)&&[s.name,s.phone,s.email,studentCode(s)].some(v=>String(v||'').toLowerCase().includes(q)));$('#studentCount').textContent=ss.length+' of '+db.students.length+' students';$('#studentTable').innerHTML=studentRows(ss)}
 function openStudentProfile(id,tab='Overview'){let s=db.students.find(x=>x.id===id),b=db.batches.find(x=>x.name===s?.batch);if(!b){viewStudent(id);return}selectedBatch=b.id;studentQuery='';studentSort=false;selectedStudent=id;studentPage=Math.max(0,Math.floor(rosterStudents().findIndex(x=>x.id===id)/pageSize));profileTab=tab;go('batches')}
 function openStudentFees(id){openStudentProfile(id,'Fees')}
@@ -1097,6 +1176,12 @@ function closingBody(data,day,compact){
  const entries=kind=>r.dailyTransactions.filter(t=>t.type===kind).map(t=>[(t.desc||t.category)+' · '+(t.account||'Unassigned'),money(t.amount)]);
  const debt=list=>list.map(p=>[p.name+' · '+(p.batch||'Unassigned'),fmt(p.balance)]);
  const names=new Map(data.students.map(s=>[s.id,s]));
+ const paymentDates=new Map();
+ for(const t of data.transactions){
+ if(t.type!=='Income'||t.category!=='Student Fee'||!t.studentId)continue;
+ if(!paymentDates.has(t.studentId))paymentDates.set(t.studentId,[]);
+ paymentDates.get(t.studentId).push(t);
+ }
  const marks=state=>r.marks.filter(m=>m.status===state).map(m=>{const s=names.get(m.studentId);return [s?.name||'Unknown student',s?.batch||'Unassigned']});
  const account=x=>[['Opening',fmt(x.open)],['Income',fmt(x.income)],['Expenses',fmt(x.expense)],['Net transfers',fmt(x.transfer)]];
  const detail=r.batchRows.map((g,i)=>row('batch'+i,g.name,g.enrolled+' students · '+g.admissions+' new',[['New admissions',g.admissions],['Attendance marked',g.present+g.absent+g.late],['Present',g.present],['Late',g.late],['Absent',g.absent],['Fees received',fmt(g.fees)],['Pending fees',fmt(g.pending)]])).join('');
@@ -1105,7 +1190,10 @@ function closingBody(data,day,compact){
  <div class="crBoxes">${[['Total Income',r.income],['Total Expenses',r.expense],['Net income',r.income-r.expense],['Closing Cash',cash.close]].map(([name,value])=>`<div><span>${name}</span><strong>${fmt(value)}</strong></div>`).join('')}</div>
  <div class="crFrame"><table class="crTable" aria-label="Daily Closing Report"><colgroup><col style="width:10%"><col style="width:52%"><col style="width:38%"></colgroup><thead><tr><th scope="col">S.N.</th><th scope="col">Description</th><th scope="col">Count / Amount</th></tr></thead><tbody>
  ${group('Admissions & enquiries','users')}
- ${row('admit','New Admissions',r.admissions,r.admitted.map(s=>[s.name,s.batch||'Unassigned']),'','By admission date')}
+ ${row('admit','New Admissions',r.admissions,r.admitted.map(s=>{
+ const payments=paymentDates.get(s.id)||[];
+ return [s.name+' · '+(s.batch||'Unassigned'),payments.length?payments.map(p=>p.date+' · '+money(p.amount)).join(' / '):'No fee received'];
+ }),'','Expand for fee payment dates')}
  ${row('enquiry','New Enquiries',r.leads??'Unavailable',(r.enquiries||[]).map(e=>[e.name,e.source||'—']))}
  ${row('batch','New Batches',r.createdBatches.length,r.createdBatches.map(b=>[b.name,(r.enrolled.get(b.name)||0)+' students']))}
  ${group('Fees','card')}
@@ -1428,7 +1516,7 @@ function admissionPreview(form){
  $('#admNet').textContent=money(Math.max(0,net)/100);
  $('#admDue').textContent=remaining<0?'Check amount':money(remaining/100);
  $('#admDue').style.color=remaining===0?'#087454':'#ae391f';
- $('#admHint').textContent=net<0?'Discount exceeds fee.':remaining<0?'Payment exceeds net fee.':value>0?'Recorded as Student Fee income on the admission date.':'Leave at zero if nothing was paid.';
+ $('#admHint').textContent=net<0?'Discount exceeds fee.':remaining<0?'Payment exceeds net fee.':value>0?'Student Fee income date: '+(form.elements.admissionDate?.value||localDate()):'Leave at zero if nothing was paid.';
  return {amount:value/100,account:account.value,remaining};
 }
 function openStudent(s={}){if(!db.batches.length){toast('Create a batch before adding a student.',true);openBatch();return}let photo=safePhoto(s),busy=false,opts=db.batches.map(b=>'<option value="'+esc(b.name)+'" '+(s.batch===b.name?'selected':'')+'>'+esc(b.name)+'</option>').join('');modal(s.id?'Edit student':'Add student','<form id="studentForm"><div class="form-grid"><div class="form-group"><label>Full name *</label><input name="name" required value="'+esc(s.name||'')+'" placeholder="Enter full name"></div><div class="form-group"><label>Phone *</label><input name="phone" type="tel" required value="'+esc(s.phone||'')+'" placeholder="98XXXXXXXX"></div><div class="form-group"><label>Email</label><input name="email" type="email" value="'+esc(s.email||'')+'" placeholder="name@example.com"></div><div class="form-group"><label>Gender</label><select name="gender">'+['Female','Male','Other'].map(x=>'<option '+(s.gender===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="form-group"><label>Address</label><input name="address" value="'+esc(s.address||'')+'" placeholder="City / Address"></div><div class="form-group"><label>Batch *</label><select name="batch" required>'+opts+'</select></div>'+courseInputs(s)+'<div class="form-group"><label>Study duration</label><input value="3 months" readonly></div><div class="form-group"><label>Total fee (NPR)</label><input type="number" min="0" max="999999999999" step="0.01" name="feeTotal" value="'+esc(courseFee(s))+'"></div>'+(s.id?'':admissionFields())+'<div class="form-group"><label>Guardian / contact person</label><input name="guardian" value="'+esc(s.guardian||'')+'"></div><div class="form-group"><label>Instructor</label><input name="instructor" value="'+esc(s.instructor||'')+'"></div><div class="form-group"><label>Status</label><select name="status">'+['Active','Graduated','Inactive'].map(x=>'<option '+(s.status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div></div><div class="photo-editor" style="margin-top:18px"><div id="studentPhotoPreview">'+portrait(s,true)+'</div><div class="photo-info"><b>Student photo</b><p>JPG, PNG or WEBP · up to 15 MB</p><div class="photo-actions"><label class="btn ghost small photo-upload">'+icon('camera')+'<span>Choose photo</span><input type="file" id="studentPhotoFile" accept="image/jpeg,image/png,image/webp" aria-label="Upload student photo"></label><button type="button" class="btn ghost small" id="removePhoto">Remove</button></div><span id="photoMessage" class="form-help" role="status"></span></div></div>'+enrolmentDocs()+'<div class="modal-actions">'+btn('Cancel','closeModal()','ghost')+'<button class="btn" id="studentSave">Save student</button></div></form>');
