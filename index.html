@@ -599,7 +599,8 @@ function bookForm(transfer){
  const amount=(label,n,v='')=>'<div class="form-group"><label>'+label+'</label><input type="number" name="'+n+'" step="0.01" max="999999999999" '+(transfer?'min="0.01"':'')+' value="'+v+'" required></div>';
  modal(transfer?'Transfer between accounts':'Opening balances','<form id="bookForm"><p>'+(transfer?'The other account receives the same amount.':'Enter balances before the first recorded transaction. All transactions are included.')+'</p><div class="form-grid">'+(transfer?accountField('','From account')+amount('Amount (NPR)','amount')+'<div class="form-group"><button type="button" class="btn light small" id="transferAll">Transfer All</button><p id="transferAvailable"></p></div>':amount('Bank (NPR)','bank',opening('Bank')?.amount??0)+amount('Petty Cash (NPR)','cash',opening('Petty Cash')?.amount??0))+'<div class="form-group"><label>Date</label><input required type="date" name="date" value="'+(transfer?localDate():opening('Bank')?.date||localDate())+'"></div><div class="form-group"><label>Notes</label><input name="note" maxlength="200"></div></div><div class="modal-actions"><button class="btn">Save</button></div></form>');
  if(transfer){
-  const f=$('#bookForm'),available=()=>{const b=cashBook();return f.elements.account.value==='Bank'?b.bank:f.elements.account.value==='Petty Cash'?b.cash:0;};
+  const f=$('#bookForm'),available=()=>{const a=f.elements.account.value;return ['Bank','Petty Cash'].includes(a)?closingFigures(db,localDate()).a[a].close/100:0;};
+  f.elements.date.readOnly=true;
   const refresh=()=>{$('#transferAvailable').textContent='Available: '+money(available());f.elements.amount.max=String(Math.max(0,available()));};
   f.elements.account.onchange=()=>{f.elements.amount.value='';refresh();};
   $('#transferAll').onclick=()=>{if(!f.elements.account.value)return alert('Choose source account first.');f.elements.amount.value=String(Math.max(0,available()));};refresh();
@@ -609,7 +610,9 @@ function bookForm(transfer){
   const d=Object.fromEntries(new FormData(e.target)),id=Date.now();
   if(transfer){
     if(!['Bank','Petty Cash'].includes(d.account)||!Number.isFinite(+d.amount)||+d.amount<=0)return alert('Enter a valid transfer amount.');
-    let b=cashBook();if(+d.amount>(d.account==='Bank'?b.bank:b.cash))return alert('Insufficient recorded balance. Check opening balances and unassigned entries.');
+    if(d.date!==localDate())return alert('Transfers must use today’s date.');
+    if(Math.abs(+d.amount*100-Math.round(+d.amount*100))>0.000001)return alert('Use at most two decimal places.');
+    const b=closingFigures(db,localDate()).a;if(Math.round(+d.amount*100)>b[d.account].close)return alert('Insufficient recorded balance. Check opening balances and unassigned entries.');
     db.ledger.push({...d,amount:+d.amount,id,kind:'Transfer'});
   }else{
     db.ledger=db.ledger.filter(x=>x.kind!=='Opening');
