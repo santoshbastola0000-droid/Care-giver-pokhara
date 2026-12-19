@@ -826,6 +826,20 @@ async function smartRefresh(manual=false){
 }
 setInterval(()=>smartRefresh(),60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)smartRefresh()});
+function showBankDetails(){
+ const day=localDate(),b=closingFigures(db,day).a.Bank;
+ const names=new Map(db.students.map(s=>[String(s.id),s.name]));
+ const rows=db.transactions.filter(t=>t.account==='Bank'&&t.date&&t.date<=day).map(t=>({date:t.date,kind:t.type,source:names.get(String(t.studentId))||t.desc||'Source not recorded',description:t.desc||'',category:t.category||'',amount:Number(t.amount||0)*(t.type==='Income'?1:-1)}));
+ for(const e of db.ledger||[]){
+  if(e.date>day)continue;
+  if(e.kind==='Opening'&&e.account==='Bank')rows.push({date:e.date,kind:'Opening',source:'Opening bank balance',description:e.note||'',category:'Opening',amount:Number(e.amount)});
+  if(e.kind==='Transfer'&&['Bank','Petty Cash'].includes(e.account))rows.push({date:e.date,kind:'Transfer',source:e.account==='Bank'?'Bank → Cash in hand':'Cash in hand → Bank',description:e.note||'',category:'Internal transfer',amount:Number(e.amount)*(e.account==='Bank'?-1:1)});
+ }
+ rows.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const incoming=rows.filter(t=>t.kind==='Income').reduce((n,t)=>n+t.amount,0);
+ const outgoing=rows.filter(t=>t.kind==='Expense').reduce((n,t)=>n-t.amount,0);
+ modal('Bank balance details','<div class="stats">'+stat('Bank balance',money(b.close/100),'card','As of '+esc(day))+stat('Bank income',money(incoming),'chart','Recorded payments')+stat('Bank expenses',money(outgoing),'wallet','Recorded expenses')+'</div><p>Student names, payment sources and internal transfers. Transfers are not income or expenses.</p><div class="modal-actions">'+btn('Transfer Balance','bookForm(true)','light small')+'</div>'+table(['Date','Type','Paid by / source','Description','Category','Amount'],rows.map(t=>'<tr><td>'+esc(t.date)+'</td><td>'+esc(t.kind)+'</td><td><b>'+esc(t.source)+'</b></td><td>'+esc(t.description)+'</td><td>'+esc(t.category)+'</td><td>'+(t.amount<0?'− ':'+ ')+money(Math.abs(t.amount))+'</td></tr>').join('')));
+}
 function dashboard(){
  head('Dashboard','Institute overview');
  const d=localDate(),r=smartDay(d),prior=smartDay(smartPrevious(d));
@@ -838,7 +852,7 @@ function dashboard(){
  const totals=transactionTotals();
  const shortcuts=[['Student fee','daybookFee()','card'],['Income','daybookAdd(true)','plus'],['Expense','daybookAdd(false)','wallet'],['Attendance',"go('attendance')",'calendar']];
  return '<div class="desk">'+pageHeading('Daily overview','<span id="smartTime">'+smartTime()+'</span>',btn('Refresh','smartRefresh(true)','light small')+btn('Add student','addStudent()','','plus'))+
- '<div class="smartTiles">'+card('Cash in hand',money(r.a['Petty Cash'].close/100),change(r.a['Petty Cash'].close,prior.a['Petty Cash'].close),"go('closing')",'wallet')+card('Bank balance',money(r.a.Bank.close/100),change(r.a.Bank.close,prior.a.Bank.close),"go('closing')",'card')+card('Pending fees',money(r.due/100),'View unpaid students','showFeeBalances(localDate())','document')+'</div>'+
+ '<div class="smartTiles">'+card('Cash in hand',money(r.a['Petty Cash'].close/100),change(r.a['Petty Cash'].close,prior.a['Petty Cash'].close),"go('closing')",'wallet')+card('Bank balance',money(r.a.Bank.close/100),change(r.a.Bank.close,prior.a.Bank.close),"showBankDetails()",'card')+card('Pending fees',money(r.due/100),'View unpaid students','showFeeBalances(localDate())','document')+'</div>'+
  '<div class="deskShort">'+shortcuts.map(([label,action,g])=>'<button onclick="'+action+'">'+icon(g)+label+'</button>').join('')+'</div>'+
  (r.unknown||r.openings.size<2?'<button class="deskWarn" onclick="go(&quot;finance&quot;)">'+(r.unknown?r.unknown+' entries without an account excluded from balances. ':'')+(r.openings.size<2?'Missing opening balances start at zero. ':'')+'<b>Check accounts ›</b></button>':'')+
  '<div class="deskGrid">'+smartCompare(r,prior)+'<div class="deskSide"><section class="panel"><h3>Today’s tasks</h3>'+
