@@ -60,6 +60,22 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 .due-list td,.due-list th{padding:12px 6px;white-space:normal;overflow-wrap:anywhere}
 .due-list td:last-child,.due-list th:last-child{text-align:right;width:39%}
 .due-list small{display:block;color:#64748b;margin-top:5px}
+</style><style>
+.smartTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.smartTile,.smartLine{font:inherit;font-variant-numeric:tabular-nums;color:#203550;cursor:pointer}
+.smartTile{border:1px solid #dce6ee;background:white;padding:16px;text-align:left;border-radius:15px;overflow-wrap:anywhere}
+.smartTile span,.smartTile small,.smartLine small{display:block;font-size:12px}
+.smartTile strong{display:block;font-size:clamp(17px,2vw,25px);margin:6px 0}
+.smartTiles:first-of-type .smartTile{background:#edf5ff}
+#view .welcome+.smartTiles .smartTile:first-child{background:#123d54;color:white}
+#view .welcome+.smartTiles .smartTile:nth-child(2){background:#e6f6ef;color:#095d49}
+#view .welcome+.smartTiles .smartTile:last-child{background:#fff3db;color:#854808}
+.smartBox .smartLine{display:grid;width:100%;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:6px;align-items:center;background:white;border:0;border-top:1px solid #e6edf3;text-align:right;font-size:14px;line-height:1.4;padding:11px 8px;overflow-wrap:anywhere}
+.smartBox .smartHead{background:#eef4fa;color:#405974;font-weight:700;cursor:default}
+.smartLine>*:first-child{text-align:left}
+.smartBox button:hover,.smartTile:hover{background:#f1f8ff;box-shadow:inset 0 0 0 1px #7eaed4}
+.smartBox p{font-size:12px;color:#52657a;line-height:1.5}
+@media(max-width:650px){.smartTiles{gap:6px}.smartTile{padding:10px 7px;border-radius:11px}.smartTile span,.smartTile small,.smartLine small{font-size:10px}.smartTile strong{font-size:14px}.panel.smartBox{padding:10px}.smartBox .smartLine{font-size:11px;padding:10px 2px;gap:3px;grid-template-columns:1.2fr 1fr 1fr .95fr}}
 </style></head>
 <body><section class="login-screen" id="loginScreen" aria-labelledby="loginTitle"><div class="login-card">
 <div class="login-brand"><div class="logo" id="loginLogo" aria-hidden="true"><img src="./institute-logo.webp" alt="" width="60" height="60"></div><div><b>Pokhara Technical Training &amp; Study Center</b><small>Pokhara, Nepal</small></div></div>
@@ -95,7 +111,7 @@ const seed={students:[{id:1,name:'Aarati Gurung',phone:'9812345678',email:'aarat
 let closingSMTP=false,mailEnabled=false;let db={students:[],batches:[],transactions:[],attendance:[]},revision=0,sessionToken='',currentUser=null,ready=false,pending=Promise.resolve(),failed=false,authMode='login',authBusy=false;
 const API='https://caregiver.roomkhoj.com/api';
 async function request(method,body,path='/state',authenticated=true){const res=await fetch(API+path,{method,cache:'no-store',headers:{...(authenticated&&sessionToken?{Authorization:'Bearer '+sessionToken}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});let data;try{data=await res.json()}catch{}if(!res.ok){if(res.status===401&&ready&&authenticated){forgetSession();location.reload()}const e=new Error(data?.error||'API '+res.status);e.status=res.status;throw e;}return data;}
-function save(){if(!ready||failed)throw Error('Backend unavailable');completeBatches();const snapshot=JSON.parse(JSON.stringify(db));pending=pending.then(async()=>{if(failed)return;try{const result=await request('PUT',{data:snapshot,revision});revision=result.revision;}catch(e){failed=true;alert('Server save failed. Changes are not confirmed. Keep this tab open and export recovery data using the button at the top.');}});}
+function save(){if(!ready||failed)throw Error('Backend unavailable');completeBatches();const snapshot=JSON.parse(JSON.stringify(db));pending=pending.then(async()=>{if(failed)return;try{const result=await request('PUT',{data:snapshot,revision});revision=result.revision;smartStamp=Date.now();}catch(e){failed=true;alert('Server save failed. Changes are not confirmed. Keep this tab open and export recovery data using the button at the top.');}});}
 function authMessage(message,error=true){const el=$('#loginMessage');el.textContent=message;el.hidden=!message;el.classList.toggle('error',error);}
 function setAuthMode(mode){if(authBusy)return;authMode=mode;const signup=mode==='signup';$('#loginForm').hidden=signup;$('#signupForm').hidden=!signup;$('#loginTitle').textContent=signup?'Create your account':'Welcome back';$('#loginDescription').textContent=signup?'Register an authorized institute account.':'Sign in to access the student management system.';$('#switchPrompt').textContent=signup?'Already have an account?':"Don't have an account?";$('#switchAuth').textContent=signup?'Sign in':'Create account';authMessage('');$('#loginPassword').value='';$('#signupPassword').value='';$('#confirmPassword').value='';$('#registrationCode').value='';(signup?$('#signupId'):$('#loginId')).focus();}
 const roles={admin:'Administrator',md:'MD',staff:'Staff',teacher:'Teacher'};
@@ -301,7 +317,7 @@ async function resumeLogin(){
  }finally{authBusy=false;$('#loginButton').disabled=false;$('#switchAuth').disabled=false}
 }
 async function enterPortal(restoring){
-if(currentUser.role!=='admin'&&!tracking){const e=new Error('Team access requires a Caregiver server update.');e.status=403;throw e}const result=await request('GET');if(!result?.data||!Number.isSafeInteger(result.revision)||!['students','batches','transactions','attendance'].every(k=>Array.isArray(result.data[k])))throw Error('Invalid server response');if(currentUser.role!=='admin'&&!result.limited){const error=new Error('Administrator approval requires the updated Caregiver API.');error.status=403;throw error}closingSMTP=!!result.closingMailReady;mailEnabled=!!result.mailEnabled;db=result.data;revision=result.revision;failed=false;
+if(currentUser.role!=='admin'&&!tracking){const e=new Error('Team access requires a Caregiver server update.');e.status=403;throw e}const result=await request('GET');if(!result?.data||!Number.isSafeInteger(result.revision)||!['students','batches','transactions','attendance'].every(k=>Array.isArray(result.data[k])))throw Error('Invalid server response');if(currentUser.role!=='admin'&&!result.limited){const error=new Error('Administrator approval requires the updated Caregiver API.');error.status=403;throw error}closingSMTP=!!result.closingMailReady;mailEnabled=!!result.mailEnabled;db=result.data;revision=result.revision;failed=false;smartStamp=Date.now();smartError=false;
 let old;try{old=JSON.parse(localStorage.getItem('caregiver-db'))}catch{}let importFailed=false;
 if(currentUser.role==='admin'&&revision===0&&old&&['students','transactions','attendance','batches'].every(k=>db[k].length===0)&&confirm('Import existing browser records? Only proceed if these are real institute records, not sample data.')){try{const imported=await request('PUT',{data:{...old,...(db.ledger?{ledger:[],enquiries:[]}:{})},revision});db=imported.data||{...db,...old};revision=imported.revision;}catch(err){importFailed=true;}}
 if(!restoring){try{await persistSession()}catch{toast('Could not remember login on this device.',true)}}
@@ -508,7 +524,82 @@ function transactionTotals(list=db.transactions){return {income:list.filter(t=>t
 function newest(list){return list.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.id)-Number(a.id))}
 function financeChart(){let now=new Date(),months=Array.from({length:6},(_,i)=>{let d=new Date(now.getFullYear(),now.getMonth()-5+i,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),totals=transactionTotals(db.transactions.filter(t=>t.date?.startsWith(key)));return {label:d.toLocaleDateString('en',{month:'short'}),...totals}}),high=Math.max(1000,...months.flatMap(m=>[m.income,m.expense])),unit=Math.pow(10,Math.floor(Math.log10(high))),max=Math.ceil(high/unit)*unit,fmt=v=>v>=100000?'रु '+(v/100000).toFixed(1)+'L':v>=1000?'रु '+Math.round(v/1000)+'k':'रु '+v;
 return '<div class="chart-shell"><div class="chart-axis"><div class="chart-ticks">'+[1,.75,.5,.25,0].map(v=>'<span>'+fmt(Math.round(max*v))+'</span>').join('')+'</div><div class="chart-body" role="img" aria-label="Monthly income and expense totals">'+months.map(m=>'<div class="month"><div class="bar" title="'+esc(m.label+' income '+money(m.income))+'" style="height:'+m.income/max*100+'%"></div><div class="bar exp" title="'+esc(m.label+' expense '+money(m.expense))+'" style="height:'+m.expense/max*100+'%"></div><span>'+m.label+'</span></div>').join('')+'</div></div><div class="legend"><span><i class="dot"></i>Income</span><span><i class="dot green"></i>Expenses</span></div></div>'}
-function dashboard(){head('Dashboard','Institute overview');let {income,expense}=transactionTotals(),today=localDate(),att=db.attendance.filter(a=>a.date===today);return pageHeading('Dashboard','Overview of students, training and institute finances.',btn('Add student','addStudent()','','plus'))+'<section class="panel" id="closingSummary"></section>'+invAlerts()+reminders()+bookPanel()+'<div class="stats">'+stat('Total students',db.students.length,'users','All enrollments')+stat('Active batches',db.batches.filter(b=>b.status==='Active').length,'layers','Current training groups')+stat('Attendance today',att.length,'calendar','Students marked')+stat('Net income',money(income-expense),'wallet','Total income less expenses')+stat('Remaining fees to collect',money(db.students.reduce((sum,s)=>sum+studentFees(s).balance,0)),'card','View unpaid students ↗').replace('<div class="stat">','<div class="stat fee-list-link"><button type="button" aria-label="Remaining fees · View students with unpaid fees" aria-haspopup="dialog" onclick="showFeeBalances()"></button>')+'</div><div class="grid2"><section class="panel"><div class="panel-head"><div><h3>Income & expenses</h3><p>Last six months · recorded transactions</p></div>'+btn('View finance',"go(\'finance\')",'ghost small')+'</div>'+financeChart()+'</section><section class="panel"><div class="panel-head"><div><h3>Quick actions</h3><p>Manage daily activity</p></div></div><div class="quick">'+[['Add student','addStudent()','users'],['Create batch','openBatch()','layers'],['Mark attendance',"go(\'attendance\')",'calendar'],['Add transaction','openTransaction()','wallet']].map(([l,a,i])=>'<button onclick="'+a+'">'+icon(i)+'<b>'+l+'</b></button>').join('')+'</div></section></div><section class="panel"><div class="panel-head"><div><h3>Recent students</h3><p>Latest enrollment records</p></div>'+btn('View all',"go(\'students\')",'ghost small')+'</div>'+studentRows(db.students.slice().reverse().slice(0,5))+'</section><section class="panel"><div class="panel-head"><div><h3>Recent transactions</h3><p>Latest income and expense records</p></div>'+btn('View all',"go(\'transactions\')",'ghost small')+'</div>'+transactionTable(newest(db.transactions).slice(0,5))+'</section>'}
+let smartStamp=Date.now(),smartBusy=false,smartError=false;
+function smartDay(day){
+ const r=closingFigures(db,day);
+ const marks=db.attendance.filter(m=>m.date===day),present=marks.filter(m=>['Present','Late'].includes(m.status)).length;
+ const collected=db.transactions.filter(t=>t.date===day&&t.type==='Income'&&t.category==='Student Fee').reduce((n,t)=>n+Math.round(t.amount*100),0);
+ return {...r,day,net:r.income-r.expense,collected,rate:marks.length?Math.round(present*1000/marks.length)/10:null,marked:marks.length,present};
+}
+const smartMetrics=[['income','Income','money'],['expense','Expenses','money'],['net','Net income','money'],['collected','Fees received','money'],['admissions','Admissions'],['leads','Enquiries'],['rate','Attendance','percent'],['absent','Absent']];
+function smartCompare(today,yesterday){
+ const label=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+ return '<section class="panel smartBox" data-day="'+today.day+'"><div class="panel-head"><div><h3>Today vs yesterday</h3><p>Nepal time · Today so far compared with the full previous day</p></div></div>'+
+ '<div class="smartLine smartHead"><span>Activity</span><span>Today<small>'+label(today.day)+'</small></span><span>Yesterday<small>'+label(yesterday.day)+'</small></span><span>Change</span></div>'+
+ smartMetrics.map(([key,title,unit],i)=>{
+ const a=today[key],b=yesterday[key],diff=a==null||b==null?null:Math.round((a-b)*100)/100;
+ const show=(v,delta=false)=>v==null?'—':(delta&&v>0?'+':'')+(unit==='money'?(v/100).toLocaleString('en-IN'):v+(unit==='percent'?(delta?' pp':'%'):''));
+ const color=diff===null||!diff?'#65758a':(diff>0)!==['expense','absent'].includes(key)?'#087258':'#b63735';
+ return '<button type="button" class="smartLine" onclick="smartDetails('+i+',this.closest(&quot;section&quot;).dataset.day)"><span>'+title+' ›</span><b>'+show(a)+'</b><span>'+show(b)+'</span><span style="color:'+color+'">'+show(diff,true)+'</span></button>';
+ }).join('')+'<p>Amounts in NPR · Fees are included in income. Attendance counts present and late students out of marked records. pp = percentage points. — = no records.</p></section>';
+}
+function smartDetails(i,day){
+ const [key,title]=smartMetrics[i];
+ const block=d=>{
+ let result;
+ if(i<=3){
+ const list=db.transactions.filter(t=>t.date===d&&(i===2||t.type===(i===1?'Expense':'Income'))&&(i!==3||t.category==='Student Fee'));
+ result=table(['Entry','Account','Amount'],list.map(t=>'<tr><td>'+esc(t.desc||t.category)+'</td><td>'+esc(t.account||'Unassigned')+'</td><td>'+(t.type==='Expense'?'−':'')+money(t.amount)+'</td></tr>').join(''));
+ }else{
+ let rows;
+ if(key==='admissions')rows=db.students.filter(s=>s.admissionDate===d).map(s=>[s.name,s.batch]);
+ else if(key==='leads')rows=(db.enquiries||[]).filter(e=>new Date(+e.id).toLocaleDateString('en-CA',{timeZone:'Asia/Kathmandu'})===d).map(e=>[e.name,e.source]);
+ else{
+ const names=new Map(db.students.map(s=>[s.id,s.name]));
+ rows=db.attendance.filter(m=>m.date===d&&(key!=='absent'||m.status==='Absent')).map(m=>[names.get(m.studentId)||'Unknown',m.status]);
+ }
+ result=table(['Name',i===4?'Batch':i===5?'Source':'Status'],rows.map(([n,v])=>'<tr><td>'+esc(n)+'</td><td>'+esc(v)+'</td></tr>').join(''));
+ }
+ return '<h3>'+d+'</h3>'+result;
+ };
+ modal(title,block(day)+block(smartPrevious(day)));
+}
+function smartPrevious(day){return new Date(Date.parse(day)-86400000).toISOString().slice(0,10)}
+function smartTime(){return failed?'Save failed · figures may be unsaved':(smartError?'Refresh failed · last update ':'Updated ')+nepalTime(smartStamp)+' NPT'}
+async function smartRefresh(manual=false){
+ const allowed=()=>ready&&!failed&&currentUser?.role==='admin'&&page==='dashboard'&&!document.hidden&&!$('#modalBack').classList.contains('show');
+ if(!allowed()||smartBusy)return;
+ smartBusy=true;
+ const token=sessionToken;
+ try{
+ await pending;
+ if(!allowed()||token!==sessionToken)return;
+ const before=pending,rev=revision,latest=await request('GET');
+ if(!allowed()||token!==sessionToken||before!==pending||revision!==rev)return;
+ if(!latest.data||latest.limited||latest.revision<rev)throw Error();
+ const change=latest.revision!==rev;
+ smartStamp=Date.now();smartError=false;
+ if(change){db=latest.data;revision=latest.revision;applyInstitute()}
+ if(change||manual||$('.smartBox')?.dataset.day!==localDate())render();
+ }catch{smartError=true}
+ finally{smartBusy=false;const el=$('#smartTime');if(el)el.textContent=smartTime()}
+}
+setInterval(()=>smartRefresh(),60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)smartRefresh()});
+function dashboard(){
+ head('Dashboard','Institute overview');
+ const d=localDate(),r=smartDay(d),prior=smartDay(smartPrevious(d));
+ const card=(label,value,hint,action)=>'<button class="smartTile" onclick="'+action+'"><span>'+label+' ↗</span><strong>'+value+'</strong><small>'+hint+'</small></button>';
+ const active=db.students.filter(s=>s.status==='Active').length,groups=db.batches.filter(b=>b.status==='Active').length;
+ const stock=stockItems().filter(x=>invState(x).available<=x.minimum).length;
+ const totals=transactionTotals();
+ return pageHeading('Dashboard','<span id="smartTime">'+smartTime()+'</span>',btn('Refresh','smartRefresh(true)','light small')+btn('Add student','addStudent()','','plus'))+
+ '<div class="smartTiles">'+card('Cash in hand',money(r.a['Petty Cash'].close/100),'Through today',"go('closing')")+card('Bank balance',money(r.a.Bank.close/100),'Through today',"go('closing')")+card('Pending fees',money(r.due/100),'Current fee plans','showFeeBalances(localDate())')+'</div>'+
+ (r.unknown||r.openings.size<2?'<p class="notice">'+(r.unknown?r.unknown+' unassigned entries excluded from balances. ':'')+(r.openings.size<2?'Missing opening balances start at zero. ':'')+btn('Check accounts',"go('finance')",'light small')+'</p>':'')+
+ smartCompare(r,prior)+
+ '<div class="smartTiles">'+card('Total students',db.students.length,active+' active',"go('students')")+card('Total batches',db.batches.length,groups+' active','showAllBatches()')+card('Low / empty stock',stock,'Item types',"invGo(0)")+'</div>'+
+ '<section class="panel" id="closingSummary"></section>'+invAlerts()+reminders()+bookPanel()+
+ '<p class="muted">All recorded transactions · Net income '+money(Math.round((totals.income-totals.expense)*100)/100)+'</p>'+'<div class="grid2"><section class="panel"><div class="panel-head"><div><h3>Income & expenses</h3><p>Last six months · recorded transactions</p></div>'+btn('View finance',"go(\'finance\')",'ghost small')+'</div>'+financeChart()+'</section><section class="panel"><div class="panel-head"><div><h3>Quick actions</h3><p>Manage daily activity</p></div></div><div class="quick">'+[['Add student','addStudent()','users'],['Create batch','openBatch()','layers'],['Mark attendance',"go(\'attendance\')",'calendar'],['Add transaction','openTransaction()','wallet']].map(([l,a,i])=>'<button onclick="'+a+'">'+icon(i)+'<b>'+l+'</b></button>').join('')+'</div></section></div><section class="panel"><div class="panel-head"><div><h3>Recent students</h3><p>Latest enrollment records</p></div>'+btn('View all',"go(\'students\')",'ghost small')+'</div>'+studentRows(db.students.slice().reverse().slice(0,5))+'</section><section class="panel"><div class="panel-head"><div><h3>Recent transactions</h3><p>Latest income and expense records</p></div>'+btn('View all',"go(\'transactions\')",'ghost small')+'</div>'+transactionTable(newest(db.transactions).slice(0,5))+'</section>'}
 function students(){head('Students','Student directory');return pageHeading('Students','Manage student profiles, contact details and enrollment.',btn('Add student','addStudent()','','plus'))+'<section class="panel"><div class="toolbar">'+searchInput('studentSearch','Search by name, ID or phone','filterStudents()')+'<select class="field" id="studentBatchFilter" aria-label="Filter by batch" onchange="filterStudents()">'+batchOptions()+'</select><select class="field" id="studentStatus" aria-label="Filter by status" onchange="filterStudents()"><option value="">All statuses</option><option>Active</option><option>Graduated</option><option>Inactive</option></select>'+btn('Export CSV','exportStudents()','ghost','download')+'</div><div id="studentCount" class="result-count"></div><div id="studentTable"></div></section>'}
 function studentRows(list=db.students){return table(['Student','Contact','Batch','Status','Actions'],list.map(s=>'<tr><td>'+tableStudent(s)+'</td><td>'+display(s.phone)+'<br><span class="muted">'+esc(s.email||'')+'</span></td><td>'+display(s.batch)+'</td><td><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></td><td><div class="table-actions">'+btn('View','openStudentProfile('+s.id+')','ghost small')+docButton(s)+btn('Edit','editStudent('+s.id+')','light small')+'</div></td></tr>').join(''))}
 function filterStudents(){let q=($('#studentSearch')?.value||'').trim().toLowerCase(),b=$('#studentBatchFilter')?.value||'',status=$('#studentStatus')?.value||'',ss=db.students.filter(s=>(!b||s.batch===b)&&(!status||s.status===status)&&[s.name,s.phone,s.email,studentCode(s)].some(v=>String(v||'').toLowerCase().includes(q)));$('#studentCount').textContent=ss.length+' of '+db.students.length+' students';$('#studentTable').innerHTML=studentRows(ss)}
@@ -676,8 +767,15 @@ function stockMove(i,inward){
  invSave(form);
  };
 }
-function showFeeBalances(){
- const due=db.students.map(s=>({s,f:studentFees(s)})).filter(x=>x.f.balance>0).sort((a,b)=>b.f.balance-a.f.balance);
+function showFeeBalances(day){
+ const due=db.students.filter(s=>!day||!s.admissionDate||s.admissionDate<=day).map(s=>{
+ const f=studentFees(s);
+ if(day){
+ const paid=f.payments.filter(t=>t.date&&t.date<=day).reduce((n,t)=>n+Math.round(t.amount*100),0);
+ f.paid=paid/100;f.balance=Math.max(0,Math.round(f.gross*100)-Math.round(f.discount*100)-paid)/100;
+ }
+ return {s,f};
+ }).filter(x=>x.f.balance>0).sort((a,b)=>b.f.balance-a.f.balance);
  const total=due.reduce((sum,x)=>sum+x.f.balance,0);
  const rows=due.map(({s,f})=>'<tr><td><b>'+esc(s.name)+'</b><small>'+esc(studentCode(s))+' · '+esc(s.batch)+'</small></td><td><b>'+money(f.balance)+'</b><small>Paid '+money(f.paid)+'</small></td></tr>').join('');
  modal('Students with unpaid fees',due.length?'<p>'+due.length+' students · '+money(Math.round(total*100)/100)+' outstanding</p><table class="due-list"><thead><tr><th>Student</th><th>Balance</th></tr></thead><tbody>'+rows+'</tbody></table>':'<p>No outstanding fees.</p>');
@@ -873,7 +971,7 @@ function go(p){if(!ready)return;if(currentUser.role!=='admin'&&!rolePages().incl
 function render(){if(!ready)return;completeBatches();
  if(currentUser.role!=='admin'){$('#view').innerHTML=teamView();if(page==='attendance')teamMarks();return}
  if(page==='access'){$('#view').innerHTML=accessView();loadAccess(0);return}
- let html={enquiries,dashboard,students,batches,attendance,fees,finance,transactions,reports,settings,stock,closing:closingPage,daybook:daybookPage}[page]();$('#view').innerHTML=html;if(page==='closing')loadClosing();if(page==='dashboard')closingReminder();if(page==='settings'){loadDevices();refreshClosingMail()}if(page==='enquiries')leadRows();if(page==='students')filterStudents();if(page==='batches'){batchListRows();renderWorkspaceSelection();}if(page==='fees')filterFees();if(page==='transactions')filterTx();if(page==='attendance'){$('#attDate').value=filterDate;$('#attBatch').value=filterBatch;$('#attDate').onchange=refreshAttendance;$('#attBatch').onchange=refreshAttendance;refreshAttendance()}}
+ let html={enquiries,dashboard,students,batches,attendance,fees,finance,transactions,reports,settings,stock,closing:closingPage,daybook:daybookPage}[page]();$('#view').innerHTML=html;if(page==='closing')loadClosing();if(page==='dashboard'){closingReminder();if(Date.now()-smartStamp>30000&&!smartBusy)smartRefresh()}if(page==='settings'){loadDevices();refreshClosingMail()}if(page==='enquiries')leadRows();if(page==='students')filterStudents();if(page==='batches'){batchListRows();renderWorkspaceSelection();}if(page==='fees')filterFees();if(page==='transactions')filterTx();if(page==='attendance'){$('#attDate').value=filterDate;$('#attBatch').value=filterBatch;$('#attDate').onchange=refreshAttendance;$('#attBatch').onchange=refreshAttendance;refreshAttendance()}}
 function setupUI(){let navIcons={closing:'document',daybook:'calendar',stock:'layers',enquiries:'users',dashboard:'home',batches:'layers',students:'users',attendance:'calendar',fees:'card',finance:'wallet',transactions:'exchange',reports:'chart',settings:'settings'};document.querySelectorAll('.nav button[data-page]').forEach(b=>{let i=b.querySelector('.ico');if(i)i.innerHTML=icon(navIcons[b.dataset.page])});$('#menu').innerHTML=icon('menu');$('#closeModal').innerHTML=icon('close');$('#globalSearch').innerHTML=icon('search')+'<span>Search students</span>';$('#dateIcon').innerHTML=icon('calendar');$('#menu').onclick=()=>{let open=$('#sidebar').classList.toggle('open');$('#mobileShade').classList.toggle('show',open);$('#menu').setAttribute('aria-expanded',String(open))};$('#mobileShade').onclick=closeMenu;$('#closeModal').onclick=closeModal;$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modalBack').classList.contains('show'))closeModal();else closeMenu()}if(e.key==='Tab'&&$('#modalBack').classList.contains('show')){let focusable=[...document.querySelectorAll('#modalBack button:not(:disabled),#modalBack input:not(:disabled):not([type=hidden]),#modalBack select:not(:disabled),#modalBack textarea:not(:disabled)')],first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}});applyInstitute()}
 // Photo files are resized locally and never uploaded to a server.
 function resizePhoto(file){return new Promise((resolve,reject)=>{if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)){reject(new Error('Choose a JPG, PNG or WEBP image.'));return}if(file.size>15*1024*1024){reject(new Error('Choose an image smaller than 15 MB.'));return}let url=URL.createObjectURL(file),img=new Image();img.onload=()=>{try{const canvas=document.createElement('canvas'),ratio=Math.min(1,512/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*ratio));canvas.height=Math.max(1,Math.round(img.height*ratio));let c=canvas.getContext('2d');c.fillStyle='#FFFFFF';c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(img,0,0,canvas.width,canvas.height);let out=canvas.toDataURL('image/jpeg',.82);if(out.length>260000)out=canvas.toDataURL('image/jpeg',.55);resolve(out)}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not read this image. Try another one.'))};img.src=url})}
