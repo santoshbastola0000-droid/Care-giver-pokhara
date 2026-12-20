@@ -227,7 +227,7 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 #myFees progress{appearance:none;width:100%;height:9px;margin:10px 0 18px;accent-color:#69efbc}
 #myFees progress::-webkit-progress-bar{background:#568ede;border-radius:8px}
 #myFees progress::-webkit-progress-value{background:#69efbc;border-radius:8px}
-#myFees img{display:block;width:min(100%,265px);margin:14px auto}
+#myFees [hidden]{display:none!important}#myFees img{display:block;width:min(100%,265px);margin:14px auto}
 #myFees label{display:block;font-weight:600;margin:16px 0}
 #myFees input{display:block;width:100%;min-width:0;padding:12px;background:#f1f5fa;border:1px solid #dde4ee;border-radius:9px;margin-top:7px;font-size:16px;color:#142d4f}
 #myFees form button{width:100%;padding:14px;justify-content:center}
@@ -360,8 +360,47 @@ function feeScreen(data){
  <form id="feeSubmit"><label>Amount paid (NPR)<input name="amount" type="number" step="0.01" min="0.01" max="${due}" required></label>
  <label>Payment date<input type="date" name="date" value="${localDate()}" max="${localDate()}" required></label>
  <label>Transaction reference<input required name="reference" minlength="4" maxlength="80" placeholder="Enter bank transaction ID" autocomplete="off"></label>
- <p>Pay in your banking app first. This form sends a request for verification.</p><button class="btn">Send for approval</button></form>`}</article>
+ ${data.paymentProof?`<label>Payment screenshot (optional)<input id="proofFile" type="file" accept="image/jpeg,image/png,image/webp"></label><small>JPG, PNG or WebP · up to 15 MB. Hide unrelated bank details.</small><p id="proofNote" role="status"></p><img hidden id="proofPreview" alt="Selected payment screenshot"><button id="proofRemove" type="button" class="btn light" hidden>Remove photo</button>`:''}
+ <p>Pay in your banking app first. This form sends a request for verification.</p><button type="submit" class="btn">Send for approval</button></form>`}</article>
  <article><h3>Payment history</h3>${history.map(t=>`<div class="faRow"><div><b>${money(t.amount)}</b><br><small>${esc(t.date)}</small></div><b style="color:${t.status==='Approved'?'#07734b':t.status==='Rejected'?'#ad2637':'#975400'}">${esc(t.status)}</b></div>`).join('')||'No payments yet.'}<p>Only approved payments reduce your balance.</p></article>`
+}
+function attachProof(form){
+ const picker=form.querySelector('#proofFile'),preview=form.querySelector('#proofPreview'),remove=form.querySelector('#proofRemove'),submit=form.querySelector('[type=submit]'),note=form.querySelector('#proofNote');
+ let version=0,image=null;
+ const reset=()=>{version++;image=null;preview.removeAttribute('src');preview.hidden=true;remove.hidden=true;submit.disabled=false;note.textContent='';picker.value=''};
+ remove.onclick=reset;
+ picker.onchange=async()=>{
+  const file=picker.files[0];reset();
+  if(!file)return;
+  const seq=version;
+  submit.disabled=true;note.textContent='Preparing photo…';
+  const url=URL.createObjectURL(file);
+  try{
+   if(file.size>15*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error();
+   const source=new Image();source.src=url;await source.decode();if(seq!==version)return;
+   const canvas=document.createElement('canvas');
+   for(const edge of [2200,1800,1450,1100]){
+    const scale=Math.min(1,edge/Math.max(source.naturalWidth,source.naturalHeight));
+    canvas.width=Math.max(1,Math.round(source.naturalWidth*scale));canvas.height=Math.max(1,Math.round(source.naturalHeight*scale));
+    const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0,canvas.width,canvas.height);
+    const data=canvas.toDataURL('image/jpeg',.86);
+    if(data.startsWith('data:image/jpeg;base64,')&&data.length<=800023){image=data;break}
+   }
+   if(!image)throw Error();
+   preview.src=image;preview.hidden=false;remove.hidden=false;submit.disabled=false;note.textContent='Photo attached. Check that the reference is readable.'
+  }catch{if(seq===version){note.textContent='Choose a readable JPG, PNG or WebP up to 15 MB, or remove the photo.';remove.hidden=false}}
+  finally{URL.revokeObjectURL(url)}
+ };
+ return ()=>image;
+}
+async function viewPaymentProof(id){
+ if(!isPortalAdmin())return;
+ const actor=currentUser;
+ try{
+ const {image}=await request('GET',undefined,'/approvals/'+id+'/proof');
+ if(!ready||actor!==currentUser||page!=='approvals')return;
+ modal('Payment screenshot · #'+id,`<p>Match the amount and reference with your bank records before approving.</p><div style="overflow:auto;max-height:65vh"><img src="${esc(image)}" style="width:100%;max-width:none;cursor:zoom-in" onclick="this.style.width=this.style.width==='100%'?'200%':'100%'" alt="Payment screenshot"></div>`)
+ }catch{toast('Could not load the payment screenshot.',true)}
 }
 async function showFees(data){
  const root=$('#myFeeContent');
@@ -370,11 +409,14 @@ async function showFees(data){
  if(!ready||currentUser?.role!=='user')return;
  root.innerHTML=feeScreen(data);
  const f=$('#feeSubmit');if(!f)return;
+ const getProof=data.paymentProof?attachProof(f):()=>null;
  f.onsubmit=async e=>{
   e.preventDefault();const body=Object.fromEntries(new FormData(f));body.amount=Number(body.amount);body.reference=body.reference.trim();body.studentId=data.studentId;
-  const button=f.querySelector('button');button.disabled=true;
+  const button=f.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;
+  if(getProof())body.screenshot=getProof();
+  const controls=f.querySelectorAll('#proofFile,#proofRemove');controls.forEach(el=>el.disabled=true);
   try{await request('POST',body,'/my-fees');root.innerHTML='Submitted for approval.';await showFees()}
-  catch(err){alert(authError(err,'Could not confirm submission. Refresh to check payment history.'));button.disabled=false}
+  catch(err){alert(authError(err,'Could not confirm submission. Refresh to check payment history.'));controls.forEach(el=>el.disabled=false);button.disabled=false}
  }
  }catch{root.innerHTML='Could not load fees. Please refresh.'}
 }
@@ -480,7 +522,7 @@ async function loadApprovals(){
   if(!root.isConnected)return;
   const count=items.filter(r=>r.status==='Pending').length;
   $('#approvalCount').textContent=count||'';
-  root.innerHTML=`<h3>${count} pending</h3>`+items.map(r=>`<div class="faRow"><div><b>${esc(r.name)} · ${esc(r.kind)} · #${esc(r.student)}</b><p>${approvalText(r)}</p><small>${esc(r.author)} · ${nepalTime(r.created)}</small></div><div><b>${esc(r.status)}</b> ${r.reviewer?esc(r.reviewer)+' · '+nepalTime(r.reviewed):''}
+  root.innerHTML=`<h3>${count} pending</h3>`+items.map(r=>`<div class="faRow"><div><b>${esc(r.name)} · ${esc(r.kind)} · #${esc(r.student)}</b><p>${approvalText(r)}</p>${r.hasProof&&isPortalAdmin()?`<button class="btn light small" onclick="viewPaymentProof('${esc(r.id)}')">View screenshot</button><br>`:''}<small>${esc(r.author)} · ${nepalTime(r.created)}</small></div><div><b>${esc(r.status)}</b> ${r.reviewer?esc(r.reviewer)+' · '+nepalTime(r.reviewed):''}
   ${r.status==='Pending'&&isPortalAdmin()?`<button class="btn small" onclick="reviewChange(this,'${esc(r.id)}','Approved')">Approve</button><button class="btn small" style="background:#be3442" onclick="reviewChange(this,'${esc(r.id)}','Rejected')">Reject</button>`:''}</div></div>`).join('')
  }catch{root.textContent='Could not load approvals. Verify the server update and refresh.'}
 }
