@@ -2266,7 +2266,7 @@ async function individualFinance(id){
  modal('Student fees · '+s.name,(due==null?'':'<h3>Outstanding '+money(due)+'</h3>')+(canStaff('Receipt')?table(['Date','Amount','Receipt'],receipts.map((t,i)=>`<tr><td>${esc(t.date)}</td><td>${money(t.amount)}</td><td><button class="btn small" data-print="${i}">Print</button></td></tr>`).join('')):''));
  document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{
   const t=receipts[Number(b.dataset.print)];
-  modal('Receipt',`<div class="receipt"><h2>Pokhara Technical Training &amp; Study Center</h2><p>Student fee receipt · PTTSC-${esc(t.id)}</p><p>${esc(s.name)} · ${esc(studentCode(s))}</p><p>${esc(t.date)} · ${esc(t.account)}</p><h3>${money(t.amount)}</h3><p>Authorized signature __________________</p></div>${btn('Print','window.print()')}`)
+  modal('Receipt',pinkBill(t,s,[['Student ID',studentCode(s)],['Account',t.account]])+btn('Print','printFeeBill()'))
  })
  }catch{toast('Could not open this student’s fees.',true)}
 }
@@ -2632,15 +2632,64 @@ function reviewEntryDate(id){
  receipt(id);
  };
 }
+function billWords(amount){
+ const small='Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' ');
+ function say(n){
+  if(n<20)return small[n];
+  if(n<100)return '  Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety'.split(' ')[Math.floor(n/10)]+(n%10?' '+small[n%10]:'');
+  for(const [d,label] of [[1e7,'Crore'],[1e5,'Lakh'],[1000,'Thousand'],[100,'Hundred']]){
+   if(n>=d)return say(Math.floor(n/d))+' '+label+(n%d?' '+say(n%d):'');
+  }
+ }
+ const cents=Math.round(Math.abs(amount)*100);
+ return (amount<0?'Minus ':'')+say(Math.floor(cents/100))+' Rupees'+(cents%100?' and '+say(cents%100)+' Paisa':'')+' Only';
+}
+function pinkBill(t,s,details=[]){
+ const p=t.receipt,a=Number(p?.amount??t.amount),num=a.toLocaleString('en-IN',{maximumFractionDigits:2});
+ const doc=`<!doctype html><meta charset="utf-8"><style>
+ @page{size:A5 portrait;margin:0}
+ *{box-sizing:border-box}body{margin:0;background:#ee9bbb;color:#442e3c;font:2.7vw/1.45 Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ main{padding:4vw 5vw;overflow-wrap:anywhere}
+ header{display:flex;align-items:center;justify-content:center;font:bold 4.15vw/1.15 Arial;letter-spacing:.08vw}
+ img{width:11vw;height:10vw;object-fit:contain;filter:grayscale(1);mix-blend-mode:multiply;border-right:.32vw solid;padding-right:1vw;margin-right:1vw}
+ center{font-weight:bold;line-height:1.15}
+ section{display:flex;gap:1vw;align-items:baseline;margin:.65vw 0}
+ section span{flex:1;border-bottom:.2vw dotted;min-height:3vw}
+ strong{color:#a1274a;font:bold 3.3vw Georgia;flex:1}
+ table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:right}
+ td,th{border:.18vw solid;padding:.35vw .8vw}th{text-align:center;font-weight:normal}
+ tbody td{vertical-align:top;height:58vw;padding-top:1.6vw}
+ td:nth-child(2){text-align:left}
+ small{display:block;font-size:2.25vw;margin-top:.65vw;line-height:1.32}
+ footer{width:20vw;border-top:.2vw dotted;text-align:center;margin:8vw 4vw 0 auto}
+ </style><main><header><img src="./institute-logo.webp" alt="">POKHARA TECHNICAL<br>TRAINING AND STUDY CENTER</header>
+ <center>Pokhara-8, Kaski<br>9806742148 | 980-6785782</center>
+ <section>Bill No. <strong>${esc(t.id)}</strong>Date <span>${esc(t.date)}</span></section>
+ PAN No. 3 0 5 3 9 3 8 1 6
+ <section>Name <span>${esc(p?.name||s?.name)}</span></section>
+ <section>Address <span>${esc(s?.address)}</span></section>
+ <table><thead><tr><th style="width:8%">S.N.</th><th>Particulars</th><th style="width:9%">Qty.</th><th style="width:17%">Rate</th><th style="width:20%">Amount</th></tr></thead>
+ <tbody><tr><td>1</td><td><b>${esc(t.category||'Student Fee')}</b>
+ ${details.filter(([k,v])=>v!=null&&!['Receipt no.','Student','Date','Category','This payment'].includes(k)).map(([k,v])=>'<small>'+esc(k)+' · '+esc(v)+'</small>').join('')}
+ </td><td>1</td><td>${num}</td><td>${num}</td></tr></tbody>
+ <tfoot><tr><td colspan="4">Total</td><td style="text-align:right">${num}</td></tr>
+ <tr><td colspan="4">Dis.</td><td style="text-align:right">—</td></tr>
+ <tr><td colspan="4">Grand Total</td><td style="text-align:right"><b>${num}</b></td></tr>
+ <tr><td colspan="5" style="text-align:left;height:11vw"><section>In Words <span>${billWords(a)}</span></section></td></tr></tfoot></table>
+ <footer>Signature</footer></main>`;
+ return '<iframe id="feeBill" title="Fee receipt" style="border:none;width:100%;aspect-ratio:148/210" srcdoc="'+esc(doc)+'"></iframe>';
+}
+function printFeeBill(){document.getElementById('feeBill').contentWindow.print()}
 function receipt(id){
  const t=db.transactions.find(x=>x.id===id),s=db.students.find(x=>x.id===t.studentId);
  const rows=[['Receipt no.','PTTSC-'+id],['Date',t.date],...(s?[['Student',s.name],['Student ID',studentCode(s)],['Batch',s.batch]]:[]),['Account',t.account||'Unassigned'],['Category',t.category],['Description',t.desc]];
  if(t.receipt){
  const p=t.receipt,net=p.gross==null?null:Math.round((p.gross-p.discount)*100)/100,due=net==null?null:Math.max(0,Math.round((net-p.paid)*100)/100);
- rows.splice(0,rows.length,['Receipt no.','PTTSC-'+id],['Date',t.date],...(p.date!==t.date?[['Original receipt date',p.date]]:[]),['Student',p.name],['Batch',p.batch||'—'],['Account',p.account||'—'],['Gross fee',net==null?'Not set':money(p.gross)],['Discount',money(p.discount)],['Net fee',net==null?'Not set':money(net)],['Previously paid',money(Math.round((p.paid-p.amount)*100)/100)],['This payment',money(p.amount)],['Total paid',money(p.paid)],['Status',due==null?'Received':due===0?'Paid in full':'Partial payment']);
+ rows.splice(0,rows.length,['Receipt no.','PTTSC-'+id],['Date',t.date],...(p.date!==t.date?[['Original receipt date',p.date]]:[]),['Student',p.name],['Batch',p.batch||'—'],['Account',p.account||'—'],['Gross fee',net==null?'Not set':money(p.gross)],['Discount',money(p.discount)],['Net fee',net==null?'Not set':money(net)],['Previously paid',money(Math.round((p.paid-p.amount)*100)/100)],['This payment',money(p.amount)],['Total paid',money(p.paid)],['Remaining due',due==null?'Not set':money(due)],['Status',due==null?'Received':due===0?'Paid in full':'Partial payment']);
  }else if(s&&t.category==='Student Fee'){const f=studentFees(s);if(f.set)rows.push(['Discount (current)',money(f.discount)],['Net fee (current)',money(f.total)],['Balance today',money(f.balance)])}
  if(s?.admissionDate&&s.admissionDate!==t.date)rows.push(['Admission date',s.admissionDate]);
- modal('Receipt','<div class="receipt"><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60"><h2>Pokhara Technical Training &amp; Study Center</h2><p style="text-align:center">Pokhara, Nepal · '+(t.type==='Income'?'Payment':'Expense')+' receipt</p>'+rows.map(([k,v])=>'<div class="receipt-line"><span>'+k+'</span><b>'+esc(v)+'</b></div>').join('')+'<div class="receipt-line" style="color:#0e4ea8;font-size:18px"><b>'+(t.receipt?'Remaining due':'Transaction amount')+'</b><b>'+(t.receipt?(t.receipt.gross==null?'Not set':money(Math.max(0,Math.round((t.receipt.gross-t.receipt.discount-t.receipt.paid)*100)/100))):money(t.amount))+'</b></div><p style="margin-top:38px">Authorized signature __________________</p></div><div class="modal-actions">'+(t.receipt?'<span class="muted">Email: '+esc(t.mailStatus||'off')+'</span>':'')+(isPortalAdmin()?btn('View daily report','openEntryReport('+t.id+')','light small')+btn('Correct date','reviewEntryDate('+t.id+')','ghost small'):'')+btn('Print / Save PDF','window.print()')+btn('Close','closeModal()','ghost')+'</div>');
+ const feeBill=!!t.receipt||t.category==='Student Fee';
+ modal('Receipt',(feeBill?pinkBill(t,s,rows):'<div class="receipt"><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60"><h2>Pokhara Technical Training &amp; Study Center</h2><p style="text-align:center">Pokhara, Nepal · '+(t.type==='Income'?'Payment':'Expense')+' receipt</p>'+rows.map(([k,v])=>'<div class="receipt-line"><span>'+k+'</span><b>'+esc(v)+'</b></div>').join('')+'<div class="receipt-line" style="color:#0e4ea8;font-size:18px"><b>'+(t.receipt?'Remaining due':'Transaction amount')+'</b><b>'+(t.receipt?(t.receipt.gross==null?'Not set':money(Math.max(0,Math.round((t.receipt.gross-t.receipt.discount-t.receipt.paid)*100)/100))):money(t.amount))+'</b></div><p style="margin-top:38px">Authorized signature __________________</p></div>')+'<div class="modal-actions">'+(t.receipt?'<span class="muted">Email: '+esc(t.mailStatus||'off')+'</span>':'')+(isPortalAdmin()?btn('View daily report','openEntryReport('+t.id+')','light small')+btn('Correct date','reviewEntryDate('+t.id+')','ghost small'):'')+btn('Print / Save PDF',feeBill?'printFeeBill()':'window.print()')+btn('Close','closeModal()','ghost')+'</div>');
 }
 function accountField(selected='',label='Account'){
  return '<div class="form-group"><label>'+label+'</label><select required name="account"><option value="">Choose account</option>'+['Bank','Petty Cash'].map(a=>'<option '+(selected===a?'selected':'')+'>'+a+'</option>').join('')+'</select></div>'
