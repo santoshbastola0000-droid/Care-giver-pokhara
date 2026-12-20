@@ -236,7 +236,7 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 <div class="login-brand"><div class="logo" id="loginLogo" aria-hidden="true"><img src="./institute-logo.webp" alt="" width="60" height="60"></div><div><b>Pokhara Technical Training &amp; Study Center</b><small>Pokhara, Nepal</small></div></div>
 <h1 id="loginTitle">Welcome back</h1><p id="loginDescription">Sign in to access the student management system.</p>
 <form id="loginForm">
-<div class="auth-field"><label for="loginId">Login ID</label><input name="username" id="loginId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Enter your login ID" required minlength="3" maxlength="32"></div>
+<div class="auth-field"><label for="loginId">Username or Login ID</label><input name="username" id="loginId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Username or Login ID" required minlength="3" maxlength="32"></div>
 <div class="auth-field"><label for="loginPassword">Password</label><input name="password" id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required maxlength="128"></div>
 <p style="font-size:12px;line-height:1.5">Admins can review signed-in devices, IP addresses, page visits and estimated active time for 30 days.</p><label style="display:flex;gap:8px;align-items:center;font-size:13px"><input style="width:auto;height:auto" type="checkbox" id="shareArea">Share approximate location for this login (optional)</label><button class="btn" id="loginButton" type="submit">Sign in</button>
 </form>
@@ -245,6 +245,7 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 <div class="auth-field"><label for="signupId">Username</label><input name="username" id="signupId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. caregiver.admin" pattern="[A-Za-z0-9._\-]{3,32}" required minlength="3" maxlength="32"><p class="auth-helper">Use 3–32 letters, numbers, dots, underscores or hyphens.</p></div>
 <div class="auth-field"><label for="signupPassword">Password</label><input name="password" id="signupPassword" type="password" autocomplete="new-password" placeholder="Minimum 12 characters" required minlength="12" maxlength="128"></div>
 <div class="auth-field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter password" required minlength="12" maxlength="128"></div>
+<details style="margin:14px 0"><summary style="cursor:pointer;color:#1057ac;font-weight:600">Login ID &amp; institute code (optional)</summary><div class="auth-field" style="margin-top:12px"><label for="signupAlias">Login ID (optional)</label><input id="signupAlias" name="loginId" minlength="3" maxlength="32" autocomplete="off" autocapitalize="none" placeholder="Leave blank to use your username"></div><div class="auth-field"><label for="signupCode">Institute registration code (optional)</label><input id="signupCode" name="registrationCode" type="password" autocomplete="off" maxlength="256" placeholder="Only if provided by the institute"></div></details>
 <button class="btn" id="signupButton" type="submit">Create account</button>
 </form>
 <p class="login-message" id="loginMessage" role="status" aria-live="polite" hidden></p>
@@ -268,12 +269,12 @@ const API='https://caregiver.roomkhoj.com/api';
 async function request(method,body,path='/state',authenticated=true){const res=await fetch(API+path,{method,cache:'no-store',headers:{...(authenticated&&sessionToken?{Authorization:'Bearer '+sessionToken}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});let data;try{data=await res.json()}catch{}if(!res.ok){if(res.status===401&&ready&&authenticated){forgetSession();location.reload()}const e=new Error(data?.error||'API '+res.status);e.status=res.status;throw e;}return data;}
 function save(){if(!ready||failed)throw Error('Backend unavailable');completeBatches();const snapshot=JSON.parse(JSON.stringify(db));pending=pending.then(async()=>{if(failed)return;try{const result=await request('PUT',{data:snapshot,revision});revision=result.revision;smartStamp=Date.now();}catch(e){failed=true;alert('Server save failed. Changes are not confirmed. Keep this tab open and export recovery data using the button at the top.');}});}
 function authMessage(message,error=true){const el=$('#loginMessage');el.textContent=message;el.hidden=!message;el.classList.toggle('error',error);}
-function setAuthMode(mode){if(authBusy)return;authMode=mode;const signup=mode==='signup';$('#loginForm').hidden=signup;$('#signupForm').hidden=!signup;$('#loginTitle').textContent=signup?'Create your account':'Welcome back';$('#loginDescription').textContent=signup?'Create a student account to view your fees.':'Sign in to access the student management system.';$('#switchPrompt').textContent=signup?'Already have an account?':"Don't have an account?";$('#switchAuth').textContent=signup?'Sign in':'Create account';authMessage('');$('#loginPassword').value='';$('#signupPassword').value='';$('#confirmPassword').value='';(signup?$('#signupName'):$('#loginId')).focus();}
+function setAuthMode(mode){if(authBusy)return;authMode=mode;const signup=mode==='signup';$('#loginForm').hidden=signup;$('#signupForm').hidden=!signup;$('#loginTitle').textContent=signup?'Create your account':'Welcome back';$('#loginDescription').textContent=signup?'Create a student account to view your fees.':'Sign in to access the student management system.';$('#switchPrompt').textContent=signup?'Already have an account?':"Don't have an account?";$('#switchAuth').textContent=signup?'Sign in':'Create account';authMessage('');$('#loginPassword').value='';$('#signupPassword').value='';$('#confirmPassword').value='';$('#signupCode').value='';$('#signupAlias').value='';$('#signupForm details').open=false;(signup?$('#signupName'):$('#loginId')).focus();}
 let reviewEnabled=false;
-async function supportsReviews(){
+async function supportsReviews(optional=false){
  try{
  const response=await fetch(new URL('/health',API),{cache:'no-store',signal:AbortSignal.timeout(5000)});
- return response.ok&&(await response.json()).accessVersion>=3
+ if(!response.ok)return false;const info=await response.json();return optional?info.signupVersion>=3:info.accessVersion>=3
  }catch{return false}
 }
 let analyticsMonths=6,financeLists=[];
@@ -433,8 +434,8 @@ function userAccessRow(u){
  const self=String(currentUser.id)===String(u.id),elevated=currentUser.role==='super_admin',locked=self||(!elevated&&['super_admin','admin'].includes(u.role));
  const allowed=['user','staff','teacher','md',...(elevated?['admin','super_admin']:[])];
  const state=u.role==='user'?(u.studentId?'Active':'Pending'):u.enabled?'Active':'Disabled';
- return `<div class="udRow" data-login="${esc(u.username)}" data-person="${esc(u.name||'')}" data-role="${esc(u.role)}" data-state="${state}">
- <div class="udIdentity"><b>${esc(u.username.slice(0,2).toUpperCase())}</b><div><strong>${u.name?esc(u.name)+' · ':''}${esc(u.username)}${self?' (you)':''}</strong><br><small>${roles[u.role]} · <span class="ud${state}">${state}</span></small>${u.role==='user'?'<br><button class="btn light small" data-uid="'+esc(u.id)+'" data-student="'+esc(u.studentId||'')+'" onclick="feeLink(this)">'+(u.studentId?'Linked student #'+esc(u.studentId):'Link student')+'</button>':''}</div></div>
+ return `<div class="udRow" data-login="${esc(u.username)}" data-person="${esc((u.name||'')+' '+(u.loginId||''))}" data-role="${esc(u.role)}" data-state="${state}">
+ <div class="udIdentity"><b>${esc(u.username.slice(0,2).toUpperCase())}</b><div><strong>${u.name?esc(u.name)+' · ':''}${esc(u.username)}${self?' (you)':''}</strong><br><small>${u.loginId?'ID: '+esc(u.loginId)+' · ':''}${u.codeVerified?'Institute code verified · ':''}${roles[u.role]} · <span class="ud${state}">${state}</span></small>${u.role==='user'?'<br><button class="btn light small" data-uid="'+esc(u.id)+'" data-student="'+esc(u.studentId||'')+'" onclick="feeLink(this)">'+(u.studentId?'Linked student #'+esc(u.studentId):'Link student')+'</button>':''}</div></div>
  ${locked?`<small>${self?'Your account':'Super Admin manages this account'}</small>`:
  `<select aria-label="Role for ${esc(u.username)}" onchange="updateAllow(this)">${allowed.map(r=>`<option value="${r}" ${r===u.role?'selected':''}>${roles[r]}</option>`).join('')}</select>
  <label><input type="checkbox" ${u.enabled?'checked':''} ${['user','admin','super_admin'].includes(u.role)?'disabled':''}> Team login</label>
@@ -480,10 +481,10 @@ function updateAllow(sel){
  check.checked=sel.value!=='user';check.disabled=['admin','super_admin','user'].includes(sel.value)
 }
 function createTeamUser(){
- modal('Create account',`<form id="newTeam"><div class="form-group"><label>Full name</label><input name="name" required maxlength="100" autocomplete="name"></div><div class="form-group"><label>Username</label><input name="username" required minlength="3" maxlength="32" autocomplete="off"></div><div class="form-group"><label>Password · 12–128 characters</label><input type="password" minlength="12" maxlength="128" name="password" autocomplete="new-password" required></div><div class="form-group"><label>Confirm password</label><input type="password" name="confirmPassword" required minlength="12" maxlength="128" autocomplete="new-password"></div><p>Created as User. Link a student or assign a team role.</p><button class="btn" type="submit">Create account</button></form>`);
+ modal('Create account',`<form id="newTeam"><div class="form-group"><label>Full name</label><input name="name" required maxlength="100" autocomplete="name"></div><div class="form-group"><label>Username</label><input name="username" required minlength="3" maxlength="32" autocomplete="off"></div><div class="form-group"><label>Password · 12–128 characters</label><input type="password" minlength="12" maxlength="128" name="password" autocomplete="new-password" required></div><div class="form-group"><label>Confirm password</label><input type="password" name="confirmPassword" required minlength="12" maxlength="128" autocomplete="new-password"></div><details style="margin:14px 0"><summary style="cursor:pointer;color:#1057ac;font-weight:600">Login ID &amp; institute code (optional)</summary><div class="form-group" style="margin-top:12px"><label for="teamAlias">Login ID (optional)</label><input id="teamAlias" name="loginId" minlength="3" maxlength="32" autocomplete="off" autocapitalize="none" placeholder="Leave blank to use your username"></div><div class="form-group"><label for="teamCode">Institute registration code (optional)</label><input id="teamCode" name="registrationCode" type="password" autocomplete="off" maxlength="256" placeholder="Only if provided by the institute"></div></details><p>Created as User. Link a student or assign a team role.</p><button class="btn" type="submit">Create account</button></form>`);
  $('#newTeam').onsubmit=async e=>{
   e.preventDefault();const f=e.target;if(f.elements.password.value!==f.elements.confirmPassword.value)return toast('Passwords do not match.',true);f.querySelector('button').disabled=true;
-  try{const {user}=await request('POST',Object.fromEntries(new FormData(f)),'/users');closeModal();toast('User created. Link a student or assign a role.');await loadAccounts(user.username)}
+  try{const body=Object.fromEntries(new FormData(f));if((body.loginId.trim()||body.registrationCode.trim())&&!await supportsReviews(true))return toast('Optional details need the server update. Leave both blank to register now.',true);const {user}=await request('POST',body,'/users');closeModal();toast('User created. Link a student or assign a role.');await loadAccounts(user.username)}
   catch(err){toast(authError(err,'Could not create account.'),true)}finally{f.querySelector('button').disabled=false}
  }
 }
@@ -679,7 +680,8 @@ async function createAccount(e){e.preventDefault();if(authBusy)return;const user
 if(password!==$('#confirmPassword').value){authMessage('Passwords do not match.');return;}
 if(password.length<12){authMessage('Use a password with at least 12 characters.');return;}
 authMessage('');authBusy=true;$('#signupButton').disabled=true;$('#signupButton').textContent='Creating account…';$('#switchAuth').disabled=true;
-let success=false;try{if(!await supportsReviews()){authMessage('Registration paused until the account permissions update is available.');return}const result=await request('POST',{name,username,password,confirmPassword},'/auth/signup',false);if(!result?.user)throw Error('Invalid server response');success=true;$('#loginId').value=result.user.username;$('#signupName').value='';}catch(err){authMessage(authError(err,'Could not create the account. Check the Caregiver server connection.'));}
+const loginId=$('#signupAlias').value.trim(),registrationCode=$('#signupCode').value.trim();
+let success=false;try{if((loginId||registrationCode)&&!await supportsReviews(true)){authMessage('Optional details need the server update. Leave both blank to register now.');return}const result=await request('POST',{name,username,password,confirmPassword,loginId,registrationCode},'/auth/signup',false);if(!result?.user)throw Error('Invalid server response');success=true;$('#loginId').value=result.user.username;$('#signupName').value='';}catch(err){authMessage(authError(err,'Could not create the account. Check the Caregiver server connection.'));}
 finally{authBusy=false;$('#signupButton').disabled=false;$('#signupButton').textContent='Create account';$('#switchAuth').disabled=false;$('#signupPassword').value='';$('#confirmPassword').value='';}
 if(success){setAuthMode('login');authMessage('Account created. Sign in to view your student account.',false);$('#loginPassword').focus();}}
 const sessionLimit=15*24*60*60*1000;
@@ -1998,7 +2000,7 @@ async function openDocs(id){
  }
  await sync();
 }
-setupUI();$('#loginForm').addEventListener('submit',connectBackend);$('#signupForm').addEventListener('submit',createAccount);$('#switchAuth').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));for(const id of ['#loginId','#loginPassword','#signupId','#signupPassword','#confirmPassword','#signupName'])$(id).addEventListener('input',()=>authMessage(''));$('#logoutButton').addEventListener('click',logout);$('#recoveryButton').addEventListener('click',exportRecovery);document.title='Pokhara Technical Training & Study Center · Login';
+setupUI();$('#loginForm').addEventListener('submit',connectBackend);$('#signupForm').addEventListener('submit',createAccount);$('#switchAuth').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));for(const id of ['#loginId','#loginPassword','#signupId','#signupPassword','#confirmPassword','#signupName','#signupAlias','#signupCode'])$(id).addEventListener('input',()=>authMessage(''));$('#logoutButton').addEventListener('click',logout);$('#recoveryButton').addEventListener('click',exportRecovery);document.title='Pokhara Technical Training & Study Center · Login';
 
 resumeLogin();
 </script></body></html>
