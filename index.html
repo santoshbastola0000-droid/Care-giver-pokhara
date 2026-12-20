@@ -218,6 +218,19 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 .udActive{color:#168347}.udPending{color:#a15a00}.udDisabled{color:#b6313b}
 #udShown{display:block;margin-bottom:10px}
 @media(max-width:990px){#udCounts,.udTools,.udRow{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.udIdentity,.udRow>small,.udRow select{grid-column:1/-1; text-align:left}.udTools select,.udTools input{font-size:12px}.udRow button{justify-content:center}}
+</style><style>
+#myFees{max-width:560px;margin:0 auto;padding:17px;color:#142d4f;overflow-wrap:anywhere}
+#myFees h2{margin:28px 0 6px}#myFees p{color:#556982;line-height:1.5;margin:9px 0}
+#myFees article{background:white;border:1px solid #e0e6f1;padding:20px;margin:16px 0;border-radius:19px}
+#myFees .myBalance{background:#1157bc;color:white}
+#myFees h1{margin:10px 0;color:white;font-size:32px}
+#myFees progress{appearance:none;width:100%;height:9px;margin:10px 0 18px;accent-color:#69efbc}
+#myFees progress::-webkit-progress-bar{background:#568ede;border-radius:8px}
+#myFees progress::-webkit-progress-value{background:#69efbc;border-radius:8px}
+#myFees img{display:block;width:min(100%,265px);margin:14px auto}
+#myFees label{display:block;font-weight:600;margin:16px 0}
+#myFees input{display:block;width:100%;min-width:0;padding:12px;background:#f1f5fa;border:1px solid #dde4ee;border-radius:9px;margin-top:7px;font-size:16px;color:#142d4f}
+#myFees form button{width:100%;padding:14px;justify-content:center}
 </style></head>
 <body><section class="login-screen" id="loginScreen" aria-labelledby="loginTitle"><div class="login-card">
 <div class="login-brand"><div class="logo" id="loginLogo" aria-hidden="true"><img src="./institute-logo.webp" alt="" width="60" height="60"></div><div><b>Pokhara Technical Training &amp; Study Center</b><small>Pokhara, Nepal</small></div></div>
@@ -228,10 +241,10 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 <p style="font-size:12px;line-height:1.5">Admins can review signed-in devices, IP addresses, page visits and estimated active time for 30 days.</p><label style="display:flex;gap:8px;align-items:center;font-size:13px"><input style="width:auto;height:auto" type="checkbox" id="shareArea">Share approximate location for this login (optional)</label><button class="btn" id="loginButton" type="submit">Sign in</button>
 </form>
 <form id="signupForm" hidden>
-<div class="auth-field"><label for="signupId">Create login ID</label><input name="username" id="signupId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. caregiver.admin" pattern="[A-Za-z0-9._\-]{3,32}" required minlength="3" maxlength="32"><p class="auth-helper">Use 3–32 letters, numbers, dots, underscores or hyphens.</p></div>
+<div class="auth-field"><label for="signupName">Full name</label><input id="signupName" name="name" autocomplete="name" maxlength="100" required placeholder="Your full name"></div>
+<div class="auth-field"><label for="signupId">Username</label><input name="username" id="signupId" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. caregiver.admin" pattern="[A-Za-z0-9._\-]{3,32}" required minlength="3" maxlength="32"><p class="auth-helper">Use 3–32 letters, numbers, dots, underscores or hyphens.</p></div>
 <div class="auth-field"><label for="signupPassword">Password</label><input name="password" id="signupPassword" type="password" autocomplete="new-password" placeholder="Minimum 12 characters" required minlength="12" maxlength="128"></div>
 <div class="auth-field"><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter password" required minlength="12" maxlength="128"></div>
-<div class="auth-field"><label for="registrationCode">Institute registration code</label><input name="registrationCode" id="registrationCode" type="password" autocomplete="off" placeholder="Enter your private registration code" required maxlength="256"><p class="auth-helper">For authorized institute staff. Get the code from the institute administrator or your VPS setup.</p></div>
 <button class="btn" id="signupButton" type="submit">Create account</button>
 </form>
 <p class="login-message" id="loginMessage" role="status" aria-live="polite" hidden></p>
@@ -255,7 +268,7 @@ const API='https://caregiver.roomkhoj.com/api';
 async function request(method,body,path='/state',authenticated=true){const res=await fetch(API+path,{method,cache:'no-store',headers:{...(authenticated&&sessionToken?{Authorization:'Bearer '+sessionToken}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});let data;try{data=await res.json()}catch{}if(!res.ok){if(res.status===401&&ready&&authenticated){forgetSession();location.reload()}const e=new Error(data?.error||'API '+res.status);e.status=res.status;throw e;}return data;}
 function save(){if(!ready||failed)throw Error('Backend unavailable');completeBatches();const snapshot=JSON.parse(JSON.stringify(db));pending=pending.then(async()=>{if(failed)return;try{const result=await request('PUT',{data:snapshot,revision});revision=result.revision;smartStamp=Date.now();}catch(e){failed=true;alert('Server save failed. Changes are not confirmed. Keep this tab open and export recovery data using the button at the top.');}});}
 function authMessage(message,error=true){const el=$('#loginMessage');el.textContent=message;el.hidden=!message;el.classList.toggle('error',error);}
-function setAuthMode(mode){if(authBusy)return;authMode=mode;const signup=mode==='signup';$('#loginForm').hidden=signup;$('#signupForm').hidden=!signup;$('#loginTitle').textContent=signup?'Create your account':'Welcome back';$('#loginDescription').textContent=signup?'Register an authorized institute account.':'Sign in to access the student management system.';$('#switchPrompt').textContent=signup?'Already have an account?':"Don't have an account?";$('#switchAuth').textContent=signup?'Sign in':'Create account';authMessage('');$('#loginPassword').value='';$('#signupPassword').value='';$('#confirmPassword').value='';$('#registrationCode').value='';(signup?$('#signupId'):$('#loginId')).focus();}
+function setAuthMode(mode){if(authBusy)return;authMode=mode;const signup=mode==='signup';$('#loginForm').hidden=signup;$('#signupForm').hidden=!signup;$('#loginTitle').textContent=signup?'Create your account':'Welcome back';$('#loginDescription').textContent=signup?'Create a student account to view your fees.':'Sign in to access the student management system.';$('#switchPrompt').textContent=signup?'Already have an account?':"Don't have an account?";$('#switchAuth').textContent=signup?'Sign in':'Create account';authMessage('');$('#loginPassword').value='';$('#signupPassword').value='';$('#confirmPassword').value='';(signup?$('#signupName'):$('#loginId')).focus();}
 let reviewEnabled=false;
 async function supportsReviews(){
  try{
@@ -301,15 +314,88 @@ function openFinanceList(i){
  const list=financeLists[i],{income,expense}=transactionTotals(list);
  modal('Transactions',`<p>Income ${money(income)} · Expenses ${money(expense)}</p>${financeRows(list)}`)
 }
+function feeLink(button){
+ const row=button.closest('.udRow'),id=button.dataset.uid;
+ modal('Link student · '+row.dataset.login,`<form id="linkFeeForm"><p>Verify the account owner before sharing fee records.</p><div class="form-group"><label>Student</label><select name="student"><option value="">No linked student</option>${db.students.map(s=>`<option value="${Number(s.id)}" ${String(s.id)===button.dataset.student?'selected':''}>${esc(s.name)} · ${esc(s.batch)} · ${esc(s.phone)} · #${Number(s.id)}</option>`).join('')}</select></div><button class="btn">Save link</button></form>`);
+ $('#linkFeeForm').onsubmit=async e=>{
+  e.preventDefault();const f=e.target,v=f.elements.student;
+  if(!confirm(row.dataset.login+' → '+v.selectedOptions[0].textContent+'? Changing a link rejects pending student submissions for the old link.'))return;
+  f.querySelector('button').disabled=true;
+  try{await request('PUT',{student:v.value?Number(v.value):null},'/fee-links/'+id);closeModal();toast('Link saved.');await loadAccounts()}
+  catch(err){toast(authError(err,'Could not save link.'),true)}finally{f.querySelector('button').disabled=false}
+ }
+}
+async function manageFeeQR(){
+ try{
+ const {qr}=await request('GET',undefined,'/fee-qr');
+ modal('Student payment QR',`<form id="qrManage">${qr?`<img style="display:block;width:180px;margin:auto" src="${esc(qr.image)}" alt="Current QR">`:''}
+ <div class="form-group"><label>Bank recipient name</label><input name="recipient" value="${esc(qr?.recipient||'')}" maxlength="100" required></div>
+ <div class="form-group"><label>Verified QR image · up to 1 MB</label><input type="file" accept="image/png,image/jpeg,image/webp" name="qrfile" ${qr?'':'required'}></div>
+ <button class="btn">Save QR</button> ${qr?'<button type="button" id="qrRemove" class="btn light">Remove QR</button>':''}</form>`);
+ const saveQR=async body=>{
+  if(!confirm(body.image?'Publish this verified payment QR to linked students?':'Remove the payment QR?'))return;
+  try{await request('PUT',body,'/fee-qr');closeModal();toast('QR updated.')}catch{toast('QR update failed.',true)}
+ };
+ if(qr)$('#qrRemove').onclick=()=>saveQR({image:null});
+ $('#qrManage').onsubmit=async e=>{
+  e.preventDefault();const f=e.target,file=f.elements.qrfile.files[0];
+  if(file&&(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>1048576))return toast('Use a PNG, JPEG or WebP up to 1 MB.',true);
+  try{
+   const image=file?await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)}):qr.image;
+   const preview=new Image();preview.src=image;await preview.decode();
+   await saveQR({image,recipient:f.elements.recipient.value.trim()})
+  }catch{toast('Choose a readable QR image.',true)}
+ }
+ }catch{toast('Cannot load the payment QR. Check the server update.',true)}
+}
+function feeScreen(data){
+ if(!data.linked)return `<article><h2>My fees</h2><p>Waiting for your student record. Ask the institute to link your username <b>${esc(currentUser.username)}</b> to your student profile.</p></article>`;
+ const {student:s,qr,history}=data,total=Math.max(0,Math.round((s.fee-s.discount)*100)/100),due=Math.max(0,Math.round((total-s.paid)*100)/100),pct=total?Math.min(100,Math.round(s.paid/total*100)):100;
+ const waiting=history.find(t=>t.status==='Pending');
+ return `<h2>My fees</h2><p>${esc(s.name)} · ${esc(s.batch||'')}</p>
+ <article class="myBalance">Outstanding balance<h1>${money(due)}</h1><progress value="${pct}" max="100"></progress>
+ <div class="faTop"><b>Paid ${money(s.paid)}</b><b>Total ${money(total)}</b></div></article>
+ <article>${!due?'<h3>Fees paid in full</h3>':waiting?`<h3>Pending approval · ${money(waiting.amount)}</h3><p>Do not pay again. Your balance will update after verification.</p>`:!qr?'<h3>Payment QR not available yet</h3><p>Please contact the institute.</p>':`<h3>Pay by QR</h3><p>Check the recipient in your banking app before paying.</p>
+ <img src="${esc(qr.image)}" alt="Institute bank payment QR"><center><b>${esc(qr.recipient)}</b></center>
+ <form id="feeSubmit"><label>Amount paid (NPR)<input name="amount" type="number" step="0.01" min="0.01" max="${due}" required></label>
+ <label>Payment date<input type="date" name="date" value="${localDate()}" max="${localDate()}" required></label>
+ <label>Transaction reference<input required name="reference" minlength="4" maxlength="80" placeholder="Enter bank transaction ID" autocomplete="off"></label>
+ <p>Pay in your banking app first. This form sends a request for verification.</p><button class="btn">Send for approval</button></form>`}</article>
+ <article><h3>Payment history</h3>${history.map(t=>`<div class="faRow"><div><b>${money(t.amount)}</b><br><small>${esc(t.date)}</small></div><b style="color:${t.status==='Approved'?'#07734b':t.status==='Rejected'?'#ad2637':'#975400'}">${esc(t.status)}</b></div>`).join('')||'No payments yet.'}<p>Only approved payments reduce your balance.</p></article>`
+}
+async function showFees(data){
+ const root=$('#myFeeContent');
+ try{
+ data=data||await request('GET',undefined,'/my-fees');
+ if(!ready||currentUser?.role!=='user')return;
+ root.innerHTML=feeScreen(data);
+ const f=$('#feeSubmit');if(!f)return;
+ f.onsubmit=async e=>{
+  e.preventDefault();const body=Object.fromEntries(new FormData(f));body.amount=Number(body.amount);body.reference=body.reference.trim();body.studentId=data.studentId;
+  const button=f.querySelector('button');button.disabled=true;
+  try{await request('POST',body,'/my-fees');root.innerHTML='Submitted for approval.';await showFees()}
+  catch(err){alert(authError(err,'Could not confirm submission. Refresh to check payment history.'));button.disabled=false}
+ }
+ }catch{root.innerHTML='Could not load fees. Please refresh.'}
+}
+async function enterFeePortal(restoring){
+ const data=await request('GET',undefined,'/my-fees');
+ if(!restoring){try{await persistSession()}catch{}}
+ ready=true;checkExpiry();if(!ready)return;
+ tracking=false;$('#loginScreen').hidden=true;$('#app').hidden=true;
+ document.title='My fees · Pokhara Technical Training';
+ document.body.insertAdjacentHTML('beforeend',`<section id="myFees"><div class="faTop"><b>Pokhara Technical Training<br>&amp; Study Center</b><div>${btn('Refresh','showFees()','light small')} ${btn('Logout','logout()','light small')}</div></div><div id="myFeeContent"></div></section>`);
+ await showFees(data)
+}
 function userAccessRow(u){
  const self=String(currentUser.id)===String(u.id),elevated=currentUser.role==='super_admin',locked=self||(!elevated&&['super_admin','admin'].includes(u.role));
  const allowed=['user','staff','teacher','md',...(elevated?['admin','super_admin']:[])];
- const state=u.role==='user'?'Pending':u.enabled?'Active':'Disabled';
- return `<div class="udRow" data-login="${esc(u.username)}" data-role="${esc(u.role)}" data-state="${state}">
- <div class="udIdentity"><b>${esc(u.username.slice(0,2).toUpperCase())}</b><div><strong>${esc(u.username)}${self?' (you)':''}</strong><br><small>${roles[u.role]} · <span class="ud${state}">${state}</span></small></div></div>
+ const state=u.role==='user'?(u.studentId?'Active':'Pending'):u.enabled?'Active':'Disabled';
+ return `<div class="udRow" data-login="${esc(u.username)}" data-person="${esc(u.name||'')}" data-role="${esc(u.role)}" data-state="${state}">
+ <div class="udIdentity"><b>${esc(u.username.slice(0,2).toUpperCase())}</b><div><strong>${u.name?esc(u.name)+' · ':''}${esc(u.username)}${self?' (you)':''}</strong><br><small>${roles[u.role]} · <span class="ud${state}">${state}</span></small>${u.role==='user'?'<br><button class="btn light small" data-uid="'+esc(u.id)+'" data-student="'+esc(u.studentId||'')+'" onclick="feeLink(this)">'+(u.studentId?'Linked student #'+esc(u.studentId):'Link student')+'</button>':''}</div></div>
  ${locked?`<small>${self?'Your account':'Super Admin manages this account'}</small>`:
  `<select aria-label="Role for ${esc(u.username)}" onchange="updateAllow(this)">${allowed.map(r=>`<option value="${r}" ${r===u.role?'selected':''}>${roles[r]}</option>`).join('')}</select>
- <label><input type="checkbox" ${u.enabled?'checked':''} ${['user','admin','super_admin'].includes(u.role)?'disabled':''}> Allow login</label>
+ <label><input type="checkbox" ${u.enabled?'checked':''} ${['user','admin','super_admin'].includes(u.role)?'disabled':''}> Team login</label>
  <button class="btn small" data-uid="${esc(u.id)}" onclick="saveAccess(this)">Save role</button>`}</div>`
 }
 function filterAccounts(){
@@ -317,7 +403,7 @@ function filterAccounts(){
  let count=0;
  document.querySelectorAll('#roleList .udRow').forEach(el=>{
  const d=el.dataset;
- el.hidden=!!((role&&d.role!==role)||(state==='Admins'?!['super_admin','admin'].includes(d.role):state&&state!==d.state)||!d.login.toLowerCase().includes(q));
+ el.hidden=!!((role&&d.role!==role)||(state==='Admins'?!['super_admin','admin'].includes(d.role):state&&state!==d.state)||!(d.login+' '+d.person).toLowerCase().includes(q));
  if(!el.hidden)count++
  });
  $('#udShown').textContent=count?count+' accounts shown':'No matching accounts';
@@ -333,7 +419,7 @@ async function loadAccounts(name=''){
  const {users,accessVersion}=await request('GET',undefined,'/users');
  if(!root.isConnected||root.dataset.seq!==seq)return;
  if(accessVersion!==3)throw Error();
- const counts=[['All users','',users.length],['Admins','Admins',users.filter(u=>['admin','super_admin'].includes(u.role)).length],['Active','Active',users.filter(u=>u.enabled).length],['Pending','Pending',users.filter(u=>u.role==='user').length]];
+ const counts=[['All users','',users.length],['Admins','Admins',users.filter(u=>['admin','super_admin'].includes(u.role)).length],['Active','Active',users.filter(u=>u.enabled||u.studentId).length],['Pending','Pending',users.filter(u=>u.role==='user'&&!u.studentId).length]];
  $('#udCounts').innerHTML=counts.map(([label,state,total])=>`<button data-filter="${state}" onclick="selectAccounts(this.dataset.filter)">${label}<strong>${total}</strong></button>`).join('');
  root.innerHTML=users.map(userAccessRow).join('');
  if(name)selectAccounts('',name);else filterAccounts()
@@ -341,8 +427,8 @@ async function loadAccounts(name=''){
 }
 function accountPanel(){
  return `<div id="udCounts"></div><section class="panel"><h3>Accounts & roles</h3>
- <p>New accounts start as User with no login access. Saving a change signs that account out. Only a Super Admin can assign or change administrator roles.</p>
- <div class="udTools"><input id="udSearch" type="search" aria-label="Search login ID" placeholder="Search login ID" oninput="filterAccounts()">
+ <p>Verify the owner, then link a User to their own student record. Team roles grant institute access. Saving a change signs that account out. Only a Super Admin can assign or change administrator roles.</p>
+ <div class="udTools"><input id="udSearch" type="search" aria-label="Search name or username" placeholder="Search name or username" oninput="filterAccounts()">
  <select id="udRole" aria-label="Filter role" onchange="filterAccounts()"><option value="">All roles</option>${Object.entries(roles).map(([v,label])=>`<option value="${v}">${label}</option>`).join('')}</select>
  <select id="udState" aria-label="Filter status" onchange="filterAccounts()"><option value="">All statuses</option><option value="Admins">All admins</option><option>Active</option><option>Pending</option><option>Disabled</option></select>
  ${btn('Reset','selectAccounts()','light small')}</div><small id="udShown" aria-live="polite"></small><div id="roleList">Loading…</div></section>`
@@ -352,10 +438,10 @@ function updateAllow(sel){
  check.checked=sel.value!=='user';check.disabled=['admin','super_admin','user'].includes(sel.value)
 }
 function createTeamUser(){
- modal('Create account',`<form id="newTeam"><div class="form-group"><label>Login ID</label><input name="username" required minlength="3" maxlength="32" autocomplete="off"></div><div class="form-group"><label>Password · 12–128 characters</label><input type="password" minlength="12" maxlength="128" name="password" autocomplete="new-password" required></div><p>Created as User. Choose a role and save to allow access.</p><button class="btn" type="submit">Create account</button></form>`);
+ modal('Create account',`<form id="newTeam"><div class="form-group"><label>Full name</label><input name="name" required maxlength="100" autocomplete="name"></div><div class="form-group"><label>Username</label><input name="username" required minlength="3" maxlength="32" autocomplete="off"></div><div class="form-group"><label>Password · 12–128 characters</label><input type="password" minlength="12" maxlength="128" name="password" autocomplete="new-password" required></div><div class="form-group"><label>Confirm password</label><input type="password" name="confirmPassword" required minlength="12" maxlength="128" autocomplete="new-password"></div><p>Created as User. Link a student or assign a team role.</p><button class="btn" type="submit">Create account</button></form>`);
  $('#newTeam').onsubmit=async e=>{
-  e.preventDefault();const f=e.target;f.querySelector('button').disabled=true;
-  try{const {user}=await request('POST',Object.fromEntries(new FormData(f)),'/users');closeModal();toast('User created. Assign a role to allow access.');await loadAccounts(user.username)}
+  e.preventDefault();const f=e.target;if(f.elements.password.value!==f.elements.confirmPassword.value)return toast('Passwords do not match.',true);f.querySelector('button').disabled=true;
+  try{const {user}=await request('POST',Object.fromEntries(new FormData(f)),'/users');closeModal();toast('User created. Link a student or assign a role.');await loadAccounts(user.username)}
   catch(err){toast(authError(err,'Could not create account.'),true)}finally{f.querySelector('button').disabled=false}
  }
 }
@@ -382,7 +468,7 @@ function approvalText(r){
  const p=r.proposal,o=r.original;
  if(r.kind==='Payment'){
   const due=o?Math.round((o.fee-o.discount-o.paid)*100)/100:0;
-  return `${money(p.amount)} · ${esc(p.account)} · ${esc(p.date)}`+(o?`<br>Outstanding if approved: ${money(due)} → ${money(Math.round((due-p.amount)*100)/100)}`:'')
+  return `${money(p.amount)} · ${esc(p.account)} · ${esc(p.date)}${p.reference?'<br><b>Student bank reference: '+esc(p.reference)+'</b> · Verify bank credit before approval.':''}`+(o?`<br>Outstanding if approved: ${money(due)} → ${money(Math.round((due-p.amount)*100)/100)}`:'')
  }
  const key=r.kind.toLowerCase(),show=x=>key==='fee'?money(x):esc(x);
  return (o?show(o[key])+' → ':'')+show(p[key])
@@ -519,14 +605,14 @@ function networkInfo(s){
 }
 function accessView(){
  head('Users','Account management');
- return pageHeading('Users','Manage accounts and permissions',btn('Create account','createTeamUser()')+btn('Refresh','loadAccounts();loadAccess(0)','light'))+
+ return pageHeading('Users','Manage accounts and permissions',btn('Payment QR','manageFeeQR()','light')+btn('Create account','createTeamUser()')+btn('Refresh','loadAccounts();loadAccess(0)','light'))+
  accountPanel()+
  '<section class="panel"><h3>Signed-in devices</h3><p>Valid sessions, including idle devices. Device type is estimated from the browser.</p><div id="sessionList"></div></section>'+
  '<section class="panel"><h3>Login & page history · 30 days (Nepal time)</h3><p>Active time is estimated from visible pages and recent interaction. IP is a network address. Map links appear only when location was shared.</p><label>Login ID <input id="activityUser" maxlength="32" placeholder="All users"></label> '+btn('Filter','loadAccess(0)','light small')+'<div id="historyList"></div></section>';
 }
 async function saveAccess(button){
  const row=button.closest('.udRow'),role=row.querySelector('select').value,enabled=row.querySelector('input').checked;
- if(!confirm('Set '+row.dataset.login+' to '+roles[role]+' with login '+(enabled?'enabled':'disabled')+'? This signs the account out.'))return;
+ if(!confirm('Set '+row.dataset.login+' to '+roles[role]+' with team login '+(enabled?'enabled':'disabled')+'? This signs the account out.'))return;
  button.disabled=true;
  try{await request('PUT',{role,enabled},'/users/'+button.dataset.uid);toast('Access updated.');selectAccounts();await Promise.all([loadAccounts(),loadAccess(0)])}
  catch{toast('Unable to update access.',true)}finally{button.disabled=false}
@@ -547,13 +633,13 @@ async function loadAccess(offset=0){
 
 function applyUser(){const name=currentUser?.username||'Account',role=roles[currentUser?.role]||'Account';for(const id of ['#profileName','#topName'])$(id).textContent=name;for(const id of ['#profileRole','#topRole'])$(id).textContent=role;for(const id of ['#profileAvatar','#topAvatar'])$(id).textContent=name.slice(0,2).toUpperCase();}
 function authError(err,fallback){if(err.status===429)return 'Too many attempts. Please wait and try again.';if([400,401,403,409].includes(err.status))return err.message;return fallback;}
-async function createAccount(e){e.preventDefault();if(authBusy)return;const username=$('#signupId').value.trim(),password=$('#signupPassword').value,registrationCode=$('#registrationCode').value.trim();
+async function createAccount(e){e.preventDefault();if(authBusy)return;const username=$('#signupId').value.trim(),password=$('#signupPassword').value,name=$('#signupName').value.trim(),confirmPassword=$('#confirmPassword').value;if(!name)return authMessage('Enter your full name.');
 if(password!==$('#confirmPassword').value){authMessage('Passwords do not match.');return;}
 if(password.length<12){authMessage('Use a password with at least 12 characters.');return;}
 authMessage('');authBusy=true;$('#signupButton').disabled=true;$('#signupButton').textContent='Creating account…';$('#switchAuth').disabled=true;
-let success=false;try{if(!await supportsReviews()){authMessage('Registration paused until the account permissions update is available.');return}const result=await request('POST',{username,password,registrationCode},'/auth/signup',false);if(!result?.user)throw Error('Invalid server response');success=true;$('#loginId').value=result.user.username;}catch(err){authMessage(authError(err,'Could not create the account. Check the Caregiver server connection.'));}
-finally{authBusy=false;$('#signupButton').disabled=false;$('#signupButton').textContent='Create account';$('#switchAuth').disabled=false;$('#signupPassword').value='';$('#confirmPassword').value='';$('#registrationCode').value='';}
-if(success){setAuthMode('login');authMessage('Account created. Your User account needs an approved role before sign-in.',false);$('#loginPassword').focus();}}
+let success=false;try{if(!await supportsReviews()){authMessage('Registration paused until the account permissions update is available.');return}const result=await request('POST',{name,username,password,confirmPassword},'/auth/signup',false);if(!result?.user)throw Error('Invalid server response');success=true;$('#loginId').value=result.user.username;$('#signupName').value='';}catch(err){authMessage(authError(err,'Could not create the account. Check the Caregiver server connection.'));}
+finally{authBusy=false;$('#signupButton').disabled=false;$('#signupButton').textContent='Create account';$('#switchAuth').disabled=false;$('#signupPassword').value='';$('#confirmPassword').value='';}
+if(success){setAuthMode('login');authMessage('Account created. Sign in to view your student account.',false);$('#loginPassword').focus();}}
 const sessionLimit=15*24*60*60*1000;
 let expiresAt=0,expiryTimer,entryId='';
 function sessionStore(mode,action){
@@ -624,6 +710,7 @@ async function resumeLogin(){
  }finally{authBusy=false;$('#loginButton').disabled=false;$('#switchAuth').disabled=false}
 }
 async function enterPortal(restoring){
+if(currentUser.role==='user')return enterFeePortal(restoring);
 if(!isPortalAdmin()&&!tracking){const e=new Error('Team access requires a Caregiver server update.');e.status=403;throw e}const result=await request('GET');if(!result?.data||!Number.isSafeInteger(result.revision)||!['students','batches','transactions','attendance'].every(k=>Array.isArray(result.data[k])))throw Error('Invalid server response');if(!isPortalAdmin()&&!result.limited){const error=new Error('Administrator approval requires the updated Caregiver API.');error.status=403;throw error}closingSMTP=!!result.closingMailReady;mailEnabled=!!result.mailEnabled;db=result.data;revision=result.revision;failed=false;smartStamp=Date.now();smartError=false;
 let old;try{old=JSON.parse(localStorage.getItem('caregiver-db'))}catch{}let importFailed=false;
 if(isPortalAdmin()&&revision===0&&old&&['students','transactions','attendance','batches'].every(k=>db[k].length===0)&&confirm('Import existing browser records? Only proceed if these are real institute records, not sample data.')){try{const imported=await request('PUT',{data:{...old,...(db.ledger?{ledger:[],enquiries:[]}:{})},revision});db=imported.data||{...db,...old};revision=imported.revision;}catch(err){importFailed=true;}}
@@ -639,7 +726,7 @@ await enterPortal(false);
 }catch(err){if(sessionToken){try{await request('POST',undefined,'/auth/logout')}catch{}}ready=false;sessionToken='';currentUser=null;financeLists=[];db={students:[],batches:[],transactions:[],attendance:[]};revision=0;$('#app').hidden=true;$('#app').inert=true;$('#view').replaceChildren();$('#loginScreen').hidden=false;authMessage(authError(err,'Could not connect to the Caregiver server. Please try again.'));}
 finally{authBusy=false;$('#loginPassword').value='';$('#loginButton').disabled=false;$('#loginButton').textContent='Sign in';$('#switchAuth').disabled=false;if(!ready)$('#loginPassword').focus();}}
 function exportRecovery(){if(!ready)return;const url=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='caregiver-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-async function logout(){if(!ready||$('#logoutButton').disabled)return;$('#logoutButton').disabled=true;$('#app').inert=true;await pending;if(failed&&!confirm('Some changes may not have been saved to the server. Log out anyway? Cancel to export recovery data.')){$('#logoutButton').disabled=false;$('#app').inert=false;return;}forgetSession();clearTimeout(expiryTimer);try{await request('POST',undefined,'/auth/logout')}catch{}ready=false;sessionToken='';currentUser=null;financeLists=[];db={students:[],batches:[],transactions:[],attendance:[]};revision=0;$('#app').hidden=true;$('#view').replaceChildren();$('#modalBody').replaceChildren();$('#modalBack').classList.remove('show');$('#toast').hidden=true;$('#loginScreen').hidden=false;location.reload();}
+async function logout(){ $('#myFees')?.remove();if(!ready||$('#logoutButton').disabled)return;$('#logoutButton').disabled=true;$('#app').inert=true;await pending;if(failed&&!confirm('Some changes may not have been saved to the server. Log out anyway? Cancel to export recovery data.')){$('#logoutButton').disabled=false;$('#app').inert=false;return;}forgetSession();clearTimeout(expiryTimer);try{await request('POST',undefined,'/auth/logout')}catch{}ready=false;sessionToken='';currentUser=null;financeLists=[];db={students:[],batches:[],transactions:[],attendance:[]};revision=0;$('#app').hidden=true;$('#view').replaceChildren();$('#modalBody').replaceChildren();$('#modalBack').classList.remove('show');$('#toast').hidden=true;$('#loginScreen').hidden=false;location.reload();}
 
 let page='students',txFilter='All';
 const expenseCats=['Caregiver','Kitchen','Practical','Office','Salary','Rent','Utilities','Marketing','Transport','Supplies','Other'];
@@ -1679,7 +1766,7 @@ function render(){if(!ready)return;completeBatches();
  if(page==='analytics'&&canFinance()){$('#view').innerHTML=financeAnalytics();return}
  if(reviewEnabled&&page==='approvals'&&(isPortalAdmin()||currentUser.role==='staff')){
   head('Approvals','Student changes');
-  $('#view').innerHTML=pageHeading('Approvals',isPortalAdmin()?'Review staff requests before posting changes':'Your requests · Submit from Students',btn('Refresh','loadApprovals()','light'))+'<section class="panel" id="approvalList">Loading…</section>';
+  $('#view').innerHTML=pageHeading('Approvals',isPortalAdmin()?'Review staff and student requests. Verify bank references before approval.':'Your requests · Submit from Students',btn('Refresh','loadApprovals()','light'))+'<section class="panel" id="approvalList">Loading…</section>';
   loadApprovals();return
  }
  if(!isPortalAdmin()){$('#view').innerHTML=teamView();if(page==='attendance')teamMarks();return}
@@ -1869,7 +1956,7 @@ async function openDocs(id){
  }
  await sync();
 }
-setupUI();$('#loginForm').addEventListener('submit',connectBackend);$('#signupForm').addEventListener('submit',createAccount);$('#switchAuth').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));for(const id of ['#loginId','#loginPassword','#signupId','#signupPassword','#confirmPassword','#registrationCode'])$(id).addEventListener('input',()=>authMessage(''));$('#logoutButton').addEventListener('click',logout);$('#recoveryButton').addEventListener('click',exportRecovery);document.title='Pokhara Technical Training & Study Center · Login';
+setupUI();$('#loginForm').addEventListener('submit',connectBackend);$('#signupForm').addEventListener('submit',createAccount);$('#switchAuth').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));for(const id of ['#loginId','#loginPassword','#signupId','#signupPassword','#confirmPassword','#signupName'])$(id).addEventListener('input',()=>authMessage(''));$('#logoutButton').addEventListener('click',logout);$('#recoveryButton').addEventListener('click',exportRecovery);document.title='Pokhara Technical Training & Study Center · Login';
 
 resumeLogin();
 </script></body></html>
