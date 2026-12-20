@@ -298,14 +298,124 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 <button class="mobile-shade" id="mobileShade" aria-label="Close navigation"></button>
 <main class="main"><header class="topbar"><div class="topbar-left"><button class="mobile-menu" id="menu" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"></button><div class="topbar-title"><div class="system-title">Pokhara Technical Training &amp; Study Center</div><h2 id="pageTitle">Students</h2><p id="pageSub"></p></div></div><div class="topright"><button class="global-search" id="globalSearch" onclick="openGlobalSearch()" aria-label="Search students"></button><span class="pill"><span id="dateIcon"></span><span id="today"></span></span><div class="top-admin"><div class="avatar" id="topAvatar">A</div><span><b id="topName">Account</b><small id="topRole">Staff</small></span></div></div></header><section class="content" id="view"></section></main></div>
 <div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h3 id="modalTitle">Add record</h3><button class="btn ghost small close-icon" id="closeModal" aria-label="Close dialog"></button></div><div id="modalBody"></div></div></div><div class="toast" id="toast" role="status" hidden></div>
-<script>
+<style>.bsPicker{display:inline-flex;gap:3px;align-items:center;flex-wrap:wrap;max-width:100%}.bsPicker select{font:inherit;font-size:14px;min-width:0!important;width:auto!important;padding:6px 3px!important;min-height:36px;border:1px solid #c9d7e7;border-radius:7px;color:#123f74;background:white}.crPicker label{flex-wrap:wrap;justify-content:center}@media print{.bsPicker{display:none}}</style><script>
+
+// Month lengths from amitgaru/nepali-datetime, calendar_bs.csv. Each digit is days after 29.
+const bsMonths='वैशाख जेठ असार साउन भदौ असोज कात्तिक मंसिर पुस माघ फागुन चैत'.split(' ');
+const bsStart=[Date.UTC(1918,3,13)],bsLengths=Array.from('223321101011232321110012132321110102223222101011223321101011232321110012222322011011223222101011223321101011232321110012222322011011223222101011232321101011232321110012222322011011223222101011232321110011232321110102223222101011223222101011232321110011232321110102223222101011223222101011232321110012132321110102223222101011223321101011232321110012132321110102223222101011223321101011232321110012222322011002223222101011223321101011232321110012222322011011223222101011223321101011232321110012222322011011223222101011232321101011232321110102222322101011223222101011232321110011232321110102222322101011223222101011232321110012132321110102223222101011223231101011232321110012132321110102223222101011223321101011232321110012132322011002223222101011223321101011232321110012222322011011223222101011223321101011232321110012222322011011223222101011232321101011232321110012222322101011223222101011232321110011232321110102222322101011223222101011232321110011232321110102223222101011223231101011232321110012132321110102223222101011223321101011232321110012222322010102223222101011223321101011232321110012222322011002223222101011223321101011232321110012222322011011223222101011232321101011232321110012222322101011223222101011232321110011232321110102222322101011223222101011232321110011232321110102223222101011223222101011223221110111232312110111132321110111223222101111123312110111132321110111132321110111223222110111123321110111132321110111223221110111223222101111123321101011232321110111223222010102223222100111232312101011',n=>Number(n)+29);
+for(const n of bsLengths)bsStart.push(bsStart.at(-1)+n*86400000);
+const nep=v=>String(v).replace(/[0-9]/g,d=>'०१२३४५६७८९'[d]),two=n=>String(n).padStart(2,'0');
+function bsKey(iso){
+ const t=Date.parse(String(iso).slice(0,10));
+ if(!(t>=bsStart[0]&&t<bsStart.at(-1)))return '';
+ let i=0,j=bsLengths.length;
+ while(j-i>1){const mid=(i+j)>>1;if(bsStart[mid]<=t)i=mid;else j=mid}
+ return (1975+Math.floor(i/12))+'-'+two(1+i%12)+'-'+two(1+(t-bsStart[i])/86400000)
+}
+function bsISO(key){
+ const [y,m=1,d=1]=key.split('-').map(Number),i=(y-1975)*12+m-1;
+ return m>=1&&m<=12&&d>=1&&d<=bsLengths[i]?new Date(bsStart[i]+(d-1)*86400000).toISOString().slice(0,10):''
+}
+function bsLabel(key){
+ if(!key)return '—';
+ const [y,m,d]=key.split('-');
+ return (d?nep(d)+' ':'')+(m?bsMonths[+m-1]+' ':'')+nep(y)
+}
+const bsDate=iso=>bsLabel(bsKey(iso)),bsPeriod=p=>p.length===10?bsLabel(bsKey(p)):bsLabel(p);
+function bsRange(p){
+ if(p.length===10)return [p,p];
+ const i=(Number(p.slice(0,4))-1975)*12+(p.length===4?12:Number(p.slice(5)));
+ return [bsISO(p),new Date(bsStart[i]-86400000).toISOString().slice(0,10)]
+}
+function bsRecent(iso,n){
+ const [y,m]=bsKey(iso).split('-').map(Number);
+ return Array.from({length:n},(_,i)=>{const k=y*12+m-n+i;return Math.floor(k/12)+'-'+two(k%12+1)})
+}
+function bsPicker(input){
+ const kind=input.type==='date'?3:input.type==='month'?2:1;
+ let box=input.bsBox;
+ if(!box){
+  box=input.bsBox=document.createElement('span');box.className='bsPicker';
+  input.after(box);input.style.setProperty('display','none','important');
+  const prop=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+  Object.defineProperty(input,'value',{get(){return prop.get.call(this)},set(v){prop.set.call(this,v);if(!this.bsEditing)bsPicker(this)}});
+  input.addEventListener('invalid',e=>{e.preventDefault();box.querySelector('select')?.focus()});
+ }
+ const v=input.value,key=kind===3?bsKey(v):v;
+ const parts=key?key.split('-').map(Number):[];
+ const y0=Number(bsKey(localDate()).slice(0,4));
+ const options=(list,place,selected)=>'<option value="">'+place+'</option>'+list.map(([n,label])=>'<option value="'+n+'" '+(n===selected?'selected':'')+'>'+label+'</option>').join('');
+ const years=Array.from({length:126},(_,i)=>[2100-i,nep(2100-i)]);
+ const names=['वर्ष','महिना','गते'];
+ box.replaceChildren();
+ const fields=names.slice(0,kind).map((name,i)=>{
+  const s=document.createElement('select');s.setAttribute('aria-label',(input.getAttribute('aria-label')||input.name||input.id)+' '+name);
+  s.disabled=input.disabled||input.readOnly;s.required=input.required;
+  if(i<2)s.innerHTML=options(i?bsMonths.map((a,k)=>[k+1,a]):years,name,parts[i]);
+  box.append(s);return s
+ });
+ function days(d){
+  if(kind===3){
+   const n=bsLengths[((+fields[0].value||y0)-1975)*12+(+fields[1].value||1)-1];
+   fields[2].innerHTML=options(Array.from({length:n},(_,k)=>[k+1,nep(k+1)]),'गते',Math.min(n,d||0))
+  }
+ }
+ days(parts[2]);
+ function validate(){
+  const some=fields.some(s=>s.value),missing=fields.some(s=>!s.value);
+  const bad=kind===3&&input.value&&((input.max&&input.value>input.max)||(input.min&&input.value<input.min));
+  fields[0].setCustomValidity(bad?'तोकिएको समयभित्रको मिति छान्नुहोस्':some&&missing?'पूरा मिति छान्नुहोस्':'');
+  return !bad&&!(some&&missing)
+ }
+ validate();
+ box.onchange=e=>{
+  e.stopPropagation();
+  if(!e.target.value)fields.forEach(s=>s.value='');
+  if(kind===3&&e.target!==fields[2])days(+fields[2].value);
+  const selected=fields.every(s=>s.value)?fields.map(s=>two(s.value)).join('-'):'';
+  input.bsEditing=true;input.value=kind===3&&selected?bsISO(selected):selected;input.bsEditing=false;
+  if(!validate()){if(fields[0].validationMessage&&selected)fields[0].reportValidity();return}
+  input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))
+ }
+}
+function localizeBS(node){
+ if(node.nodeType===3){
+  if(!node.parentElement||node.parentElement.closest('script,style,textarea,option,[contenteditable]'))return;
+  const next=node.data.replace(/\b(?:19|20)\d{2}-\d{2}-\d{2}\b/g,d=>bsKey(d)?bsDate(d):d);
+  if(next!==node.data)node.data=next;return
+ }
+ if(node.nodeType!==1||node.matches('script,style,.bsPicker,option'))return;
+ if(node.matches('input[type=date],input[type=month],#reportPeriod,#daybookDate')){bsPicker(node);return}
+ for(const child of Array.from(node.childNodes))localizeBS(child)
+}
+function startBS(){
+ localizeBS(document.body);
+ new MutationObserver(records=>{
+  for(const r of records){
+   if(!r.target.isConnected)continue;
+   if(r.type==='attributes'){if(r.target.bsBox)bsPicker(r.target)}
+   else if(r.type==='characterData')localizeBS(r.target);
+   else for(const n of r.addedNodes)if(n.isConnected)localizeBS(n)
+  }
+ }).observe(document.body,{childList:true,subtree:true,characterData:true,attributeFilter:['readonly','required','disabled','min','max','type']})
+}
+document.addEventListener('DOMContentLoaded',startBS);
+
 const $=s=>document.querySelector(s), money=n=>'रु. '+Number(n||0).toLocaleString('en-IN');
 const seed={students:[{id:1,name:'Aarati Gurung',phone:'9812345678',email:'aarati@example.com',gender:'Female',address:'Pokhara-8',batch:'Batch 2082-01',status:'Active'},{id:2,name:'Suman Thapa',phone:'9801234567',email:'suman@example.com',gender:'Male',address:'Lakeside, Pokhara',batch:'Batch 2082-01',status:'Active'},{id:3,name:'Nisha Karki',phone:'9860123456',email:'nisha@example.com',gender:'Female',address:'Chipledhunga',batch:'Batch 2081-12',status:'Active'},{id:4,name:'Bikash Adhikari',phone:'9841234567',email:'bikash@example.com',gender:'Male',address:'Bagar, Pokhara',batch:'Batch 2081-12',status:'Graduated'}],batches:[{id:1,name:'Batch 2082-01',period:'Jan 2026 – Apr 2026',status:'Active'},{id:2,name:'Batch 2081-12',period:'Oct 2025 – Jan 2026',status:'Active'},{id:3,name:'Batch 2081-11',period:'Jul 2025 – Oct 2025',status:'Completed'}],transactions:[{id:1,type:'Income',desc:'Batch 2082-01 Fee',category:'Student Fee',amount:25000,date:'2026-12-10'},{id:2,type:'Expense',desc:'Kitchen Supplies',category:'Kitchen',amount:5500,date:'2026-12-09'},{id:3,type:'Expense',desc:'Caregiver Honorarium',category:'Caregiver',amount:12000,date:'2026-12-08'},{id:4,type:'Income',desc:'Training Fee',category:'Training',amount:20000,date:'2026-12-07'},{id:5,type:'Expense',desc:'Electricity Bill',category:'Office',amount:2800,date:'2026-12-05'},{id:6,type:'Expense',desc:'Practical Materials',category:'Practical',amount:4200,date:'2026-12-03'}],attendance:[]};
 let closingSMTP=false,mailEnabled=false;let db={students:[],batches:[],transactions:[],attendance:[]},revision=0,sessionToken='',currentUser=null,ready=false,pending=Promise.resolve(),failed=false,authMode='login',authBusy=false;
 let threeAccounts=false;
 const API='https://caregiver.roomkhoj.com/api';
 async function request(method,body,path='/state',authenticated=true){const res=await fetch(API+path,{method,cache:'no-store',headers:{...(authenticated&&sessionToken?{Authorization:'Bearer '+sessionToken}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});let data;try{data=await res.json()}catch{}if(!res.ok){if(res.status===401&&ready&&authenticated){forgetSession();location.reload()}const e=new Error(data?.error||'API '+res.status);e.status=res.status;throw e;}return data;}
-function save(){if(!ready||failed)throw Error('Backend unavailable');completeBatches();const snapshot=JSON.parse(JSON.stringify(db));pending=pending.then(async()=>{if(failed)return;try{const result=await request('PUT',{data:snapshot,revision});revision=result.revision;smartStamp=Date.now();}catch(e){failed=true;alert('Server save failed. Changes are not confirmed. Keep this tab open and export recovery data using the button at the top.');}});}
+function restoreMethods(data){
+ const methods=data.settings?.paymentMethods||{};
+ for(const t of data.transactions||[]){
+  const m=methods[String(t.id)];
+  if(!t.method&&t.account==='Bank'&&(m==='Fonepay'||(m==='Mobile Banking'&&t.type==='Expense')))t.method=m;
+ }
+ return data
+}
+function save(){if(!ready||failed)throw Error('Backend unavailable');completeBatches();db.settings??={};db.settings.paymentMethods=Object.fromEntries(db.transactions.filter(t=>t.method&&t.account==='Bank').map(t=>[String(t.id),t.method]));const snapshot=JSON.parse(JSON.stringify(db));pending=pending.then(async()=>{if(failed)return;try{const result=await request('PUT',{data:snapshot,revision});revision=result.revision;smartStamp=Date.now();}catch(e){failed=true;alert('Server save failed. Changes are not confirmed. Keep this tab open and export recovery data using the button at the top.');}});}
 function authMessage(message,error=true){const el=$('#loginMessage');el.textContent=message;el.hidden=!message;el.classList.toggle('error',error);}
 function setAuthMode(mode){if(authBusy)return;authMode=mode;const signup=mode==='signup';$('#loginForm').hidden=signup;$('#signupForm').hidden=!signup;$('#loginTitle').textContent=signup?'Create your account':'Welcome back';$('#loginDescription').textContent=signup?'Create a student account to view your fees.':'Sign in to access the student management system.';$('#switchPrompt').textContent=signup?'Already have an account?':"Don't have an account?";$('#switchAuth').textContent=signup?'Sign in':'Create account';authMessage('');$('#loginPassword').value='';$('#signupPassword').value='';$('#confirmPassword').value='';$('#signupCode').value='';$('#signupAlias').value='';$('#signupForm details').open=false;(signup?$('#signupName'):$('#loginId')).focus();}
 let reviewEnabled=false;
@@ -321,12 +431,12 @@ const canFinance=()=>isPortalAdmin()||currentUser?.role==='md';
 function financeAnalytics(){
  head('Finance Analytics','Income & expenses');
  const today=localDate(),[year,month]=today.split('-').map(Number),n=analyticsMonths;
- const months=Array.from({length:n},(_,i)=>new Date(Date.UTC(year,month-n+i,1)).toISOString().slice(0,7));
- const from=months[0]+'-01';
- const dates=d=>new Date(d+'T00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+ const months=bsRecent(today,n);
+ const from=bsISO(months[0]);
+ const dates=bsDate;
  const list=newest(db.transactions.filter(t=>t.date>=from&&t.date<=today&&['Income','Expense'].includes(t.type)));
  const {income,expense}=transactionTotals(list);
- const groups=n===1?Array.from({length:Math.ceil(Number(today.slice(8))/7)},(_,i)=>({label:(7*i+1)+'–'+Math.min(7*i+7,Number(today.slice(8))),rows:list.filter(t=>Math.floor((Number(t.date.slice(8))-1)/7)===i)})):months.map(key=>({label:new Date(key+'-01T00:00Z').toLocaleString('en',{month:'short',timeZone:'UTC'}),rows:list.filter(t=>t.date.startsWith(key))}));
+ const groups=n===1?Array.from({length:Math.ceil(Number(bsKey(today).slice(8))/7)},(_,i)=>({label:(7*i+1)+'–'+Math.min(7*i+7,Number(bsKey(today).slice(8))),rows:list.filter(t=>Math.floor((Number(bsKey(t.date).slice(8))-1)/7)===i)})):months.map(key=>({label:bsMonths[+key.slice(5)-1],rows:list.filter(t=>bsKey(t.date).startsWith(key))}));
  const values=groups.map(g=>transactionTotals(g.rows)),max=Math.max(1,...values.flatMap(v=>[v.income,v.expense]));
  const map=new Map();
  list.filter(t=>t.type==='Expense').forEach(t=>{let key=t.category||'Other';map.set(key,(map.get(key)||0)+Number(t.amount))});
@@ -1911,7 +2021,7 @@ function personalDashboard(data){
  return `<article class="studentCard"><div class="studentTop"><div class="portrait">${p.photo?`<img src="${esc(p.photo)}" alt="Profile photo">`:esc(p.name.slice(0,2).toUpperCase())}</div>
  <div><small>MY PROFILE</small><h2>${esc(p.name)}</h2><span>@${esc(p.username)}</span></div>
  <button class="tinyQR" id="expandProfileQR" type="button" aria-label="Enlarge profile QR">${profileQR(p.key)}<b>Profile QR</b></button></div>
- <div class="studentMeta">${data.linked?esc(s.batch||'Student')+' · '+esc(s.status||'Linked'):'Awaiting student link'} · Joined ${esc(new Date(p.joined).toLocaleDateString('en-GB',{timeZone:'Asia/Kathmandu',month:'short',year:'numeric'}))}</div>
+ <div class="studentMeta">${data.linked?esc(s.batch||'Student')+' · '+esc(s.status||'Linked'):'Awaiting student link'} · Joined ${esc(bsDate(new Date(p.joined).toLocaleDateString('en-CA',{timeZone:'Asia/Kathmandu'})))}</div>
  <div class="studentTools"><label>Change photo<input hidden type="file" id="portraitUpload" accept="image/jpeg,image/png,image/webp"></label>${p.photo?'<button id="removePortrait">Remove photo</button>':''}</div><small id="portraitMessage" role="status"></small></article>
  <dialog id="qrDialog"><h3>Profile QR</h3><div>${profileQR(p.key)}</div><b>${esc(p.name)}</b><p>Show this to the institute for account lookup. This QR is not for payments.</p><button class="btn" onclick="this.closest('dialog').close()">Close</button></dialog>
  <div class="stats" id="myStats">${stat('Outstanding',s?money(due):'—','wallet')}${stat('Paid',s?money(s.paid):'—','card')}${stat('Attendance',marks.length?present+' / '+marks.length:'—','calendar','Present or late')}</div>
@@ -2134,7 +2244,7 @@ function approvalText(r){
  const p=r.proposal,o=r.original;
  if(r.kind==='Payment'){
   const due=o?Math.round((o.fee-o.discount-o.paid)*100)/100:0;
-  return `${money(p.amount)} · ${esc(p.account)} · ${esc(p.date)}${p.reference?'<br><b>Student bank reference: '+esc(p.reference)+'</b> · Verify bank credit before approval.':''}`+(o?`<br>Outstanding if approved: ${money(due)} → ${money(Math.round((due-p.amount)*100)/100)}`:'')
+  return `${money(p.amount)} · ${esc(p.method||p.account)} · ${esc(p.date)}${p.reference?'<br><b>Student bank reference: '+esc(p.reference)+'</b> · Verify bank credit before approval.':''}`+(o?`<br>Outstanding if approved: ${money(due)} → ${money(Math.round((due-p.amount)*100)/100)}`:'')
  }
  const key=r.kind.toLowerCase(),show=x=>key==='fee'?money(x):esc(x);
  return (o?show(o[key])+' → ':'')+show(p[key])
@@ -2247,7 +2357,7 @@ function requestExtra(kind,index){
  }else if(kind==='Stock'){
   const x=db.settings.stockItems[index];
   fields+=select('movement',x.name,x.type==='Reusable'?['In','Issue','Return']:['In','Use','Discard'])+field('qty','Quantity','number','min="1" step="1"')+field('person','Supplier / responsible person','text','maxlength="100"')+field('note','Purpose','text','maxlength="500"')+'<div class="form-group"><label>Expiry for incoming stock (optional)</label><input type="date" name="expiry"></div><p>Stock quantity only. Request the expense separately.</p>'
- }else fields+=accountField()+field('amount','Amount (NPR)','number','min=".01" step=".01"')+field('category','Category','text','maxlength="60"')+field('description','Description','text','maxlength="250"')+'<p>Use Students to record student fee payments.</p>';
+ }else fields+=accountField('','Payment method',kind)+field('amount','Amount (NPR)','number','min=".01" step=".01"')+field('category','Category','text','maxlength="60"')+field('description','Description','text','maxlength="250"')+'<p>Use Students to record student fee payments.</p>';
  modal(kind+' request',`<form id="extraForm"><div class="form-grid">${fields}</div><button class="btn">Send for approval</button></form>`);
  $('#extraForm').onsubmit=async e=>{
   e.preventDefault();const f=e.target,body=Object.fromEntries(new FormData(f));body.kind=kind;
@@ -2275,7 +2385,7 @@ function extraText(r){
  const p=r.proposal;
  switch(r.kind){
  case 'Admission':return [p.name,p.phone,p.batch,p.date,money(p.fee)].filter(Boolean).map(esc).join(' · ');
- case 'Income':case 'Expense':return [money(p.amount),p.account,p.category,p.description,p.date].map(esc).join(' · ');
+ case 'Income':case 'Expense':return [money(p.amount),paymentLabel(p),p.category,p.description,p.date].map(esc).join(' · ');
  case 'Stock':return [p.movement,p.qty,r.original?.unit,p.date,p.expiry,p.person,p.note].filter(Boolean).map(esc).join(' · ');
  case 'Attendance':return [p.date,r.original?.status,p.status].filter(Boolean).map(esc).join(' → ');
  default:return ''
@@ -2317,24 +2427,24 @@ function stockReview(){
 }
 function directorReport(){
  const daily=page==='daybook',today=localDate();
- return pageHeading(daily?'Day Book':'Reports','Read-only · Nepal time',btn('Print / PDF','window.print()','light')+btn('Excel','downloadReport()'))+`<section class="panel"><div class="toolbar"><select class="field" id="periodType" onchange="drawReport(true)">${daily?'<option value="date">Daily</option>':''}<option value="month">Monthly</option><option value="number">Yearly</option></select><input class="field" aria-label="Period" id="reportPeriod" type="${daily?'date':'month'}" value="${today.slice(0,daily?10:7)}" onchange="drawReport()"></div><div id="directorFigures"></div></section>`
+ return pageHeading(daily?'Day Book':'Reports','Read-only · Nepal time',btn('Print / PDF','window.print()','light')+btn('Excel','downloadReport()'))+`<section class="panel"><div class="toolbar"><select class="field" id="periodType" onchange="drawReport(true)">${daily?'<option value="date">Daily</option>':''}<option value="month">Monthly</option><option value="number">Yearly</option></select><input class="field" aria-label="Period" id="reportPeriod" type="${daily?'date':'month'}" value="${daily?today:bsKey(today).slice(0,7)}" onchange="drawReport()"></div><div id="directorFigures"></div></section>`
 }
 function drawReport(reset=false){
  const input=$('#reportPeriod'),type=$('#periodType').value;
- if(reset){input.type=type;input.value=localDate().slice(0,type==='number'?4:type==='month'?7:10)}
+ if(reset){input.type=type;input.value=type==='date'?localDate():bsKey(localDate()).slice(0,type==='number'?4:7)}
  const period=input.value,root=$('#directorFigures');
  if(!period||!input.validity.valid||(type==='number'&&!/^\d{4}$/.test(period))){root.textContent='Choose a valid period.';return}
- const list=newest(db.transactions.filter(t=>t.date.startsWith(period))),totals=transactionTotals(list),cash=cashBook(),due=db.students.reduce((n,s)=>n+studentFees(s).balance,0);
- const summary=[['Income',totals.income],['Expenses',totals.expense],['Net income',Math.round((totals.income-totals.expense)*100)/100],['Cash in hand now',cash.cash],['Bank balance now',cash.bank],['Outstanding now',Math.round(due*100)/100]];
- const headers=['Date','Type','Category','Description','Account','Amount (NPR)'],rows=list.map(t=>[t.date,t.type,t.category,t.desc,t.account||'Unassigned',t.amount]);
- root.innerHTML=`<h3>Financial report · ${esc(period)}</h3><div class="stats">${summary.map(([k,v],i)=>stat(k,money(v),['chart','wallet','check','wallet','card','document'][i])).join('')}</div>`+(cash.count?`<p>${cash.count} transactions without an account are excluded from cash and bank balances.</p>`:'')+table(headers,rows.map(row=>'<tr>'+row.map((v,i)=>'<td>'+(i===5?money(v):esc(v))+'</td>').join('')+'</tr>').join(''));
- return {period,rows:[['Pokhara Technical Training',period],...summary,[],headers,...rows]}
+ const [start,end]=bsRange(period);const list=newest(db.transactions.filter(t=>t.date>=start&&t.date<=end)),totals=transactionTotals(list),cash=cashBook(),due=db.students.reduce((n,s)=>n+studentFees(s).balance,0);
+ const summary=[['Income',totals.income],['Expenses',totals.expense],['Net income',Math.round((totals.income-totals.expense)*100)/100],['Cash in hand now',cash.cash+cash.main],['Bank balance now',cash.bank],['Outstanding now',Math.round(due*100)/100]];
+ const headers=['Date','Type','Category','Description','Account','Amount (NPR)'],rows=list.map(t=>[bsDate(t.date),t.type,t.category,t.desc,paymentLabel(t),t.amount]);
+ root.innerHTML=`<h3>Financial report · ${bsPeriod(period)}</h3><div class="stats">${summary.map(([k,v],i)=>stat(k,money(v),['chart','wallet','check','wallet','card','document'][i])).join('')}</div>`+(cash.count?`<p>${cash.count} transactions without an account are excluded from cash and bank balances.</p>`:'')+table(headers,rows.map(row=>'<tr>'+row.map((v,i)=>'<td>'+(i===5?money(v):esc(v))+'</td>').join('')+'</tr>').join(''));
+ return {period,rows:[['Pokhara Technical Training',bsPeriod(period)],...summary,[],headers,...rows]}
 }
 function downloadReport(){
  if(currentUser.role!=='md'||!['daybook','reports'].includes(page))return;
  const report=drawReport();if(!report)return;
  const xml=`<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Report"><Table><Column ss:Width="145" ss:Span="5"/>${report.rows.map(row=>'<Row>'+row.map(v=>`<Cell><Data ss:Type="${typeof v==='number'?'Number':'String'}">${esc(v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'')}</Data></Cell>`).join('')+'</Row>').join('')}</Table></Worksheet></Workbook>`;
- const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([xml],{type:'application/vnd.ms-excel'}));link.download='Finance-'+report.period+'.xml';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([xml],{type:'application/vnd.ms-excel'}));link.download='Finance-'+nep(report.period.length===10?bsKey(report.period):report.period)+'.xml';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
 }
 function teamStudentRows(rows){
  const staff=currentUser.role==='staff',actions=['Name','Fee','Payment','Batch'].some(canStaff),fees=canStaff('Balance')||canStaff('Receipt');
@@ -2374,7 +2484,7 @@ async function saveTeamMarks(button){
  }catch(e){toast(e.status===409?'Data changed. Sign in again.':'Attendance could not be saved.',true)}
  finally{button.disabled=false}
 }
-function nepalTime(value){return value?new Date(value).toLocaleString('en-GB',{timeZone:'Asia/Kathmandu',hour12:false}):'—'}
+function nepalTime(value){return value?bsDate(new Date(value).toLocaleDateString('en-CA',{timeZone:'Asia/Kathmandu'}))+' '+new Date(value).toLocaleTimeString('en-GB',{timeZone:'Asia/Kathmandu',hour12:false}):'—'}
 let localModel='';
 try{localModel=localStorage.getItem('caregiver-device-model')||''}catch{}
 
@@ -2509,7 +2619,7 @@ async function resumeLogin(){
 }
 async function enterPortal(restoring){
 if(currentUser.role==='user')return enterFeePortal(restoring);
-if(!isPortalAdmin()&&!tracking){const e=new Error('Team access requires a Caregiver server update.');e.status=403;throw e}const result=await request('GET');if(!result?.data||!Number.isSafeInteger(result.revision)||!['students','batches','transactions','attendance'].every(k=>Array.isArray(result.data[k])))throw Error('Invalid server response');if(!isPortalAdmin()&&!result.limited){const error=new Error('Administrator approval requires the updated Caregiver API.');error.status=403;throw error}threeAccounts=result.daybookVersion===2;closingSMTP=!!result.closingMailReady;mailEnabled=!!result.mailEnabled;db=result.data;revision=result.revision;failed=false;smartStamp=Date.now();smartError=false;
+if(!isPortalAdmin()&&!tracking){const e=new Error('Team access requires a Caregiver server update.');e.status=403;throw e}const result=await request('GET');if(!result?.data||!Number.isSafeInteger(result.revision)||!['students','batches','transactions','attendance'].every(k=>Array.isArray(result.data[k])))throw Error('Invalid server response');if(!isPortalAdmin()&&!result.limited){const error=new Error('Administrator approval requires the updated Caregiver API.');error.status=403;throw error}threeAccounts=result.daybookVersion===2;closingSMTP=!!result.closingMailReady;mailEnabled=!!result.mailEnabled;db=restoreMethods(result.data);revision=result.revision;failed=false;smartStamp=Date.now();smartError=false;
 let old;try{old=JSON.parse(localStorage.getItem('caregiver-db'))}catch{}let importFailed=false;
 if(isPortalAdmin()&&revision===0&&old&&['students','transactions','attendance','batches'].every(k=>db[k].length===0)&&confirm('Import existing browser records? Only proceed if these are real institute records, not sample data.')){try{const imported=await request('PUT',{data:{...old,...(db.ledger?{ledger:[],enquiries:[]}:{})},revision});db=imported.data||{...db,...old};revision=imported.revision;}catch(err){importFailed=true;}}
 if(!restoring){try{await persistSession()}catch{toast('Could not remember login on this device.',true)}}
@@ -2528,9 +2638,9 @@ async function logout(){ $('#myFees')?.remove();if(!ready||$('#logoutButton').di
 
 let page='students',txFilter='All';
 const expenseCats=['Caregiver','Kitchen','Practical','Office','Salary','Rent','Utilities','Marketing','Transport','Supplies','Other'];
-$('#nav').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)go(b.dataset.page)});$('#menu').onclick=()=>$('#sidebar').classList.toggle('open');$('#today').textContent=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+$('#nav').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)go(b.dataset.page)});$('#menu').onclick=()=>$('#sidebar').classList.toggle('open');$('#today').textContent=bsDate(new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kathmandu'}));
 function head(title,sub){$('#pageTitle').textContent=title;$('#pageSub').textContent=sub}
-function transactionTable(list){return table(['Date','Type','Description','Category','Account','Amount','Action'],list.map(t=>'<tr><td>'+esc(t.date)+'</td><td><span class="status '+(t.type==='Income'?'':'red')+'">'+esc(t.type)+'</span></td><td><b>'+esc(t.desc)+'</b></td><td>'+esc(t.category)+'</td><td>'+(db.ledger?btn(esc(t.account||'Unassigned'),'assignAccount('+t.id+')','light small'):'—')+'</td><td style="font-weight:700;color:'+(t.type==='Income'?'#166534':'#c84444')+'">'+(t.type==='Income'?'+ ':'− ')+money(t.amount)+'</td><td><button class="btn ghost small" onclick="receipt('+t.id+')">Receipt</button>'+(t.type==='Expense'&&isPortalAdmin()?btn(t.studentId?'Change student':'Link student','linkExpense('+Number(t.id)+')','light small'):'')+'</td></tr>').join(''))}
+function transactionTable(list){return table(['Date','Type','Description','Category','Account','Amount','Action'],list.map(t=>'<tr><td>'+esc(t.date)+'</td><td><span class="status '+(t.type==='Income'?'':'red')+'">'+esc(t.type)+'</span></td><td><b>'+esc(t.desc)+'</b></td><td>'+esc(t.category)+'</td><td>'+(db.ledger?btn(esc(paymentLabel(t)),'assignAccount('+t.id+')','light small'):'—')+'</td><td style="font-weight:700;color:'+(t.type==='Income'?'#166534':'#c84444')+'">'+(t.type==='Income'?'+ ':'− ')+money(t.amount)+'</td><td><button class="btn ghost small" onclick="receipt('+t.id+')">Receipt</button>'+(t.type==='Expense'&&isPortalAdmin()?btn(t.studentId?'Change student':'Link student','linkExpense('+Number(t.id)+')','light small'):'')+'</td></tr>').join(''))}
 function editStudent(id){openStudent(db.students.find(s=>s.id===id))}function viewStudent(id){let s=db.students.find(x=>x.id===id);modal('Student Profile','<div class="receipt"><h2><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60">Pokhara Technical Training &amp; Study Center</h2><h3>'+esc(s.name)+'</h3><p><span class="status">'+esc(s.status)+'</span>　STU-'+String(s.id).padStart(4,'0')+'</p>'+[['Phone',s.phone],['Email',s.email],['Gender',s.gender],['Address',s.address],['Batch',s.batch],['Study duration','3 months']].map(x=>'<div class="receipt-line"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div><div class="modal-actions"><button class="btn light" onclick="editStudent('+id+')">Edit Profile</button><button class="btn" onclick="closeModal()">Close</button></div>')}
 function openBatch(b={}){modal(b.id?'Edit Batch':'Create Batch','<form id="batchForm"><div class="form-grid"><div class="form-group full"><label>Batch Name *</label><input name="name" required value="' +esc(b.name||'')+'" placeholder="Batch 2082-02"></div><div class="form-group full"><label>Period *</label><input name="period" required value="' +esc(b.period||'')+'" placeholder="May 2026 – Aug 2026"></div><div class="form-group"><label>Status</label><select name="status"><option>Active</option><option '+(b.status==='Upcoming'?'selected':'')+'>Upcoming</option><option '+(b.status==='Completed'?'selected':'')+'>Completed</option></select></div></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn green">Save Batch</button></div></form>');$('#batchForm').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));if(db.batches.some(x=>x.name===d.name&&x.id!==b.id)){alert('A batch with this name already exists.');return}if(b.id){let oldName=b.name;db.students.filter(x=>x.batch===oldName).forEach(x=>x.batch=d.name);Object.assign(db.batches.find(x=>x.id===b.id),d)}else{let id=Date.now();db.batches.push({id,...d});selectedBatch=id;selectedStudent=null;studentQuery=''}save();closeModal();render();toast('Changes saved successfully.')}}
 function editBatch(id){openBatch(db.batches.find(b=>b.id===id))}function showBatch(id){let b=db.batches.find(x=>x.id===id),ss=db.students.filter(s=>s.batch===b.name);modal(b.name+' · Students',ss.length?studentRows(ss):'<div class="empty">No students enrolled in this batch yet.</div>')}
@@ -2544,8 +2654,8 @@ function syncFeeChoice(){
  $('#txStudent').value='';
  $('#txStudent').required=fee;$('#txStudent').disabled=!fee&&!expense;
 }
-function setTxType(type){$('#txType').value=type;$('#incomeTab').classList.toggle('active',type==='Income');$('#expenseTab').classList.toggle('active',type==='Expense');$('#txCategory').innerHTML=(type==='Income'?['Student Fee','Training','Other Income']:expenseCats).map(c=>'<option>'+c+'</option>').join('');$('#txNotice').textContent=type==='Income'?'This amount will be added to institute income.':'This amount will be recorded as an institute expense.';$('#txSubmit').textContent='Add '+type;syncFeeChoice()}
-document.addEventListener('submit',async e=>{if(e.target.id==='txForm'){e.preventDefault();let d=Object.fromEntries(new FormData(e.target));
+function setTxType(type){const account=$('#txForm select[name=account]');if(account)account.innerHTML=paymentOptions(type,account.value);$('#txType').value=type;$('#incomeTab').classList.toggle('active',type==='Income');$('#expenseTab').classList.toggle('active',type==='Expense');$('#txCategory').innerHTML=(type==='Income'?['Student Fee','Training','Other Income']:expenseCats).map(c=>'<option>'+c+'</option>').join('');$('#txNotice').textContent=type==='Income'?'This amount will be added to institute income.':'This amount will be recorded as an institute expense.';$('#txSubmit').textContent='Add '+type;syncFeeChoice()}
+document.addEventListener('submit',async e=>{if(e.target.id==='txForm'){e.preventDefault();let d=Object.fromEntries(new FormData(e.target));if(d.account==='Petty Cash'&&!pettyAvailable(d.date,d.amount))return;
 if(d.type==='Income'&&d.category==='Student Fee'){
  const student=db.students.find(x=>x.id===Number($('#txStudent').value));
  if(!student)return alert('Choose a student.');
@@ -2683,18 +2793,41 @@ function pinkBill(t,s,details=[]){
 function printFeeBill(){document.getElementById('feeBill').contentWindow.print()}
 function receipt(id){
  const t=db.transactions.find(x=>x.id===id),s=db.students.find(x=>x.id===t.studentId);
- const rows=[['Receipt no.','PTTSC-'+id],['Date',t.date],...(s?[['Student',s.name],['Student ID',studentCode(s)],['Batch',s.batch]]:[]),['Account',t.account||'Unassigned'],['Category',t.category],['Description',t.desc]];
+ const rows=[['Receipt no.','PTTSC-'+id],['Date',t.date],...(s?[['Student',s.name],['Student ID',studentCode(s)],['Batch',s.batch]]:[]),['Account',paymentLabel(t)],['Category',t.category],['Description',t.desc]];
  if(t.receipt){
  const p=t.receipt,net=p.gross==null?null:Math.round((p.gross-p.discount)*100)/100,due=net==null?null:Math.max(0,Math.round((net-p.paid)*100)/100);
- rows.splice(0,rows.length,['Receipt no.','PTTSC-'+id],['Date',t.date],...(p.date!==t.date?[['Original receipt date',p.date]]:[]),['Student',p.name],['Batch',p.batch||'—'],['Account',p.account||'—'],['Gross fee',net==null?'Not set':money(p.gross)],['Discount',money(p.discount)],['Net fee',net==null?'Not set':money(net)],['Previously paid',money(Math.round((p.paid-p.amount)*100)/100)],['This payment',money(p.amount)],['Total paid',money(p.paid)],['Remaining due',due==null?'Not set':money(due)],['Status',due==null?'Received':due===0?'Paid in full':'Partial payment']);
+ rows.splice(0,rows.length,['Receipt no.','PTTSC-'+id],['Date',t.date],...(p.date!==t.date?[['Original receipt date',p.date]]:[]),['Student',p.name],['Batch',p.batch||'—'],['Account',p.method||t.method||p.account||'—'],['Gross fee',net==null?'Not set':money(p.gross)],['Discount',money(p.discount)],['Net fee',net==null?'Not set':money(net)],['Previously paid',money(Math.round((p.paid-p.amount)*100)/100)],['This payment',money(p.amount)],['Total paid',money(p.paid)],['Remaining due',due==null?'Not set':money(due)],['Status',due==null?'Received':due===0?'Paid in full':'Partial payment']);
  }else if(s&&t.category==='Student Fee'){const f=studentFees(s);if(f.set)rows.push(['Discount (current)',money(f.discount)],['Net fee (current)',money(f.total)],['Balance today',money(f.balance)])}
  if(s?.admissionDate&&s.admissionDate!==t.date)rows.push(['Admission date',s.admissionDate]);
  const feeBill=!!t.receipt||t.category==='Student Fee';
  modal('Receipt',(feeBill?pinkBill(t,s,rows):'<div class="receipt"><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60"><h2>Pokhara Technical Training &amp; Study Center</h2><p style="text-align:center">Pokhara, Nepal · '+(t.type==='Income'?'Payment':'Expense')+' receipt</p>'+rows.map(([k,v])=>'<div class="receipt-line"><span>'+k+'</span><b>'+esc(v)+'</b></div>').join('')+'<div class="receipt-line" style="color:#0e4ea8;font-size:18px"><b>'+(t.receipt?'Remaining due':'Transaction amount')+'</b><b>'+(t.receipt?(t.receipt.gross==null?'Not set':money(Math.max(0,Math.round((t.receipt.gross-t.receipt.discount-t.receipt.paid)*100)/100))):money(t.amount))+'</b></div><p style="margin-top:38px">Authorized signature __________________</p></div>')+'<div class="modal-actions">'+(t.receipt?'<span class="muted">Email: '+esc(t.mailStatus||'off')+'</span>':'')+(isPortalAdmin()?btn('View daily report','openEntryReport('+t.id+')','light small')+btn('Correct date','reviewEntryDate('+t.id+')','ghost small'):'')+btn('Print / Save PDF',feeBill?'printFeeBill()':'window.print()')+btn('Close','closeModal()','ghost')+'</div>');
 }
-function accountField(selected='',label='Account'){
- return '<div class="form-group"><label>'+label+'</label><select required name="account"><option value="">Choose account</option>'+(threeAccounts?['Bank','Petty Cash','Cash']:['Bank','Petty Cash']).map(a=>'<option '+(selected===a?'selected':'')+'>'+a+'</option>').join('')+'</select></div>'
+function pettyAvailable(date,amount){
+ const available=closingFigures(db,date).a['Petty Cash'].close;
+ if(Math.round(+amount*100)<=available)return true;
+ alert('Petty Cash balance is insufficient. Transfer from Cash or Bank first.');return false
 }
+function paymentOptions(kind,selected=''){
+ const choices=threeAccounts?['Cash','Bank']:['Bank'];
+ if(kind==='Expense'||kind==='To')choices.push('Petty Cash');
+ if(!['From','To'].includes(kind))choices.push('Fonepay');
+ if(kind==='Expense')choices.push('Mobile Banking');
+ return '<option value="">Choose account</option>'+choices.map(k=>'<option value="'+k+'" '+(selected===k?'selected':'')+'>'+(k==='Bank'&&!['From','To'].includes(kind)?'Bank Transfer':k)+'</option>').join('')
+}
+function paymentParts(value){
+ return ['Fonepay','Mobile Banking'].includes(value)?{account:'Bank',method:value}:{account:value,method:null}
+}
+function paymentLabel(t){return t.method||t.account||"Unassigned"}
+function accountField(selected='',label='Payment method',kind='Income'){
+ return '<div class="form-group"><label>'+label+'</label><select required name="account">'+paymentOptions(kind,selected)+'</select></div>'
+}
+document.addEventListener('formdata',event=>{
+ const data=event.formData;
+ if(!data.has('account')||data.has('destination'))return;
+ const info=paymentParts(data.get('account'));
+ data.set('account',info.account);
+ if(info.method)data.set('method',info.method)
+},true);
 function cashBook(){
  const balances={'Bank':0,'Petty Cash':0,Cash:0};let count=0,unallocated=0;
  for(const t of db.transactions){
@@ -2711,13 +2844,13 @@ function cashBook(){
 function bookPanel(full=false){
  if(!db.ledger)return '<div class="notice">Update the VPS backend and sign in again to enable account balances and admissions.</div>';
  const b=cashBook(),hint=a=>db.ledger.some(e=>e.kind==='Opening'&&e.account===a)?'Includes opening balance':'Opening assumed NPR 0';
- return '<section class="panel"><div class="panel-head"><div><h3>Account balances</h3><p>Based on recorded entries</p></div><div class="heading-actions">'+(full?btn('Opening balances','bookForm(false)','ghost small')+btn('Transfer','bookForm(true)','light small'):btn('Transfer Balance','bookForm(true)','light small')+btn('Manage accounts',"go('finance')",'light small'))+'</div></div><div class="stats" style="padding:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))">'+stat('Bank',money(b.bank),'card',hint('Bank'))+stat('Cash',money(b.main),'wallet',hint('Cash'))+stat('Petty Cash',money(b.cash),'wallet',hint('Petty Cash'))+stat('Combined',money(b.total),'chart','Assigned entries only')+'</div>'+(b.count?'<div class="notice">'+b.count+' unassigned transactions · net '+money(b.unallocated)+' excluded. '+btn('Assign accounts',"go('transactions')",'light small')+'</div>':'')+(full&&db.ledger.length?table(['Date','Entry','Account / direction','Amount','Notes'],[...db.ledger].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>'<tr><td>'+esc(e.date)+'</td><td>'+esc(e.kind)+'</td><td>'+esc(e.account)+(e.kind==='Transfer'?' → '+esc(destinationOf(e)):'')+'</td><td>'+money(e.amount)+'</td><td>'+esc(e.note)+'</td></tr>').join('')):'')+'</section>';
+ return '<section class="panel"><div class="panel-head"><div><h3>Account balances</h3><p>Based on recorded entries</p></div><div class="heading-actions">'+(full?btn('Opening balances','bookForm(false)','ghost small')+btn('Transfer','bookForm(true)','light small'):btn('Transfer Balance','bookForm(true)','light small')+btn('Manage accounts',"go('finance')",'light small'))+'</div></div><div class="stats" style="padding:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))">'+stat('Bank',money(b.bank),'card',hint('Bank'))+stat('Cash',money(b.main),'wallet',hint('Cash'))+stat('Petty Cash',money(b.cash),'wallet',hint('Petty Cash'))+stat('Combined',money(b.total),'chart','Assigned entries only')+'</div>'+(b.count?'<div class="notice">'+b.count+' unassigned transactions · net '+money(b.unallocated)+' excluded. '+btn('Assign accounts',"go('transactions')",'light small')+'</div>':'')+(full&&db.ledger.length?table(['Date','Entry','Account / direction','Amount','Notes'],[...db.ledger].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>'<tr><td>'+esc(e.date)+'</td><td>'+esc(e.kind)+'</td><td>'+esc(e.method||e.account)+(e.kind==='Transfer'?' → '+esc(destinationOf(e)):'')+'</td><td>'+money(e.amount)+'</td><td>'+esc(e.note)+'</td></tr>').join('')):'')+'</section>';
 }
 function bookForm(transfer){
  if(!threeAccounts&&!transfer)return alert('Opening balances require the updated accounting server.');
  const opening=a=>db.ledger.find(e=>e.account===a&&e.kind==='Opening');
  const amount=(label,n,v='')=>'<div class="form-group"><label>'+label+'</label><input type="number" name="'+n+'" step="0.01" max="999999999999" '+(transfer?'min="0.01"':'')+' value="'+v+'" required></div>';
- modal(transfer?'Transfer between accounts':'Opening balances','<form id="bookForm"><p>'+(transfer?'Choose the source and destination.':'Enter balances before the first recorded transaction. All transactions are included.')+'</p><div class="form-grid">'+(transfer?accountField('','From account')+accountField('','To account').replace('name="account"','name="destination"')+amount('Amount (NPR)','amount')+'<div class="form-group"><button type="button" class="btn light small" id="transferAll">Transfer All</button><p id="transferAvailable"></p></div>':amount('Bank (NPR)','bank',opening('Bank')?.amount??0)+amount('Cash (NPR)','main',opening('Cash')?.amount??0)+amount('Petty Cash (NPR)','cash',opening('Petty Cash')?.amount??0))+'<div class="form-group"><label>Date</label><input required type="date" name="date" value="'+(transfer?localDate():opening('Bank')?.date||localDate())+'"></div><div class="form-group"><label>Notes</label><input name="note" maxlength="200"></div></div><div class="modal-actions"><button class="btn">Save</button></div></form>');
+ modal(transfer?'Transfer between accounts':'Opening balances','<form id="bookForm"><p>'+(transfer?'Choose the source and destination.':'Enter balances before the first recorded transaction. All transactions are included.')+'</p><div class="form-grid">'+(transfer?accountField('','From account','From')+accountField('','To account','To').replace('name="account"','name="destination"')+amount('Amount (NPR)','amount')+'<div class="form-group"><button type="button" class="btn light small" id="transferAll">Transfer All</button><p id="transferAvailable"></p></div>':amount('Bank (NPR)','bank',opening('Bank')?.amount??0)+amount('Cash (NPR)','main',opening('Cash')?.amount??0)+'<p>Petty Cash is funded by transfers only.</p>')+'<div class="form-group"><label>Date</label><input required type="date" name="date" value="'+(transfer?localDate():opening('Bank')?.date||localDate())+'"></div><div class="form-group"><label>Notes</label><input name="note" maxlength="200"></div></div><div class="modal-actions"><button class="btn">Save</button></div></form>');
  if(transfer){
   const f=$('#bookForm'),available=()=>{const a=f.elements.account.value;return ['Bank','Petty Cash','Cash'].includes(a)?closingFigures(db,localDate()).a[a].close/100:0;};
   f.elements.date.readOnly=true;
@@ -2729,23 +2862,23 @@ function bookForm(transfer){
   e.preventDefault();if(failed)return;
   const d=Object.fromEntries(new FormData(e.target)),id=Date.now();
   if(transfer){
-    if(d.account===d.destination)return alert('Select two different accounts.');
+    if(d.account==='Petty Cash')return alert('Petty Cash is for expenses only.');if(d.account===d.destination)return alert('Select two different accounts.');
     if(!['Bank','Petty Cash','Cash'].includes(d.account)||!Number.isFinite(+d.amount)||+d.amount<=0)return alert('Enter a valid transfer amount.');
     if(d.date!==localDate())return alert('Transfers must use today’s date.');
     if(Math.abs(+d.amount*100-Math.round(+d.amount*100))>0.000001)return alert('Use at most two decimal places.');
     const b=closingFigures(db,localDate()).a;if(Math.round(+d.amount*100)>b[d.account].close)return alert('Insufficient recorded balance. Check opening balances and unassigned entries.');
     db.ledger.push({actor:currentUser.username,...d,amount:+d.amount,id,kind:'Transfer'});
   }else{
-    db.ledger=db.ledger.filter(x=>x.kind!=='Opening');
-    for(const [account,n] of [['Cash','main'],['Bank','bank'],['Petty Cash','cash']])db.ledger.push({actor:currentUser.username,id:id+(n==='cash'?1:n==='main'?2:0),kind:'Opening',account,amount:+d[n],date:d.date,note:d.note});
+    db.ledger=db.ledger.filter(x=>x.kind!=='Opening'||x.account==='Petty Cash');
+    for(const [account,n] of [['Cash','main'],['Bank','bank']])db.ledger.push({actor:currentUser.username,id:id+(n==='cash'?1:n==='main'?2:0),kind:'Opening',account,amount:+d[n],date:d.date,note:d.note});
   }
   save();closeModal();render();await pending;if(!failed)toast('Balances updated.');
  };
 }
 function assignAccount(id){
  const t=db.transactions.find(t=>t.id===id);
- modal('Transaction account','<form id="assignForm"><p>'+esc(t.desc)+' · '+money(t.amount)+'</p>'+accountField(t.account)+'<div class="modal-actions"><button class="btn">Save account</button></div></form>');
- $('#assignForm').onsubmit=async e=>{e.preventDefault();if(failed)return;t.account=e.target.elements.account.value;save();closeModal();if(page==='transactions')filterTx();else render();await pending;if(!failed)toast('Account saved.')};
+ modal('Transaction account','<form id="assignForm"><p>'+esc(t.desc)+' · '+money(t.amount)+'</p>'+accountField(t.method||t.account,'Payment method',t.type)+'<div class="modal-actions"><button class="btn">Save account</button></div></form>');
+ $('#assignForm').onsubmit=async e=>{e.preventDefault();if(failed)return;const change=paymentParts(e.target.elements.account.value);if(change.account==='Petty Cash'&&t.account!=='Petty Cash'&&!pettyAvailable(t.date,t.amount))return;Object.assign(t,change);save();closeModal();if(page==='transactions')filterTx();else render();await pending;if(!failed)toast('Account saved.')};
 }
 function courseInputs(s){
  if(!db.ledger)return '';
@@ -2863,8 +2996,8 @@ async function postStudentPayment(s,d){
  if(failed||!ready)return;
  const f=studentFees(s);
  if(f.set&&+d.amount>f.balance)return alert('Amount exceeds the remaining fee of '+money(f.balance));
- const t={id:Date.now(),account:d.account,studentId:s.id,type:'Income',category:'Student Fee',desc:'Student fee · '+s.name,amount:+d.amount,date:d.date};
- t.receipt={name:s.name,batch:s.batch,account:t.account,date:t.date,amount:t.amount,gross:f.gross,discount:f.discount,paid:Math.round((f.paid+t.amount)*100)/100};
+ const t={id:Date.now(),account:d.account,method:d.method||null,studentId:s.id,type:'Income',category:'Student Fee',desc:'Student fee · '+s.name,amount:+d.amount,date:d.date};
+ t.receipt={name:s.name,batch:s.batch,account:t.account,method:t.method,date:t.date,amount:t.amount,gross:f.gross,discount:f.discount,paid:Math.round((f.paid+t.amount)*100)/100};
  t.mailStatus=mailEnabled?(s.email?'queued':'missing email'):'off';
  t.actor=currentUser.username;db.transactions.push(t);save();closeModal();await pending;
  if(failed){db.transactions=db.transactions.filter(x=>x!==t);return}
@@ -2886,7 +3019,7 @@ function tableStudent(s){return '<div class="table-student">'+portrait(s)+'<div>
 function batchOptions(placeholder='All batches'){return '<option value="">'+placeholder+'</option>'+db.batches.map(b=>'<option value="'+esc(b.name)+'">'+esc(b.name)+'</option>').join('')}
 function transactionTotals(list=db.transactions){return {income:list.filter(t=>t.type==='Income').reduce((a,t)=>a+Number(t.amount||0),0),expense:list.filter(t=>t.type==='Expense').reduce((a,t)=>a+Number(t.amount||0),0)}}
 function newest(list){return list.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.id)-Number(a.id))}
-function financeChart(){let now=new Date(),months=Array.from({length:6},(_,i)=>{let d=new Date(now.getFullYear(),now.getMonth()-5+i,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),totals=transactionTotals(db.transactions.filter(t=>t.date?.startsWith(key)));return {label:d.toLocaleDateString('en',{month:'short'}),...totals}}),high=Math.max(1000,...months.flatMap(m=>[m.income,m.expense])),unit=Math.pow(10,Math.floor(Math.log10(high))),max=Math.ceil(high/unit)*unit,fmt=v=>v>=100000?'रु '+(v/100000).toFixed(1)+'L':v>=1000?'रु '+Math.round(v/1000)+'k':'रु '+v;
+function financeChart(){let months=bsRecent(localDate(),6).map(key=>({label:bsMonths[+key.slice(5)-1],...transactionTotals(db.transactions.filter(t=>bsKey(t.date).startsWith(key)))})),high=Math.max(1000,...months.flatMap(m=>[m.income,m.expense])),unit=Math.pow(10,Math.floor(Math.log10(high))),max=Math.ceil(high/unit)*unit,fmt=v=>v>=100000?'रु '+(v/100000).toFixed(1)+'L':v>=1000?'रु '+Math.round(v/1000)+'k':'रु '+v;
 return '<div class="chart-shell"><div class="chart-axis"><div class="chart-ticks">'+[1,.75,.5,.25,0].map(v=>'<span>'+fmt(Math.round(max*v))+'</span>').join('')+'</div><div class="chart-body" role="img" aria-label="Monthly income and expense totals">'+months.map(m=>'<div class="month"><div class="bar" title="'+esc(m.label+' income '+money(m.income))+'" style="height:'+m.income/max*100+'%"></div><div class="bar exp" title="'+esc(m.label+' expense '+money(m.expense))+'" style="height:'+m.expense/max*100+'%"></div><span>'+m.label+'</span></div>').join('')+'</div></div><div class="legend"><span><i class="dot"></i>Income</span><span><i class="dot green"></i>Expenses</span></div></div>'}
 let smartStamp=Date.now(),smartBusy=false,smartError=false;
 function smartDay(day){
@@ -2897,7 +3030,7 @@ function smartDay(day){
 }
 const smartMetrics=[['income','Income','money'],['expense','Expenses','money'],['net','Net income','money'],['collected','Fees received','money'],['admissions','Admissions'],['leads','Enquiries'],['rate','Attendance','percent'],['absent','Absent']];
 function smartCompare(today,yesterday){
- const label=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+ const label=bsDate;
  return '<section class="panel smartBox" data-day="'+today.day+'"><div class="panel-head"><div><h3>Today vs yesterday</h3><p>NPR · Today so far vs all of yesterday</p></div></div>'+
  '<div class="smartLine smartHead"><span>Activity</span><span>Today<small>'+label(today.day)+'</small></span><span>Yesterday<small>'+label(yesterday.day)+'</small></span><span>Change</span></div>'+
  smartMetrics.map(([key,title,unit],i)=>{
@@ -2913,7 +3046,7 @@ function smartDetails(i,day){
  let result;
  if(i<=3){
  const list=db.transactions.filter(t=>t.date===d&&(i===2||t.type===(i===1?'Expense':'Income'))&&(i!==3||t.category==='Student Fee'));
- result=table(['Entry','Account','Amount'],list.map(t=>'<tr><td>'+esc(t.desc||t.category)+'</td><td>'+esc(t.account||'Unassigned')+'</td><td>'+(t.type==='Expense'?'−':'')+money(t.amount)+'</td></tr>').join(''));
+ result=table(['Entry','Account','Amount'],list.map(t=>'<tr><td>'+esc(t.desc||t.category)+'</td><td>'+esc(paymentLabel(t))+'</td><td>'+(t.type==='Expense'?'−':'')+money(t.amount)+'</td></tr>').join(''));
  }else{
  let rows;
  if(key==='admissions')rows=db.students.filter(s=>s.admissionDate===d).map(s=>[s.name,s.batch]);
@@ -2943,7 +3076,7 @@ async function smartRefresh(manual=false){
  if(!latest.data||latest.limited||latest.revision<rev)throw Error();
  const change=latest.revision!==rev;
  smartStamp=Date.now();smartError=false;
- if(change){db=latest.data;revision=latest.revision;applyInstitute()}
+ if(change){db=restoreMethods(latest.data);revision=latest.revision;applyInstitute()}
  if(change||manual||$('.smartBox')?.dataset.day!==localDate())render();
  }catch{smartError=true}
  finally{smartBusy=false;const el=$('#smartTime');if(el)el.textContent=smartTime()}
@@ -2992,7 +3125,7 @@ function dashboard(){
  return '<div class="desk">'+pageHeading('Daily overview','<span id="smartTime">'+smartTime()+'</span>',btn('Refresh','smartRefresh(true)','light small')+(isPortalAdmin()?btn('Add student','addStudent()','','plus'):canStaff('Admission')?btn('Add student',"requestExtra('Admission')",'','plus'):''))+
  '<div class="smartTiles">'+card('Cash in hand',money(r.a.physical.close/100),change(r.a.physical.close,prior.a.physical.close),"showCashDetails()",'wallet')+card('Bank balance',money(r.a.Bank.close/100),change(r.a.Bank.close,prior.a.Bank.close),"showBankDetails()",'card')+card('Pending fees',money(r.due/100),'View unpaid students','showFeeBalances(localDate())','document')+'</div>'+
  '<div class="deskShort">'+shortcuts.map(([label,action,g])=>'<button onclick="'+action+'">'+icon(g)+label+'</button>').join('')+'</div>'+
- (r.unknown||r.openings.size<3?'<button class="deskWarn" onclick="go(&quot;finance&quot;)">'+(r.unknown?r.unknown+' entries without an account excluded from balances. ':'')+(r.openings.size<3?'Missing opening balances start at zero. ':'')+'<b>Check accounts ›</b></button>':'')+
+ (r.unknown||(!r.openings.has('Cash')||!r.openings.has('Bank'))?'<button class="deskWarn" onclick="go(&quot;finance&quot;)">'+(r.unknown?r.unknown+' entries without an account excluded from balances. ':'')+((!r.openings.has('Cash')||!r.openings.has('Bank'))?'Missing opening balances start at zero. ':'')+'<b>Check accounts ›</b></button>':'')+
  '<div class="deskGrid">'+smartCompare(r,prior)+'<div class="deskSide"><section class="panel"><h3>Today’s tasks</h3>'+
  task('Follow-ups due',calls,"go('enquiries')")+task('Low or empty stock',stock,'invGo(0)')+task('Attendance marked',r.marked,"go('attendance')")+
  '<div class="deskMeter"><span style="width:'+(r.rate??0)+'%"></span></div><small>'+(r.marked?r.present+' of '+r.marked+' marked present or late':'No attendance recorded today')+'</small></section>'+
@@ -3153,7 +3286,7 @@ function stock(){
 }
 function invSearch(q){document.querySelectorAll('#inventoryList tbody tr').forEach(r=>r.hidden=!r.cells[0].textContent.toLowerCase().includes(q.toLowerCase()))}
 function invReports(items,states,rows){
- const month=stockMonth||localDate().slice(0,7),list=rows.filter(m=>m.date.startsWith(month)),incoming=list.filter(m=>m.kind==='In'&&!m.opening),out=list.filter(m=>['Use','Out','Issue'].includes(m.kind)),groups=new Map();
+ const month=stockMonth||bsKey(localDate()).slice(0,7),list=rows.filter(m=>bsKey(m.date).startsWith(month)),incoming=list.filter(m=>m.kind==='In'&&!m.opening),out=list.filter(m=>['Use','Out','Issue'].includes(m.kind)),groups=new Map();
  for(const m of out){
  const key=JSON.stringify([m.batch,m.item,m.kind]);
  if(!groups.has(key))groups.set(key,{...m,qty:0});
@@ -3248,7 +3381,7 @@ function showExpenseDetails(){
  const rows=newest(db.transactions.filter(t=>t.type==='Expense'));
  const total=rows.reduce((n,t)=>n+Number(t.amount||0),0);
  const time=t=>{const saved=db.settings?.expenseRecordedAt?.[String(t.id)];if(!saved)return 'Time not recorded';const d=new Date(saved);return Number.isFinite(d.getTime())?d.toLocaleString('en-GB',{timeZone:'Asia/Kathmandu',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true}):'Time not recorded'};
- modal('Total expenses','<p>'+rows.length+' expenses · '+money(total)+'</p>'+table(['Date / recorded time (Nepal)','Item / purpose','Category','Account','Amount'],rows.map(t=>'<tr><td>'+esc(t.date)+'<br><small>'+esc(time(t))+'</small></td><td><b>'+esc(t.desc)+'</b></td><td>'+esc(t.category)+'</td><td>'+esc(t.account||'Unassigned')+'</td><td>'+money(t.amount)+'</td></tr>').join('')));
+ modal('Total expenses','<p>'+rows.length+' expenses · '+money(total)+'</p>'+table(['Date / recorded time (Nepal)','Item / purpose','Category','Account','Amount'],rows.map(t=>'<tr><td>'+esc(t.date)+'<br><small>'+esc(time(t))+'</small></td><td><b>'+esc(t.desc)+'</b></td><td>'+esc(t.category)+'</td><td>'+esc(paymentLabel(t))+'</td><td>'+money(t.amount)+'</td></tr>').join('')));
 }
 function closingFigures(data,day){
  const cents=n=>Math.round(Number(n||0)*100);
@@ -3322,10 +3455,10 @@ function closingFigures(data,day){
 function closingBody(data,day,compact){
  const r=closingFigures(data,day),cash=r.a.physical,bank=r.a.Bank,fmt=n=>money(n/100);
  const title=data.settings?.name&&data.settings.name!=='Caregiver Institute'?data.settings.name:'Pokhara Technical Training & Study Center';
- const date=new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+ const date=bsDate(day);
  const notes=[];
  if(r.unknown)notes.push(`${r.unknown} entries without accounts (net ${fmt(r.unknownNet)}) are excluded from balances. Daily totals include them.`);
- for(const name of Object.keys(r.a))if(name!=='physical'&&!r.openings.has(name))notes.push(`${name} opening balance was not entered. Calculation starts at zero.`);
+ for(const name of Object.keys(r.a))if(name!=='physical'&&name!=='Petty Cash'&&!r.openings.has(name))notes.push(`${name} opening balance was not entered. Calculation starts at zero.`);
  if(r.missing)notes.push(`${r.missing} students have no admission date and are excluded from New Admissions.`);
  const group=(name,glyph)=>`<tr class="crGroup"><th colspan="3">${icon(glyph)}${name}</th></tr>`;
  const row=(key,label,value,lines=[],tone='',hint='')=>{
@@ -3333,7 +3466,7 @@ function closingBody(data,day,compact){
  const trigger=lines.length?`<button type="button" data-cr="${key}" aria-expanded="false" aria-controls="cr-${key}" onclick="toggleClosingRow(this)"><i aria-hidden="true">›</i><span>${name}</span></button>`:`<span>${name}</span>`;
  return `<tr class="${tone}"><td class="crIndex"></td><th scope="row">${trigger}</th><td>${esc(value)}</td></tr>`+(lines.length?`<tr id="cr-${key}" class="crDetail" hidden><td colspan="3">${lines.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</td></tr>`:'');
  };
- const entries=kind=>r.dailyTransactions.filter(t=>t.type===kind).map(t=>[(t.desc||t.category)+' · '+(t.account||'Unassigned'),money(t.amount)]);
+ const entries=kind=>r.dailyTransactions.filter(t=>t.type===kind).map(t=>[(t.desc||t.category)+' · '+(paymentLabel(t)),money(t.amount)]);
  const debt=list=>list.map(p=>[p.name+' · '+(p.batch||'Unassigned'),fmt(p.balance)]);
  const names=new Map(data.students.map(s=>[s.id,s]));
  const paymentDates=new Map();
@@ -3346,7 +3479,7 @@ function closingBody(data,day,compact){
  const account=x=>[['Opening',fmt(x.open)],['Income',fmt(x.income)],['Expenses',fmt(x.expense)],['Net transfers',fmt(x.transfer)]];
  const detail=r.batchRows.map((g,i)=>row('batch'+i,g.name,g.enrolled+' students · '+g.admissions+' new',[['New admissions',g.admissions],['Attendance marked',g.present+g.absent+g.late],['Present',g.present],['Late',g.late],['Absent',g.absent],['Fees received',fmt(g.fees)],['Pending fees',fmt(g.pending)]])).join('');
  return `<section class="crPanel">
- <header><div><small>${esc(title)}</small><h3 class="crPrintDate">Daily Closing Report · ${date}</h3><h3 class="crDisplayDate">${new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})} · ${date.slice(4).trim()}</h3></div><span>Last synced ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kathmandu"})} NPT</span></header>
+ <header><div><small>${esc(title)}</small><h3 class="crPrintDate">Daily Closing Report · ${date}</h3><h3 class="crDisplayDate">${new Date(day+'T00:00:00Z').toLocaleDateString('ne-NP',{weekday:'long',timeZone:'UTC'})} · ${date}</h3></div><span>Last synced ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kathmandu"})} NPT</span></header>
  <div class="crBoxes">${[['Total Income',r.income],['Total Expenses',r.expense],['Net income',r.income-r.expense],['Closing Cash',cash.close]].map(([name,value])=>`<div><span>${name}</span><strong>${fmt(value)}</strong></div>`).join('')}</div>
  <div class="crFrame"><table class="crTable" aria-label="Daily Closing Report"><colgroup><col style="width:10%"><col style="width:52%"><col style="width:38%"></colgroup><thead><tr><th scope="col">S.N.</th><th scope="col">Description</th><th scope="col">Count / Amount</th></tr></thead><tbody>
  ${group('Admissions & enquiries','users')}
@@ -3383,7 +3516,7 @@ function toggleClosingRow(button){
  tr.hidden=!tr.hidden;button.setAttribute('aria-expanded',String(!tr.hidden));
 }
 function runningFigures(data,end){
- const start=end.slice(0,7)+'-01',days=new Map(),cents=v=>Math.round(Number(v)*100);
+ const start=bsISO(bsKey(end).slice(0,7)),days=new Map(),cents=v=>Math.round(Number(v)*100);
  let balance=0,unknown=0,netUnknown=0;
  for(let t=Date.parse(start);t<=Date.parse(end);t+=86400000){
  const date=new Date(t).toISOString().slice(0,10);
@@ -3411,12 +3544,12 @@ function runningFigures(data,end){
 }
 function runningBody(data,day){
  const r=runningFigures(data,day),fmt=v=>(v/100).toLocaleString('en-IN',{maximumFractionDigits:2});
- const month=new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+ const month=bsLabel(bsKey(day).slice(0,7));
  const first=r.days[0],last=r.days.at(-1);
  const amount=n=>`<td${n<0?' class="rbNegative"':''}>${fmt(n)}</td>`;
  const asc=$('#closingDay')?.dataset.sort==='asc';
- const rows=(asc?r.days:r.days.slice().reverse()).map(d=>`<tr class="${d.date===day?'rbSelected':''}"><th scope="row"><button title="Open daily report" onclick="reportMode(false,'${d.date}')">${d.date.slice(8)} ${month.slice(0,3)}</button></th>${amount(d.open)}${amount(d.income)}${amount(d.expense)}${amount(d.close)}</tr>`).join('');
- return `<section class="crPanel rbPanel"><header><div><small>Running Balance · NPR</small><h3>${month} · 01–${day.slice(8)}</h3></div><div><small>Closing balance</small><h3>${money(r.balance/100)}</h3></div></header>
+ const rows=(asc?r.days:r.days.slice().reverse()).map(d=>`<tr class="${d.date===day?'rbSelected':''}"><th scope="row"><button title="Open daily report" onclick="reportMode(false,'${d.date}')">${bsDate(d.date)}</button></th>${amount(d.open)}${amount(d.income)}${amount(d.expense)}${amount(d.close)}</tr>`).join('');
+ return `<section class="crPanel rbPanel"><header><div><small>Running Balance · NPR</small><h3>${month} · ०१–${nep(bsKey(day).slice(8))}</h3></div><div><small>Closing balance</small><h3>${money(r.balance/100)}</h3></div></header>
  <div class="rbNav"><button onclick="reportMode(true,smartPrevious('${first.date}'))">‹ Previous month</button><span>Tap a date for details</span><button onclick="reportMode(true,localDate())">Today</button></div>
  <table class="rbTable" aria-label="Daily running balance in NPR"><thead><tr><th aria-sort="${asc?'ascending':'descending'}"><button aria-label="Sort dates" onclick="sortRunning()">Date ${asc?'↑':'↓'}</button></th><th>Opening</th><th>Income</th><th>Expenses</th><th>Closing</th></tr></thead><tbody>${rows}</tbody>
  <tfoot><tr><th scope="row">Period</th>${amount(first.open)}${amount(r.income)}${amount(r.expense)}${amount(last.close)}</tr></tfoot></table>
@@ -3463,7 +3596,7 @@ function syncClosingDate(){
  const field=$('#closingDay');if(!field)return;
  const today=localDate();field.max=today;
  if(!field.value||field.value>today)field.value=today;
- $('#crSelected').textContent=new Date(field.value+'T00:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
+ $('#crSelected').textContent=bsDate(field.value);
  $('#crNext').disabled=field.value>=today;
  $('#crToday').setAttribute('aria-pressed',String(field.value===today));
  $('#crYesterday').setAttribute('aria-pressed',String(field.value===smartPrevious(today)));
@@ -3518,18 +3651,18 @@ function daybookAdd(income){const date=daybookSelectedDate();openTransaction();i
 function destinationOf(e){return e.destination||(e.account==='Bank'?'Petty Cash':'Bank')}
 function daybook(){
  const controls=isPortalAdmin()?btn('+ Add Income','daybookAdd(true)','green small')+'<button class="btn small" style="background:#be2937;color:white" onclick="daybookAdd(false)">+ Add Expenses</button>'+btn('Transfer','bookForm(true)','small')+btn('Student Fee','daybookFee()','ghost small')+btn('Opening balances','bookForm(false)','ghost small'):'';
- return '<section class="panel"><div class="toolbar"><select id="daybookMode" class="field" onchange="updateDaybook(true)"><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select><input class="field" id="daybookDate" type="date" value="'+localDate()+'" onchange="updateDaybook()">'+controls+btn('Print / PDF','exportBook(false)','light small')+btn('Excel','exportBook(true)','light small')+'</div><div id="daybookResults">'+daybookRows('daily',localDate())+'</div></section>'
+ return '<section class="panel"><div class="toolbar"><select id="daybookMode" class="field" onchange="updateDaybook(true)"><option value="daily">दैनिक</option><option value="monthly">मासिक</option><option value="yearly">वार्षिक</option></select><input class="field" id="daybookDate" type="date" value="'+localDate()+'" onchange="updateDaybook()">'+controls+btn('Print / PDF','exportBook(false)','light small')+btn('Excel','exportBook(true)','light small')+'</div><div id="daybookResults">'+daybookRows('daily',localDate())+'</div></section>'
 }
 function journal(data,period){
  const accounts=['Cash','Bank','Petty Cash'],balance=[0,0,0];
- const rows=[],items=[],events=[...data.transactions,...(data.ledger||[])].filter(e=>e.date&&e.date.slice(0,period.length)<=period)
+ const [start,end]=bsRange(period);const rows=[],items=[],events=[...data.transactions,...(data.ledger||[])].filter(e=>e.date&&e.date<=end)
  .sort((a,b)=>a.date.localeCompare(b.date)||Number(b.kind==='Opening')-Number(a.kind==='Opening')||a.id-b.id);
  let incoming=0,outgoing=0,unknown=0,started=false;
  const snapshot=()=>[...balance,balance.reduce((a,b)=>a+b,0)].map(n=>n/100);
  function begin(){if(!started){rows.push(['','','Opening Balance','','','',...snapshot()]);started=true}}
  for(const e of events){
-  const n=Math.round(e.amount*100),i=accounts.indexOf(e.account),current=e.date.startsWith(period);
-  if(e.kind==='Opening'&&(!current||e.date===period||e.date===period+'-01'||e.date===period+'-01-01')){
+  const n=Math.round(e.amount*100),i=accounts.indexOf(e.account),current=e.date>=start;
+  if(e.kind==='Opening'&&e.date<=start){
    if(i>=0)balance[i]+=n;
    continue;
   }
@@ -3544,7 +3677,7 @@ function journal(data,period){
   const time=/^\d{13}$/.test(String(e.id))?new Date(+e.id).toLocaleTimeString('en-GB',{timeZone:'Asia/Kathmandu',hour:'2-digit',minute:'2-digit'}):'—';
   const label=transfer?e.account+' → '+destinationOf(e)+' ('+n/100+')':opening?e.account+' opening ('+n/100+')':e.desc||e.category;
   items.push(e);
-  rows.push([items.length,(period.length<10?e.date+' ':'')+time,label,(transfer?'T-':opening?'O-':'PTTSC-')+e.id,income?n/100:'',expense?n/100:'',...snapshot()]);
+  rows.push([items.length,(period.length<10?bsDate(e.date)+' ':'')+time,label,(transfer?'T-':opening?'O-':'PTTSC-')+e.id,income?n/100:'',expense?n/100:'',...snapshot()]);
  }
  begin();
  rows.push(['','','Closing Balance','',incoming/100,outgoing/100,...snapshot()]);
@@ -3555,14 +3688,14 @@ function daybookRows(mode,period){
  const {rows,items,unknown}=journal(db,period);
  const title='DAYBOOK – '+({daily:'Daily',monthly:'Monthly',yearly:'Yearly'})[mode]+' Transaction Report';
  const headers=['S.N.',mode==='daily'?'Time':'Date / Time','Particulars','Voucher No.','Income','Expenses','Cash','Bank','Petty Cash','Total Balance'];
- const warning=(threeAccounts?'':'Server update pending. Only Bank and Petty Cash are available. ')+(unknown?unknown+' unassigned transactions excluded through this period. Assign accounts in Transactions.':'');
+ const warning=(threeAccounts?'':'सर्भर अपडेट बाँकी छ। अहिले बैंकबाट मात्र पेटी क्यासमा रकम सार्न मिल्छ। ')+(unknown?unknown+' unassigned transactions excluded through this period. Assign accounts in Transactions.':'');
  bookView={period,title,headers,rows,items,warning};
  const css='.journal{width:100%;border-collapse:collapse;font:13px Arial;color:#152b42}.journal :is(th,td){padding:11px 8px;border-bottom:1px solid #dde5ee;text-align:right;white-space:nowrap}.journal :is(th,td):nth-child(3){text-align:left;white-space:normal;min-width:155px;overflow-wrap:anywhere}.journal th{background:#0e4ea8;color:white}.journal tbody tr:first-child{background:#edf4ff;font-weight:bold}.journal tbody tr:last-child{background:#def6e9;font-weight:bold}.journal td:nth-child(5){color:#08763e}.journal td:nth-child(6){color:#b82731}.journal td:last-child{font-weight:bold}.journal tr[tabindex]:hover{background:#eff6ff;cursor:pointer}@page{size:landscape;margin:10mm}@media print{.journal{font-size:9px}.journal :is(th,td){padding:6px 3px}.journal th{color:black}.journal tr{break-inside:avoid}}';
- return '<style>'+css+'</style><h3>'+title+'</h3><p>'+esc(period)+' &nbsp; NPR &nbsp; Nepal time</p>'+(warning?'<p class="notice">'+warning+'</p>':'')+'<div style="overflow-x:auto"><table class="journal"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr '+(i&&i<rows.length-1?'tabindex="0" onclick="bookDetail('+(i-1)+')" onkeydown="if(event.key===&quot;Enter&quot;)this.click()"':'')+'>'+row.map((v,j)=>'<td>'+esc(j>=4&&typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:2}):v||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div style="display:flex;justify-content:space-between;margin:48px 12px 12px"><span>Prepared By __________</span><span>Checked By __________</span><span>Approved By __________</span></div>'
+ return '<style>'+css+'</style><h3>'+title+'</h3><p>'+bsPeriod(period)+' &nbsp; NPR &nbsp; Nepal time</p>'+(warning?'<p class="notice">'+warning+'</p>':'')+'<div style="overflow-x:auto"><table class="journal"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr '+(i&&i<rows.length-1?'tabindex="0" onclick="bookDetail('+(i-1)+')" onkeydown="if(event.key===&quot;Enter&quot;)this.click()"':'')+'>'+row.map((v,j)=>'<td>'+esc(j>=4&&typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:2}):v||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div style="display:flex;justify-content:space-between;margin:48px 12px 12px"><span>Prepared By __________</span><span>Checked By __________</span><span>Approved By __________</span></div>'
 }
 function bookDetail(index){
  const e=bookView.items[index];
- modal('Voucher details','<p>'+esc(bookView.rows[index+1][3])+' · '+esc(e.date)+'</p><h3>'+esc(e.desc||e.kind)+'</h3><p>'+esc(e.category||e.note)+'</p><p>'+esc(e.account)+(e.kind==='Transfer'?' → '+esc(destinationOf(e)):'')+' · NPR '+esc(e.amount)+'</p><p>Recorded by '+esc(e.actor||'Not recorded')+'</p>'+(e.type&&isPortalAdmin()?btn('View receipt','receipt('+Number(e.id)+')','light'):''));
+ modal('Voucher details','<p>'+esc(bookView.rows[index+1][3])+' · '+bsDate(e.date)+'</p><h3>'+esc(e.desc||e.kind)+'</h3><p>'+esc(e.category||e.note)+'</p><p>'+esc(e.method||e.account)+(e.kind==='Transfer'?' → '+esc(destinationOf(e)):'')+' · NPR '+esc(e.amount)+'</p><p>Recorded by '+esc(e.actor||'Not recorded')+'</p>'+(e.type&&isPortalAdmin()?btn('View receipt','receipt('+Number(e.id)+')','light'):''));
 }
 function exportBook(excel){if(!bookView)return;
  if(!excel){
@@ -3571,18 +3704,18 @@ function exportBook(excel){if(!bookView)return;
  p.document.close();p.focus();p.print();return
  }
  const {period,title,headers,warning,rows}=bookView;
- const report={period,rows:[[title,period,'NPR'],...(warning?[[warning]]:[]),headers,...rows,['Prepared By','','Checked By','','Approved By']]};
+ const report={period,rows:[[title,bsPeriod(period),'NPR'],...(warning?[[warning]]:[]),headers,...rows,['Prepared By','','Checked By','','Approved By']]};
  const xml=`<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Report"><Table><Column ss:Width="145" ss:Span="9"/>${report.rows.map(row=>'<Row>'+row.map(v=>`<Cell><Data ss:Type="${typeof v==='number'?'Number':'String'}">${esc(v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'')}</Data></Cell>`).join('')+'</Row>').join('')}</Table></Worksheet></Workbook>`;
- const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([xml],{type:'application/vnd.ms-excel'}));link.download='Daybook-'+report.period+'.xml';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([xml],{type:'application/vnd.ms-excel'}));link.download='Daybook-'+nep(period.length===10?bsKey(period):period)+'.xml';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
 }
 function daybookFee(){const date=daybookSelectedDate();modal('Select student','<div class="form-group"><label>Student</label><select id="daybookStudent">'+db.students.map(s=>'<option value="'+esc(String(s.id))+'">'+esc(s.name)+' · '+money(studentFees(s).balance)+' due</option>').join('')+'</select></div><button type="button" class="btn" id="daybookPay">Continue</button>');$('#daybookPay').onclick=()=>{const student=db.students.find(s=>String(s.id)===$('#daybookStudent').value);if(!student)return;recordFee(student.id);$('#paymentForm [name=date]').value=date}}
 
 function daybookStudentAnalysis(list,period,mode){const end=mode==='daily'?period:mode==='monthly'?period+'-31':period+'-12-31';const payments=list.filter(t=>t.type==='Income'&&t.category==='Student Fee'&&t.studentId);const paidIds=new Set(payments.map(t=>t.studentId));const rows=db.students.filter(s=>!s.admissionDate||s.admissionDate<=end).map(s=>{const f=studentFees(s),paid=f.payments.filter(t=>t.date<=end).reduce((n,t)=>n+Number(t.amount||0),0);return {s,f,paid,balance:Math.max(0,f.total-paid),periodPaid:payments.filter(t=>t.studentId===s.id).reduce((n,t)=>n+Number(t.amount||0),0)}});const due=rows.filter(x=>x.f.set&&x.balance>0);return '<h3>Student fee analysis</h3><p>Balances as of selected period end, using current fee plans.</p><div class="stats">'+stat('Students paid in period',paidIds.size,'users',period)+stat('Fees collected',money(payments.reduce((n,t)=>n+Number(t.amount||0),0)),'card',period)+stat('Students with outstanding fees',due.length,'users','At period end')+stat('Outstanding fees',money(due.reduce((n,x)=>n+x.balance,0)),'wallet','At period end')+'</div><h3>Students who paid in this period</h3>'+table(['Student','Paid in period','Total paid to date','Remaining'],rows.filter(x=>x.periodPaid>0).map(x=>'<tr><td>'+esc(x.s.name)+'</td><td>'+money(x.periodPaid)+'</td><td>'+money(x.paid)+'</td><td>'+money(x.balance)+'</td></tr>').join(''))}
-function updateDaybook(reset=false){const mode=$('#daybookMode').value,input=$('#daybookDate');if(reset){input.type=mode==='daily'?'date':mode==='monthly'?'month':'number';input.min=mode==='yearly'?'1900':'';input.max=mode==='yearly'?'2200':'';input.value=localDate().slice(0,mode==='daily'?10:mode==='monthly'?7:4)}const period=input.value;if(!period||!input.checkValidity()||(mode==='yearly'&&!/^\d{4}$/.test(period))){ $('#daybookResults').textContent='Select a valid period';bookView=null;return }$('#daybookResults').innerHTML=daybookRows(mode,period)}
+function updateDaybook(reset=false){const mode=$('#daybookMode').value,input=$('#daybookDate');if(reset){const last=input.type==='date'?bsKey(input.value):input.value,now=bsKey(localDate()),key=(last||'')+now.slice(last?.length||0);input.type=mode==='daily'?'date':mode==='monthly'?'month':'number';input.min=mode==='yearly'?'1900':'';input.max=mode==='yearly'?'2200':'';input.value=mode==='daily'?(bsISO(key)||bsISO(key.slice(0,7))):key.slice(0,mode==='monthly'?7:4)}const period=input.value;if(!period||!input.checkValidity()||(mode==='yearly'&&!/^\d{4}$/.test(period))){ $('#daybookResults').textContent='Select a valid period';bookView=null;return }$('#daybookResults').innerHTML=daybookRows(mode,period)}
 function expenseBars(total){return '<div class="expense-bars">'+expenseCats.map(c=>{let v=db.transactions.filter(t=>t.type==='Expense'&&t.category===c).reduce((a,t)=>a+Number(t.amount||0),0);return '<div class="expense-line"><div><b>'+esc(c)+'</b><strong>'+money(v)+'</strong></div><div class="progress-track"><span style="width:'+(total?v/total*100:0)+'%"></span></div></div>'}).join('')+'</div>'}
 function transactions(){head('Transactions','Financial records');return pageHeading('Transactions','Search, filter and print financial receipts.',btn('Add transaction','openTransaction()','','plus'))+'<section class="panel"><div class="toolbar"><div class="tabs">'+['All','Income','Expense'].map(x=>'<button class="'+(txFilter===x?'active':'')+'" onclick="setTxFilter(\''+x+'\')">'+x+'</button>').join('')+'</div>'+searchInput('txSearch','Search description or category','filterTx()')+'<select id="txAccount" class="field" aria-label="Account" onchange="filterTx()"><option value="">All accounts</option><option>Bank</option><option>Cash</option><option>Petty Cash</option><option>Unassigned</option></select><input id="txMonth" aria-label="Filter month" class="field" type="month" onchange="filterTx()"></div><p class="result-count" id="txCount"></p><div id="txTable"></div></section>'}
 function setTxFilter(v){txFilter=v;document.querySelectorAll('.toolbar .tabs button').forEach(b=>b.classList.toggle('active',b.textContent===v));filterTx()}
-function filterTx(){let q=$('#txSearch').value.toLowerCase(),month=$('#txMonth').value,ss=newest(db.transactions.filter(t=>(!$('#txAccount').value||$('#txAccount').value===(t.account||'Unassigned'))&&(txFilter==='All'||t.type===txFilter)&&(!month||t.date?.startsWith(month))&&String(t.desc+' '+t.category).toLowerCase().includes(q)));$('#txCount').textContent=ss.length+' transactions';$('#txTable').innerHTML=transactionTable(ss)}
+function filterTx(){let q=$('#txSearch').value.toLowerCase(),month=$('#txMonth').value,ss=newest(db.transactions.filter(t=>(!$('#txAccount').value||$('#txAccount').value===(t.account||'Unassigned'))&&(txFilter==='All'||t.type===txFilter)&&(!month||bsKey(t.date).startsWith(month))&&String(t.desc+' '+t.category).toLowerCase().includes(q)));$('#txCount').textContent=ss.length+' transactions';$('#txTable').innerHTML=transactionTable(ss)}
 function reports(){head('Reports','Performance reports');let {income,expense}=transactionTotals(),marked=db.attendance.length;return pageHeading('Reports','Review enrollment, attendance and financial performance.',btn('Print report','window.print()','ghost','printer'))+'<div class="stats">'+stat('Total students',db.students.length,'users','All records')+stat('Graduated',db.students.filter(s=>s.status==='Graduated').length,'check','Completed training')+stat('Attendance records',marked,'calendar','All recorded days')+stat('Net income',money(income-expense),'wallet','Calculated from transactions')+'</div><div class="grid2 equal"><section class="panel"><div class="panel-head"><h3>Batch enrollment</h3></div>'+table(['Batch','Students','Status'],db.batches.map(b=>'<tr><td><b>'+esc(b.name)+'</b></td><td>'+db.students.filter(s=>s.batch===b.name).length+'</td><td><span class="status '+stain(b.status)+'">'+esc(b.status)+'</span></td></tr>').join(''))+'</section><section class="panel"><div class="panel-head"><h3>Attendance summary</h3></div>'+table(['Status','Records'],['Present','Absent','Late'].map(v=>'<tr><td>'+v+'</td><td>'+db.attendance.filter(a=>a.status===v).length+'</td></tr>').join(''))+'</section></div><div class="grid2 equal"><section class="panel"><div class="panel-head"><h3>Financial summary</h3></div>'+detail([['Total income',money(income)],['Total expenses',money(expense)],['Net balance',money(income-expense)]])+'</section><section class="panel"><div class="panel-head"><h3>Expense breakdown</h3></div>'+expenseBars(expense)+'</section></div>'}
 function devicesPanel(){
  if(!isPortalAdmin())return '';
@@ -3750,7 +3883,7 @@ function initDocFields(form,id){
 function addStudent(batch=''){openStudent({batch})}
 function admissionFields(){
  return `<div class="form-group"><label for="admPaid">Paid at admission (NPR)</label><input id="admPaid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="0"></div>
- <div class="form-group" id="admAccountBox" hidden><label for="admAccount">Received in *</label><select id="admAccount"><option value="">Choose account</option><option value="Cash">Cash</option><option value="Petty Cash">Petty Cash</option><option value="Bank">Bank</option></select></div>
+ <div class="form-group" id="admAccountBox" hidden><label for="admAccount">Received in *</label><select id="admAccount"><option value="">Choose account</option><option value="Cash">Cash</option><option value="Bank">Bank Transfer</option><option value="Fonepay">Fonepay</option></select></div>
  <div class="form-group full" style="background:#eef5ff;border-radius:10px;padding:12px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><span>Net fee <b id="admNet"></b></span><span>Due <strong id="admDue" aria-live="polite"></strong></span></div><small id="admHint"></small></div>`;
 }
 function admissionPreview(form){
@@ -3767,7 +3900,7 @@ function admissionPreview(form){
  $('#admDue').textContent=remaining<0?'Check amount':money(remaining/100);
  $('#admDue').style.color=remaining===0?'#087454':'#ae391f';
  $('#admHint').textContent=net<0?'Discount exceeds fee.':remaining<0?'Payment exceeds net fee.':value>0?'Student Fee income date: '+(form.elements.admissionDate?.value||localDate()):'Leave at zero if nothing was paid.';
- return {amount:value/100,account:account.value,remaining};
+ return {amount:value/100,...paymentParts(account.value),remaining};
 }
 function openStudent(s={}){if(!db.batches.length){toast('Create a batch before adding a student.',true);openBatch();return}let photo=safePhoto(s),busy=false,opts=db.batches.map(b=>'<option value="'+esc(b.name)+'" '+(s.batch===b.name?'selected':'')+'>'+esc(b.name)+'</option>').join('');modal(s.id?'Edit student':'Add student','<form id="studentForm"><div class="form-grid"><div class="form-group"><label>Full name *</label><input name="name" required value="'+esc(s.name||'')+'" placeholder="Enter full name"></div><div class="form-group"><label>Phone *</label><input name="phone" type="tel" required value="'+esc(s.phone||'')+'" placeholder="98XXXXXXXX"></div><div class="form-group"><label>Email</label><input name="email" type="email" value="'+esc(s.email||'')+'" placeholder="name@example.com"></div><div class="form-group"><label>Gender</label><select name="gender">'+['Female','Male','Other'].map(x=>'<option '+(s.gender===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="form-group"><label>Address</label><input name="address" value="'+esc(s.address||'')+'" placeholder="City / Address"></div><div class="form-group"><label>Batch *</label><select name="batch" required>'+opts+'</select></div>'+courseInputs(s)+'<div class="form-group"><label>Study duration</label><input value="3 months" readonly></div><div class="form-group"><label>Total fee (NPR)</label><input type="number" min="0" max="999999999999" step="0.01" name="feeTotal" value="'+esc(courseFee(s))+'"></div>'+(s.id?'':admissionFields())+'<div class="form-group"><label>Guardian / contact person</label><input name="guardian" value="'+esc(s.guardian||'')+'"></div><div class="form-group"><label>Instructor</label><input name="instructor" value="'+esc(s.instructor||'')+'"></div><div class="form-group"><label>Status</label><select name="status">'+['Active','Graduated','Inactive'].map(x=>'<option '+(s.status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div></div><div class="photo-editor" style="margin-top:18px"><div id="studentPhotoPreview">'+portrait(s,true)+'</div><div class="photo-info"><b>Student photo</b><p>JPG, PNG or WEBP · up to 15 MB</p><div class="photo-actions"><label class="btn ghost small photo-upload">'+icon('camera')+'<span>Choose photo</span><input type="file" id="studentPhotoFile" accept="image/jpeg,image/png,image/webp" aria-label="Upload student photo"></label><button type="button" class="btn ghost small" id="removePhoto">Remove</button></div><span id="photoMessage" class="form-help" role="status"></span></div></div>'+enrolmentDocs()+'<div class="modal-actions">'+btn('Cancel','closeModal()','ghost')+'<button class="btn" id="studentSave">Save student</button></div></form>');
 let form=$('#studentForm'),preview=()=>{let el=$('#studentPhotoPreview');if(!el||!form.isConnected)return;el.innerHTML=portrait({...s,name:form.elements.name.value||s.name||'Student',photo},true);$('#removePhoto').disabled=!photo};preview();$('#studentPhotoFile').onchange=async e=>{if(!e.target.files[0])return;busy=true;$('#studentSave').disabled=true;$('#removePhoto').disabled=true;$('#photoMessage').textContent='Preparing photo…';try{let data=await resizePhoto(e.target.files[0]);if(!form.isConnected)return;photo=data;$('#photoMessage').textContent='Photo ready.';preview()}catch(err){if(form.isConnected)$('#photoMessage').textContent=err.message}finally{busy=false;if(form.isConnected){$('#studentSave').disabled=false;$('#removePhoto').disabled=!photo;e.target.value=''}}};$('#removePhoto').onclick=()=>{if(busy)return;photo='';$('#studentPhotoFile').value='';$('#photoMessage').textContent='';preview()};initDocFields(form,s.id);let savedId=s.id;
@@ -3789,8 +3922,8 @@ try{
  let txId=Date.now();
  while(db.transactions.some(t=>t.id===txId))txId++;
  const {amount,account}=initial,date=d.admissionDate;
- payment={id:txId,studentId:id,account,amount,date,type:'Income',category:'Student Fee',desc:'Student fee · '+d.name,
- receipt:{name:d.name,batch:d.batch,account,date,amount,gross:d.feeTotal,discount:d.discount||0,paid:amount},
+ payment={id:txId,studentId:id,account,method:initial.method,amount,date,type:'Income',category:'Student Fee',desc:'Student fee · '+d.name,
+ receipt:{name:d.name,batch:d.batch,account,method:initial.method,date,amount,gross:d.feeTotal,discount:d.discount||0,paid:amount},
  mailStatus:mailEnabled?(d.email?'queued':'missing email'):'off'};
  payment.actor=currentUser.username;db.transactions.push(payment);
  }
