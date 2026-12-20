@@ -198,7 +198,11 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 .crPrintDate{display:none}#rbHint{margin-left:auto;color:#526880;font-size:12px}
 @media(max-width:760px){.dateTop{display:grid;grid-template-columns:1fr auto;gap:8px}.crDateBar{display:contents}.crPicker{grid-column:1/-1;width:100%}.crPicker label{flex:1;justify-content:center}.dateTop .crActions{width:auto;gap:4px}.dateTop .crActions .btn,.crShort button{font-size:11px;padding:8px 6px;min-height:32px}#rbHint{display:none}}
 @media print{.dateTop,.crDisplayDate{display:none!important}.crPrintDate{display:block}}
-</style></head>
+</style><style>
+.sidebar{overflow-y:auto}.faView{display:grid;gap:16px;color:#142d4f;font-size:14px;min-width:0}.faView h3{margin:0 0 14px}.faTop,.faRow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.faTop select{width:auto;padding:9px;border:1px solid #dce5ef;border-radius:10px;background:white}.faCards,.faGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.faGrid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.faCards button,.faView article{border:1px solid #e1e9f3;background:white;padding:18px;border-radius:17px;text-align:left;min-width:0;color:inherit;overflow-wrap:anywhere}.faCards button strong{display:block;font-size:clamp(18px,2vw,28px);margin:9px 0;color:#078261}.faCards button:nth-child(2) strong{color:#cc4949}.faCards button:last-child{background:#1058b9;color:white}.faCards button:last-child strong{color:white}.faBars{display:flex;height:190px;margin:24px 0 36px;background:repeating-linear-gradient(to top,#e4eaf2 0 1px,transparent 1px 25%)}.faBars button{display:flex;align-items:end;justify-content:center;gap:3px;position:relative;flex:1;min-width:0;padding:0;background:transparent}.faBars button:hover{background:#edf4ff}.faBars i{width:26%;max-width:26px;background:#10a278;border-radius:4px 4px 0 0}.faBars i+i{background:#f36b62}.faBars small{position:absolute;bottom:-22px;font-size:11px}.faRing,.faRing b{display:grid;place-items:center;text-align:center;width:138px;height:138px;border-radius:50%;margin:10px auto}.faRing b{background:white;width:108px;height:108px;font-size:12px;padding:6px;overflow:auto}.faRow{width:100%;background:white;text-align:left;border-top:1px solid #e2e8f0;padding:12px 0;overflow-wrap:anywhere}.faRow small{color:#667893}.faRow button{margin:3px}.faView p{padding:12px;background:#edf4ff;color:#154c95;border-radius:10px}
+@media(max-width:980px){.faGrid{grid-template-columns:minmax(0,1fr)}.faCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.faCards button:last-child{grid-column:1/-1;grid-row:1}.faCards button,.faView article{padding:13px}.faBars small{font-size:9px}.faView{font-size:13px}.faBars{height:158px}}
+</style>
+</head>
 <body><section class="login-screen" id="loginScreen" aria-labelledby="loginTitle"><div class="login-card">
 <div class="login-brand"><div class="logo" id="loginLogo" aria-hidden="true"><img src="./institute-logo.webp" alt="" width="60" height="60"></div><div><b>Pokhara Technical Training &amp; Study Center</b><small>Pokhara, Nepal</small></div></div>
 <h1 id="loginTitle">Welcome back</h1><p id="loginDescription">Sign in to access the student management system.</p>
@@ -221,8 +225,8 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 <div class="nav-label">MAIN MENU</div><nav class="nav" id="nav">
 
 <button data-page="batches"><span class="ico">▤</span>Batches</button><button class="active" data-page="students"><span class="ico">♙</span>Students</button><button data-page="attendance"><span class="ico">✓</span>Attendance</button>
-<div class="nav-label">FINANCE</div><button data-page="daybook"><span class="ico">▣</span>Day Book</button><button data-page="stock"><span class="ico">▣</span>Stock</button><button data-page="fees"><span class="ico">▣</span>Fees</button><button data-page="finance"><span class="ico">रु</span>Income & Expenses</button><button data-page="transactions"><span class="ico">⇄</span>Transactions</button><button data-page="reports"><span class="ico">▥</span>Reports</button>
-<div class="nav-label">SYSTEM</div><button data-page="access"><span class="ico">⚙</span>Users &amp; activity</button><button data-page="settings"><span class="ico">⚙</span>Settings</button></nav>
+<div class="nav-label">FINANCE</div><button data-page="daybook"><span class="ico">▣</span>Day Book</button><button data-page="stock"><span class="ico">▣</span>Stock</button><button data-page="fees"><span class="ico">▣</span>Fees</button><button data-page="analytics"><span class="ico">▥</span>Finance Analytics</button><button data-page="finance"><span class="ico">रु</span>Income & Expenses</button><button data-page="transactions"><span class="ico">⇄</span>Transactions</button><button data-page="reports"><span class="ico">▥</span>Reports</button>
+<div class="nav-label">SYSTEM</div><button data-page="approvals"><span class="ico">✓</span>Approvals <b id="approvalCount"></b></button><button data-page="access"><span class="ico">⚙</span>Users &amp; activity</button><button data-page="settings"><span class="ico">⚙</span>Settings</button></nav>
 <div class="sidebar-bottom"><b id="instituteName">Pokhara Technical Training &amp; Study Center</b><small id="instituteLocation">Pokhara, Nepal</small></div><div class="profile"><div class="avatar" id="profileAvatar">A</div><div class="profile-text"><b id="profileName">Account</b><small id="profileRole">Staff</small></div></div><div class="sidebar-actions"><button type="button" class="btn ghost small" id="recoveryButton">Export recovery data</button><button type="button" class="btn ghost small" id="logoutButton">Log out</button></div></aside>
 <button class="mobile-shade" id="mobileShade" aria-label="Close navigation"></button>
 <main class="main"><header class="topbar"><div class="topbar-left"><button class="mobile-menu" id="menu" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"></button><div class="topbar-title"><div class="system-title">Pokhara Technical Training &amp; Study Center</div><h2 id="pageTitle">Students</h2><p id="pageSub"></p></div></div><div class="topright"><button class="global-search" id="globalSearch" onclick="openGlobalSearch()" aria-label="Search students"></button><span class="pill"><span id="dateIcon"></span><span id="today"></span></span><div class="top-admin"><div class="avatar" id="topAvatar">A</div><span><b id="topName">Account</b><small id="topRole">Staff</small></span></div></div></header><section class="content" id="view"></section></main></div>
@@ -236,10 +240,131 @@ async function request(method,body,path='/state',authenticated=true){const res=a
 function save(){if(!ready||failed)throw Error('Backend unavailable');completeBatches();const snapshot=JSON.parse(JSON.stringify(db));pending=pending.then(async()=>{if(failed)return;try{const result=await request('PUT',{data:snapshot,revision});revision=result.revision;smartStamp=Date.now();}catch(e){failed=true;alert('Server save failed. Changes are not confirmed. Keep this tab open and export recovery data using the button at the top.');}});}
 function authMessage(message,error=true){const el=$('#loginMessage');el.textContent=message;el.hidden=!message;el.classList.toggle('error',error);}
 function setAuthMode(mode){if(authBusy)return;authMode=mode;const signup=mode==='signup';$('#loginForm').hidden=signup;$('#signupForm').hidden=!signup;$('#loginTitle').textContent=signup?'Create your account':'Welcome back';$('#loginDescription').textContent=signup?'Register an authorized institute account.':'Sign in to access the student management system.';$('#switchPrompt').textContent=signup?'Already have an account?':"Don't have an account?";$('#switchAuth').textContent=signup?'Sign in':'Create account';authMessage('');$('#loginPassword').value='';$('#signupPassword').value='';$('#confirmPassword').value='';$('#registrationCode').value='';(signup?$('#signupId'):$('#loginId')).focus();}
-const roles={admin:'Administrator',md:'MD',staff:'Staff',teacher:'Teacher'};
+let reviewEnabled=false;
+async function supportsReviews(){
+ try{
+ const response=await fetch(new URL('/health',API),{cache:'no-store',signal:AbortSignal.timeout(5000)});
+ return response.ok&&(await response.json()).accessVersion>=3
+ }catch{return false}
+}
+let analyticsMonths=6,financeLists=[];
+const isPortalAdmin=()=>['admin','super_admin'].includes(currentUser?.role);
+const canFinance=()=>isPortalAdmin()||currentUser?.role==='md';
+function financeAnalytics(){
+ head('Finance Analytics','Income & expenses');
+ const today=localDate(),[year,month]=today.split('-').map(Number),n=analyticsMonths;
+ const months=Array.from({length:n},(_,i)=>new Date(Date.UTC(year,month-n+i,1)).toISOString().slice(0,7));
+ const from=months[0]+'-01';
+ const dates=d=>new Date(d+'T00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+ const list=newest(db.transactions.filter(t=>t.date>=from&&t.date<=today&&['Income','Expense'].includes(t.type)));
+ const {income,expense}=transactionTotals(list);
+ const groups=n===1?Array.from({length:Math.ceil(Number(today.slice(8))/7)},(_,i)=>({label:(7*i+1)+'–'+Math.min(7*i+7,Number(today.slice(8))),rows:list.filter(t=>Math.floor((Number(t.date.slice(8))-1)/7)===i)})):months.map(key=>({label:new Date(key+'-01T00:00Z').toLocaleString('en',{month:'short',timeZone:'UTC'}),rows:list.filter(t=>t.date.startsWith(key))}));
+ const values=groups.map(g=>transactionTotals(g.rows)),max=Math.max(1,...values.flatMap(v=>[v.income,v.expense]));
+ const map=new Map();
+ list.filter(t=>t.type==='Expense').forEach(t=>{let key=t.category||'Other';map.set(key,(map.get(key)||0)+Number(t.amount))});
+ const cats=[...map].sort((a,b)=>b[1]-a[1]),colors=['#165fc2','#4cb6ad','#f7b955','#9276df','#ec7897','#678599'];
+ let angle=0;
+ const ring=cats.map(([,amount],i)=>colors[i%6]+' '+angle+'% '+(angle+=100*amount/expense)+'%').join(',');
+ const totals=[income,expense,Math.round((income-expense)*100)/100];
+ financeLists=[list.filter(t=>t.type==='Income'),list.filter(t=>t.type==='Expense'),list,...groups.map(g=>g.rows),...cats.map(([cat])=>list.filter(t=>t.type==='Expense'&&(t.category||'Other')===cat))];
+ return `<section class="faView"><div class="faTop"><div><h2>Finance Analytics</h2>${dates(from)} – ${dates(today)} · NPR</div>
+ <select aria-label="Reporting period" onchange="analyticsMonths=Number(this.value);render()">${[1,3,6,12].map(k=>`<option value="${k}" ${n===k?'selected':''}>${k===1?'This month':'Last '+k+' months'}</option>`).join('')}</select></div>
+ <div class="faCards">${['Income','Expenses','Net income'].map((name,i)=>`<button onclick="openFinanceList(${i})">${name} ↗<strong>${money(totals[i])}</strong>${i<2?financeLists[i].length+' transactions':income?(100*totals[i]/income).toFixed(1)+'% margin':'Margin unavailable'}</button>`).join('')}</div>
+ <div class="faGrid"><article><h3>Income vs expenses</h3><span style="color:#08785d">● Income</span>　<span style="color:#c64141">● Expenses</span>
+ <div class="faBars">${groups.map(({label},i)=>`<button aria-label="${label} income ${money(values[i].income)}, expenses ${money(values[i].expense)}" onclick="openFinanceList(${3+i})"><i style="height:${values[i].income*100/max}%"></i><i style="height:${values[i].expense*100/max}%"></i><small>${label}</small></button>`).join('')}</div>
+ <p>${list.length?'Peak bar '+money(max)+' · Select a period to view transactions.':'No transactions in this period.'}</p></article>
+ <article><h3>Expense breakdown</h3>${expense?`<div class="faRing" style="background:conic-gradient(${ring})"><b>${(100*cats[0][1]/expense).toFixed(1)}%<br>${esc(cats[0][0])}</b></div>`:'No expenses in this period.'}
+ ${cats.map(([name,amount],i)=>`<button class="faRow" onclick="openFinanceList(${3+groups.length+i})"><span><i style="color:${colors[i%6]}">●</i> ${esc(name)}</span><b>${money(amount)}</b></button>`).join('')}</article></div>
+ <article><div class="faTop"><h3>Recent transactions</h3>${btn('View all','openFinanceList(2)','light small')}</div>${financeRows(list.slice(0,5))}</article></section>`
+}
+function financeRows(list){
+ return list.map(t=>`<div class="faRow"><span>${esc(t.desc||t.category)}<br><small>${esc(t.date)} · ${esc(t.account||t.category)}</small></span><b style="color:${t.type==='Income'?'#08785d':'#c64141'}">${t.type==='Income'?'+':'−'} ${money(t.amount)}</b></div>`).join('')||'No transactions.'
+}
+function openFinanceList(i){
+ if(page!=='analytics'||!canFinance())return;
+ const list=financeLists[i],{income,expense}=transactionTotals(list);
+ modal('Transactions',`<p>Income ${money(income)} · Expenses ${money(expense)}</p>${financeRows(list)}`)
+}
+function userAccessRow(u){
+ const elevated=currentUser.role==='super_admin',locked=String(currentUser.id)===String(u.id)||(!elevated&&['super_admin','admin'].includes(u.role));
+ const allowed=['user','staff','teacher','md',...(elevated?['admin','super_admin']:[])];
+ return `<tr><td>${esc(u.username)}</td>`+(locked?`<td>${roles[u.role]}</td><td>${u.enabled?'Enabled':'Disabled'}</td><td>Protected</td>`:`<td><select aria-label="Role" onchange="updateAllow(this)">${allowed.map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${roles[r]}</option>`).join('')}</select></td><td><input type="checkbox" aria-label="Allow access" ${u.enabled?'checked':''} ${['user','admin','super_admin'].includes(u.role)?'disabled':''}></td><td><button class="btn small" data-uid="${esc(u.id)}" onclick="saveAccess(this)">Save</button></td>`)+`</tr>`
+}
+function updateAllow(sel){
+ const check=sel.closest('tr').querySelector('input');
+ check.checked=sel.value!=='user';check.disabled=['admin','super_admin','user'].includes(sel.value)
+}
+function createTeamUser(){
+ modal('Create account',`<form id="newTeam"><div class="form-group"><label>Login ID</label><input name="username" required minlength="3" maxlength="32" autocomplete="off"></div><div class="form-group"><label>Password · 12–128 characters</label><input type="password" minlength="12" maxlength="128" name="password" autocomplete="new-password" required></div><p>Created as User. Choose a role and save to allow access.</p><button class="btn" type="submit">Create account</button></form>`);
+ $('#newTeam').onsubmit=async e=>{
+  e.preventDefault();const f=e.target;f.querySelector('button').disabled=true;
+  try{await request('POST',Object.fromEntries(new FormData(f)),'/users');closeModal();toast('User created. Assign a role to allow access.');await loadAccess(0)}
+  catch(err){toast(authError(err,'Could not create account.'),true)}finally{f.querySelector('button').disabled=false}
+ }
+}
+function requestChange(id){
+ const s=db.students.find(x=>x.id===id);
+ if(!s||currentUser.role!=='staff')return;
+ modal('Request approval · '+s.name,`<form id="propose"><div class="form-group"><label>Request type</label><select name="kind"><option>Payment</option><option value="Fee">Change total fee</option><option value="Name">Edit name</option><option value="Batch">Change batch</option></select></div><div id="proposedFields"></div><p>No changes until an administrator approves.</p><button class="btn" type="submit">Submit for approval</button></form>`);
+ const f=$('#propose');
+ (f.elements.kind.onchange=()=>{
+  const k=f.elements.kind.value;
+  $('#proposedFields').innerHTML=k==='Payment'?accountField() +`<div class="form-group"><label>Amount (NPR)</label><input required name="amount" type="number" min="0.01" step="0.01"></div><div class="form-group"><label>Payment date</label><input required type="date" name="date" value="${localDate()}" max="${localDate()}"></div>`:
+   `<div class="form-group">${k==='Name'?`<label>New name</label><input name="name" maxlength="120" required value="${esc(s.name)}">`:k==='Fee'?'<label>New total fee (before discounts)</label><input type="number" step="0.01" min="0" name="fee" required>':`<label>New batch</label><select name="batch" required>${db.batches.filter(b=>b.name!==s.batch).map(b=>`<option>${esc(b.name)}</option>`).join('')}</select>`}</div>`
+ })();
+ f.onsubmit=async e=>{
+  e.preventDefault();const body=Object.fromEntries(new FormData(f));body.student=id;
+  if(body.kind==='Payment')body.amount=Number(body.amount);
+  if(body.kind==='Fee')body.fee=Number(body.fee);
+  const submit=f.querySelector('[type=submit]');submit.disabled=true;
+  try{await request('POST',body,'/approvals');closeModal();go('approvals');toast('Pending administrator approval.')}
+  catch(err){toast(authError(err,'Could not submit request.'),true)}finally{submit.disabled=false}
+ }
+}
+function approvalText(r){
+ const p=r.proposal,o=r.original;
+ if(r.kind==='Payment'){
+  const due=o?Math.round((o.fee-o.discount-o.paid)*100)/100:0;
+  return `${money(p.amount)} · ${esc(p.account)} · ${esc(p.date)}`+(o?`<br>Outstanding if approved: ${money(due)} → ${money(Math.round((due-p.amount)*100)/100)}`:'')
+ }
+ const key=r.kind.toLowerCase(),show=x=>key==='fee'?money(x):esc(x);
+ return (o?show(o[key])+' → ':'')+show(p[key])
+}
+async function loadApprovals(){
+ const root=$('#approvalList');
+ try{
+  const {items}=await request('GET',undefined,'/approvals');
+  if(!root.isConnected)return;
+  const count=items.filter(r=>r.status==='Pending').length;
+  $('#approvalCount').textContent=count||'';
+  root.innerHTML=`<h3>${count} pending</h3>`+items.map(r=>`<div class="faRow"><div><b>${esc(r.name)} · ${esc(r.kind)} · #${esc(r.student)}</b><p>${approvalText(r)}</p><small>${esc(r.author)} · ${nepalTime(r.created)}</small></div><div><b>${esc(r.status)}</b> ${r.reviewer?esc(r.reviewer)+' · '+nepalTime(r.reviewed):''}
+  ${r.status==='Pending'&&isPortalAdmin()?`<button class="btn small" onclick="reviewChange(this,'${esc(r.id)}','Approved')">Approve</button><button class="btn small" style="background:#be3442" onclick="reviewChange(this,'${esc(r.id)}','Rejected')">Reject</button>`:''}</div></div>`).join('')
+ }catch{root.textContent='Could not load approvals. Verify the server update and refresh.'}
+}
+async function reviewChange(button,id,decision){
+ if(!confirm((decision==='Approved'?'Approve':'Reject')+' this request?\n'+button.closest('.faRow').firstElementChild.innerText))return;
+ button.disabled=true;
+ try{
+  await pending;
+  if(failed)throw Error('Save failed');
+  await request('PUT',{decision},'/approvals/'+id);
+  if(decision==='Approved'){location.reload();return}
+  toast('Request rejected.');await loadApprovals()
+ }catch(e){toast(authError(e,'Could not confirm. Refresh before retrying.'),true);await loadApprovals()}
+ finally{button.disabled=false}
+}
+function refreshRequestCount(){
+ const u=currentUser;
+ if(!reviewEnabled||!ready||document.hidden||(!isPortalAdmin()&&u?.role!=='staff'))return;
+ request('GET',undefined,'/approvals?count=1').then(({count})=>{if(currentUser===u)$('#approvalCount').textContent=count||''}).catch(()=>{})
+}
+setInterval(refreshRequestCount,60000);
+
+const roles={user:'User',super_admin:'Super Admin',admin:'Admin',md:'Managing Director',staff:'Staff',teacher:'Teacher'};
 let tracking=false,lastUse=Date.now(),historyOffset=0;
 function sendActivity(event,extra={}){
  if(!ready||!tracking)return;
+ if(event==='analytics'&&!reviewEnabled)event='finance';
  const token=sessionToken;
  request('POST',{page:event,active:!document.hidden&&Date.now()-lastUse<60000,...extra},'/activity').catch(e=>{
   if(token===sessionToken&&[401,403].includes(e.status))location.reload();
@@ -258,10 +383,13 @@ function startActivity(){
  }
 }
 function rolePages(){
- return {admin:null,md:['dashboard','students','attendance','fees','transactions','enquiries'],staff:['dashboard','students','enquiries','attendance'],teacher:['dashboard','students','attendance']}[currentUser.role]||[];
+ return {admin:null,md:['analytics','dashboard','students','attendance','fees','transactions','enquiries'],staff:['approvals','dashboard','students','enquiries','attendance'],teacher:['dashboard','students','attendance']}[currentUser.role]||[];
 }
 function setupRole(){
- if(currentUser.role==='admin')return;
+ document.querySelectorAll('#nav [data-page],#nav .nav-label,#globalSearch').forEach(el=>el.style.removeProperty('display'));
+ $('#approvalCount').textContent='';refreshRequestCount();
+ $('#nav [data-page="approvals"]').style.display=reviewEnabled?'':'none';
+ if(isPortalAdmin())return;
  document.querySelectorAll('#nav [data-page],#nav .nav-label,#globalSearch').forEach(el=>{if(!rolePages().includes(el.dataset.page))el.style.display='none'});
 }
 function teamView(){
@@ -271,6 +399,7 @@ function teamView(){
  head(title,roles[currentUser.role]);
  let html=pageHeading(title,roles[currentUser.role]+' · '+esc(currentUser.username));
  if(page==='dashboard')return html+'<section class="panel"><h3>'+rows.length+' students · '+db.batches.length+' batches</h3><div class="quick">'+rolePages().slice(1).map(p=>btn(p[0].toUpperCase()+p.slice(1),"go('"+p+"')","light")).join('')+'</div></section>';
+ if(reviewEnabled&&page==='students'&&currentUser.role==='staff')return html+table(['Student','Request','Batch','Phone','Status'],rows.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+btn('Payment / Edit','requestChange('+Number(s.id)+')','small')+'</td><td>'+esc(s.batch)+'</td><td>'+esc(s.phone)+'</td><td>'+esc(s.status)+'</td></tr>').join(''));
  if(page==='students')html+=table(teacher?['Name','Batch','Status']:['Name','Batch','Status','Phone'],rows.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.batch)+'</td><td>'+esc(s.status)+'</td>'+(teacher?'':'<td>'+esc(s.phone)+'</td>')+'</tr>').join(''));
  if(page==='enquiries')html+=table(['Name','Phone','Status','Follow-up'],db.enquiries.map(e=>'<tr><td>'+esc(e.name)+'</td><td>'+esc(e.phone)+'</td><td>'+esc(e.status)+'</td><td>'+esc(e.follow)+'</td></tr>').join(''));
  if(page==='fees')html+=table(['Name','Total','Paid','Due'],rows.map(s=>{const f=studentFees(s);return '<tr><td>'+esc(s.name)+'</td><td>'+money(f.total)+'</td><td>'+money(f.paid)+'</td><td>'+money(f.balance)+'</td></tr>'}).join(''));
@@ -333,8 +462,8 @@ function networkInfo(s){
 }
 function accessView(){
  head('Users & activity','Administrator only');
- return pageHeading('Users & activity','Nepal time · Last 30 days',btn('Refresh','loadAccess(0)','light'))+
- '<section class="panel"><h3>Account access</h3><p>MD · Students, enquiries, attendance and finance (view only)<br>Staff · Students, enquiries and attendance (view only)<br>Teacher · Student roster and attendance entry</p><p>New accounts need approval. Saving a change signs the account out.</p><div id="roleList">Loading…</div></section>'+
+ return pageHeading('Users & activity','Nepal time · Last 30 days',(reviewEnabled?btn('Create account','createTeamUser()'):'')+btn('Refresh','loadAccess(0)','light'))+
+ '<section class="panel"><h3>Account access</h3><p>Super Admin · Assign all roles<br>Admin · Manage staff, teachers, MD and review changes<br>Managing Director · View students, attendance and finance<br>Staff · Request student changes and fee payments<br>Teacher · Student roster and attendance entry</p><p>User · Pending approval, no institute access. Saving a change signs the account out.</p><div id="roleList">Loading…</div></section>'+
  '<section class="panel"><h3>Signed-in devices</h3><p>Valid sessions, including idle devices. Device type is estimated from the browser.</p><div id="sessionList"></div></section>'+
  '<section class="panel"><h3>Login & page history</h3><p>Active time is estimated from visible pages and recent interaction. IP is a network address. Map links appear only when location was shared.</p><label>Login ID <input id="activityUser" maxlength="32" placeholder="All users"></label> '+btn('Filter','loadAccess(0)','light small')+'<div id="historyList"></div></section>';
 }
@@ -346,14 +475,15 @@ async function saveAccess(button){
  catch{toast('Unable to update access.',true)}finally{button.disabled=false}
 }
 async function loadAccess(offset=0){
- const root=$('#roleList');if(!root||currentUser.role!=='admin')return;
+ const root=$('#roleList');if(!root||!isPortalAdmin())return;
  const user=$('#activityUser').value.trim().toLowerCase();
  const seq=root.dataset.seq=String(Number(root.dataset.seq||0)+1);
  try{
- const [{users},log]=await Promise.all([request('GET',undefined,'/users'),request('GET',undefined,'/activity?offset='+offset+'&user='+encodeURIComponent(user))]);
+ const [{users,accessVersion},log]=await Promise.all([request('GET',undefined,'/users'),request('GET',undefined,'/activity?offset='+offset+'&user='+encodeURIComponent(user))]);
  if(!root.isConnected||root.dataset.seq!==seq)return;
  historyOffset=offset;
- root.innerHTML=table(['Login ID','Role','Allow','Action'],users.map(u=>'<tr><td>'+esc(u.username)+'</td><td><select aria-label="Role">'+['md','staff','teacher'].map(r=>'<option value="'+r+'" '+(r===u.role?'selected':'')+'>'+roles[r]+'</option>').join('')+'</select></td><td><input type="checkbox" aria-label="Allow access" '+(u.enabled?'checked':'')+'></td><td><button class="btn small" data-uid="'+esc(u.id)+'" onclick="saveAccess(this)">Save</button></td></tr>').join(''));
+ if(accessVersion!==3){ root.innerHTML=table(['Login ID','Role','Allow','Action'],users.map(u=>'<tr><td>'+esc(u.username)+'</td><td><select aria-label="Role">'+['md','staff','teacher'].map(r=>'<option value="'+r+'" '+(r===u.role?'selected':'')+'>'+roles[r]+'</option>').join('')+'</select></td><td><input type="checkbox" aria-label="Allow access" '+(u.enabled?'checked':'')+'></td><td><button class="btn small" data-uid="'+esc(u.id)+'" onclick="saveAccess(this)">Save</button></td></tr>').join(''));root.insertAdjacentHTML('afterbegin','<p>Server update pending. Only existing team roles are available.</p>')}
+ else root.innerHTML=table(['Login ID','Role','Allow','Action'],users.map(userAccessRow).join(''));
  const who=s=>esc(s.username)+'<br>'+esc(roles[s.role]);
  $('#sessionList').innerHTML=table(['Account','Device','Network','Signed in','Last seen','Expires'],log.sessions.map(s=>'<tr><td>'+who(s)+'</td><td>'+deviceLabel(s.device,s.current_session?localModel:s.model)+(s.current_session?'<br><b>This device</b>':'')+'</td><td>'+networkInfo(s)+'</td><td>'+nepalTime(s.created_at)+'</td><td>'+nepalTime(s.seen)+'</td><td>'+nepalTime(s.expires_at)+'</td></tr>').join(''));
  $('#historyList').innerHTML=table(['Account','Device / network','Login / last seen','Active time','Pages'],log.history.map(s=>'<tr><td>'+who(s)+'</td><td>'+deviceLabel(s.device,s.model)+'<br>'+networkInfo(s)+'</td><td>'+nepalTime(s.started)+'<br>'+nepalTime(s.seen)+(s.ended?'<br>Logout '+nepalTime(s.ended):'')+'</td><td>'+Math.floor(s.seconds/60)+'m '+s.seconds%60+'s</td><td><details><summary>'+(s.events||[]).length+' events</summary>'+(s.events||[]).map(e=>nepalTime(e.time)+' · '+esc(e.page)+' · '+esc(e.ip)).join('<br>')+'</details></td></tr>').join(''))+(offset?btn('Previous','loadAccess(historyOffset-20)','light small'):'')+(log.more?btn('Next','loadAccess(historyOffset+20)','light small'):'');
@@ -366,9 +496,9 @@ async function createAccount(e){e.preventDefault();if(authBusy)return;const user
 if(password!==$('#confirmPassword').value){authMessage('Passwords do not match.');return;}
 if(password.length<12){authMessage('Use a password with at least 12 characters.');return;}
 authMessage('');authBusy=true;$('#signupButton').disabled=true;$('#signupButton').textContent='Creating account…';$('#switchAuth').disabled=true;
-let success=false;try{const result=await request('POST',{username,password,registrationCode},'/auth/signup',false);if(!result?.user)throw Error('Invalid server response');success=true;$('#loginId').value=result.user.username;}catch(err){authMessage(authError(err,'Could not create the account. Check the Caregiver server connection.'));}
+let success=false;try{if(!await supportsReviews()){authMessage('Registration paused until the account permissions update is available.');return}const result=await request('POST',{username,password,registrationCode},'/auth/signup',false);if(!result?.user)throw Error('Invalid server response');success=true;$('#loginId').value=result.user.username;}catch(err){authMessage(authError(err,'Could not create the account. Check the Caregiver server connection.'));}
 finally{authBusy=false;$('#signupButton').disabled=false;$('#signupButton').textContent='Create account';$('#switchAuth').disabled=false;$('#signupPassword').value='';$('#confirmPassword').value='';$('#registrationCode').value='';}
-if(success){setAuthMode('login');authMessage('Account created. Team members need admin approval before signing in.',false);$('#loginPassword').focus();}}
+if(success){setAuthMode('login');authMessage('Account created. Your User account needs an approved role before sign-in.',false);$('#loginPassword').focus();}}
 const sessionLimit=15*24*60*60*1000;
 let expiresAt=0,expiryTimer,entryId='';
 function sessionStore(mode,action){
@@ -439,11 +569,11 @@ async function resumeLogin(){
  }finally{authBusy=false;$('#loginButton').disabled=false;$('#switchAuth').disabled=false}
 }
 async function enterPortal(restoring){
-if(currentUser.role!=='admin'&&!tracking){const e=new Error('Team access requires a Caregiver server update.');e.status=403;throw e}const result=await request('GET');if(!result?.data||!Number.isSafeInteger(result.revision)||!['students','batches','transactions','attendance'].every(k=>Array.isArray(result.data[k])))throw Error('Invalid server response');if(currentUser.role!=='admin'&&!result.limited){const error=new Error('Administrator approval requires the updated Caregiver API.');error.status=403;throw error}closingSMTP=!!result.closingMailReady;mailEnabled=!!result.mailEnabled;db=result.data;revision=result.revision;failed=false;smartStamp=Date.now();smartError=false;
+if(!isPortalAdmin()&&!tracking){const e=new Error('Team access requires a Caregiver server update.');e.status=403;throw e}const result=await request('GET');if(!result?.data||!Number.isSafeInteger(result.revision)||!['students','batches','transactions','attendance'].every(k=>Array.isArray(result.data[k])))throw Error('Invalid server response');if(!isPortalAdmin()&&!result.limited){const error=new Error('Administrator approval requires the updated Caregiver API.');error.status=403;throw error}closingSMTP=!!result.closingMailReady;mailEnabled=!!result.mailEnabled;db=result.data;revision=result.revision;failed=false;smartStamp=Date.now();smartError=false;
 let old;try{old=JSON.parse(localStorage.getItem('caregiver-db'))}catch{}let importFailed=false;
-if(currentUser.role==='admin'&&revision===0&&old&&['students','transactions','attendance','batches'].every(k=>db[k].length===0)&&confirm('Import existing browser records? Only proceed if these are real institute records, not sample data.')){try{const imported=await request('PUT',{data:{...old,...(db.ledger?{ledger:[],enquiries:[]}:{})},revision});db=imported.data||{...db,...old};revision=imported.revision;}catch(err){importFailed=true;}}
+if(isPortalAdmin()&&revision===0&&old&&['students','transactions','attendance','batches'].every(k=>db[k].length===0)&&confirm('Import existing browser records? Only proceed if these are real institute records, not sample data.')){try{const imported=await request('PUT',{data:{...old,...(db.ledger?{ledger:[],enquiries:[]}:{})},revision});db=imported.data||{...db,...old};revision=imported.revision;}catch(err){importFailed=true;}}
 if(!restoring){try{await persistSession()}catch{toast('Could not remember login on this device.',true)}}
-ready=true;checkExpiry();if(!ready)return;setupRole();if(!restoring)startActivity();else sendActivity('opened',{active:false});applyUser();applyInstitute();go('students');$('#app').hidden=false;$('#app').inert=false;$('#loginScreen').hidden=true;document.title='Pokhara Technical Training & Study Center · Dashboard';if(importFailed)toast('Import failed. Existing browser records have not been deleted.',true);
+reviewEnabled=await supportsReviews();ready=true;checkExpiry();if(!ready)return;setupRole();if(!restoring)startActivity();else sendActivity('opened',{active:false});applyUser();applyInstitute();go('students');$('#app').hidden=false;$('#app').inert=false;$('#loginScreen').hidden=true;document.title='Pokhara Technical Training & Study Center · Dashboard';if(importFailed)toast('Import failed. Existing browser records have not been deleted.',true);
 }
 async function connectBackend(e){e.preventDefault();if(ready||authBusy)return;const username=$('#loginId').value.trim(),password=$('#loginPassword').value;
 if(!username||!password){authMessage('Enter your login ID and password.');return;}
@@ -451,16 +581,16 @@ authMessage('');authBusy=true;$('#loginButton').disabled=true;$('#loginButton').
 try{const login=await request('POST',{username,password,model:localModel},'/auth/login',false);if(!login?.token||!login?.user)throw Error('Invalid login response');sessionToken=login.token;currentUser=login.user;tracking=login.tracking===true;
 expiresAt=Date.now()+Math.min(sessionLimit,(Number(login.expiresIn)||43200)*1000);
 await enterPortal(false);
-}catch(err){if(sessionToken){try{await request('POST',undefined,'/auth/logout')}catch{}}ready=false;sessionToken='';currentUser=null;db={students:[],batches:[],transactions:[],attendance:[]};revision=0;$('#app').hidden=true;$('#app').inert=true;$('#view').replaceChildren();$('#loginScreen').hidden=false;authMessage(authError(err,'Could not connect to the Caregiver server. Please try again.'));}
+}catch(err){if(sessionToken){try{await request('POST',undefined,'/auth/logout')}catch{}}ready=false;sessionToken='';currentUser=null;financeLists=[];db={students:[],batches:[],transactions:[],attendance:[]};revision=0;$('#app').hidden=true;$('#app').inert=true;$('#view').replaceChildren();$('#loginScreen').hidden=false;authMessage(authError(err,'Could not connect to the Caregiver server. Please try again.'));}
 finally{authBusy=false;$('#loginPassword').value='';$('#loginButton').disabled=false;$('#loginButton').textContent='Sign in';$('#switchAuth').disabled=false;if(!ready)$('#loginPassword').focus();}}
 function exportRecovery(){if(!ready)return;const url=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='caregiver-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-async function logout(){if(!ready||$('#logoutButton').disabled)return;$('#logoutButton').disabled=true;$('#app').inert=true;await pending;if(failed&&!confirm('Some changes may not have been saved to the server. Log out anyway? Cancel to export recovery data.')){$('#logoutButton').disabled=false;$('#app').inert=false;return;}forgetSession();clearTimeout(expiryTimer);try{await request('POST',undefined,'/auth/logout')}catch{}ready=false;sessionToken='';currentUser=null;db={students:[],batches:[],transactions:[],attendance:[]};revision=0;$('#app').hidden=true;$('#view').replaceChildren();$('#modalBody').replaceChildren();$('#modalBack').classList.remove('show');$('#toast').hidden=true;$('#loginScreen').hidden=false;location.reload();}
+async function logout(){if(!ready||$('#logoutButton').disabled)return;$('#logoutButton').disabled=true;$('#app').inert=true;await pending;if(failed&&!confirm('Some changes may not have been saved to the server. Log out anyway? Cancel to export recovery data.')){$('#logoutButton').disabled=false;$('#app').inert=false;return;}forgetSession();clearTimeout(expiryTimer);try{await request('POST',undefined,'/auth/logout')}catch{}ready=false;sessionToken='';currentUser=null;financeLists=[];db={students:[],batches:[],transactions:[],attendance:[]};revision=0;$('#app').hidden=true;$('#view').replaceChildren();$('#modalBody').replaceChildren();$('#modalBack').classList.remove('show');$('#toast').hidden=true;$('#loginScreen').hidden=false;location.reload();}
 
 let page='students',txFilter='All';
 const expenseCats=['Caregiver','Kitchen','Practical','Office','Salary','Rent','Utilities','Marketing','Transport','Supplies','Other'];
 $('#nav').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)go(b.dataset.page)});$('#menu').onclick=()=>$('#sidebar').classList.toggle('open');$('#today').textContent=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
 function head(title,sub){$('#pageTitle').textContent=title;$('#pageSub').textContent=sub}
-function transactionTable(list){return table(['Date','Type','Description','Category','Account','Amount','Action'],list.map(t=>'<tr><td>'+esc(t.date)+'</td><td><span class="status '+(t.type==='Income'?'':'red')+'">'+esc(t.type)+'</span></td><td><b>'+esc(t.desc)+'</b></td><td>'+esc(t.category)+'</td><td>'+(db.ledger?btn(esc(t.account||'Unassigned'),'assignAccount('+t.id+')','light small'):'—')+'</td><td style="font-weight:700;color:'+(t.type==='Income'?'#166534':'#c84444')+'">'+(t.type==='Income'?'+ ':'− ')+money(t.amount)+'</td><td><button class="btn ghost small" onclick="receipt('+t.id+')">Receipt</button>'+(t.type==='Expense'&&currentUser?.role==='admin'?btn(t.studentId?'Change student':'Link student','linkExpense('+Number(t.id)+')','light small'):'')+'</td></tr>').join(''))}
+function transactionTable(list){return table(['Date','Type','Description','Category','Account','Amount','Action'],list.map(t=>'<tr><td>'+esc(t.date)+'</td><td><span class="status '+(t.type==='Income'?'':'red')+'">'+esc(t.type)+'</span></td><td><b>'+esc(t.desc)+'</b></td><td>'+esc(t.category)+'</td><td>'+(db.ledger?btn(esc(t.account||'Unassigned'),'assignAccount('+t.id+')','light small'):'—')+'</td><td style="font-weight:700;color:'+(t.type==='Income'?'#166534':'#c84444')+'">'+(t.type==='Income'?'+ ':'− ')+money(t.amount)+'</td><td><button class="btn ghost small" onclick="receipt('+t.id+')">Receipt</button>'+(t.type==='Expense'&&isPortalAdmin()?btn(t.studentId?'Change student':'Link student','linkExpense('+Number(t.id)+')','light small'):'')+'</td></tr>').join(''))}
 function editStudent(id){openStudent(db.students.find(s=>s.id===id))}function viewStudent(id){let s=db.students.find(x=>x.id===id);modal('Student Profile','<div class="receipt"><h2><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60">Pokhara Technical Training &amp; Study Center</h2><h3>'+esc(s.name)+'</h3><p><span class="status">'+esc(s.status)+'</span>　STU-'+String(s.id).padStart(4,'0')+'</p>'+[['Phone',s.phone],['Email',s.email],['Gender',s.gender],['Address',s.address],['Batch',s.batch],['Study duration','3 months']].map(x=>'<div class="receipt-line"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div><div class="modal-actions"><button class="btn light" onclick="editStudent('+id+')">Edit Profile</button><button class="btn" onclick="closeModal()">Close</button></div>')}
 function openBatch(b={}){modal(b.id?'Edit Batch':'Create Batch','<form id="batchForm"><div class="form-grid"><div class="form-group full"><label>Batch Name *</label><input name="name" required value="' +esc(b.name||'')+'" placeholder="Batch 2082-02"></div><div class="form-group full"><label>Period *</label><input name="period" required value="' +esc(b.period||'')+'" placeholder="May 2026 – Aug 2026"></div><div class="form-group"><label>Status</label><select name="status"><option>Active</option><option '+(b.status==='Upcoming'?'selected':'')+'>Upcoming</option><option '+(b.status==='Completed'?'selected':'')+'>Completed</option></select></div></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn green">Save Batch</button></div></form>');$('#batchForm').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));if(db.batches.some(x=>x.name===d.name&&x.id!==b.id)){alert('A batch with this name already exists.');return}if(b.id){let oldName=b.name;db.students.filter(x=>x.batch===oldName).forEach(x=>x.batch=d.name);Object.assign(db.batches.find(x=>x.id===b.id),d)}else{let id=Date.now();db.batches.push({id,...d});selectedBatch=id;selectedStudent=null;studentQuery=''}save();closeModal();render();toast('Changes saved successfully.')}}
 function editBatch(id){openBatch(db.batches.find(b=>b.id===id))}function showBatch(id){let b=db.batches.find(x=>x.id===id),ss=db.students.filter(s=>s.batch===b.name);modal(b.name+' · Students',ss.length?studentRows(ss):'<div class="empty">No students enrolled in this batch yet.</div>')}
@@ -540,7 +670,7 @@ function openEntryReport(id){
 }
 function reviewEntryDate(id){
  const t=db.transactions.find(x=>x.id===id);
- if(!t||currentUser?.role!=='admin')return;
+ if(!t||!isPortalAdmin())return;
  const student=db.students.find(x=>x.id===t.studentId);
  modal('Review transaction date',`<p>${esc(t.desc)} · ${money(t.amount)}</p><p>Recorded on ${esc(t.date)}${student?.admissionDate?' · Admission '+esc(student.admissionDate):''}</p>
  <form id="correctDate"><div class="form-group"><label>Actual ${t.type==='Expense'?'expense':'payment'} date</label><input type="date" required max="${localDate()}" name="day" value="${esc(t.date)}"></div>
@@ -571,7 +701,7 @@ function receipt(id){
  rows.splice(0,rows.length,['Receipt no.','PTTSC-'+id],['Date',t.date],...(p.date!==t.date?[['Original receipt date',p.date]]:[]),['Student',p.name],['Batch',p.batch||'—'],['Account',p.account||'—'],['Gross fee',net==null?'Not set':money(p.gross)],['Discount',money(p.discount)],['Net fee',net==null?'Not set':money(net)],['Previously paid',money(Math.round((p.paid-p.amount)*100)/100)],['This payment',money(p.amount)],['Total paid',money(p.paid)],['Status',due==null?'Received':due===0?'Paid in full':'Partial payment']);
  }else if(s&&t.category==='Student Fee'){const f=studentFees(s);if(f.set)rows.push(['Discount (current)',money(f.discount)],['Net fee (current)',money(f.total)],['Balance today',money(f.balance)])}
  if(s?.admissionDate&&s.admissionDate!==t.date)rows.push(['Admission date',s.admissionDate]);
- modal('Receipt','<div class="receipt"><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60"><h2>Pokhara Technical Training &amp; Study Center</h2><p style="text-align:center">Pokhara, Nepal · '+(t.type==='Income'?'Payment':'Expense')+' receipt</p>'+rows.map(([k,v])=>'<div class="receipt-line"><span>'+k+'</span><b>'+esc(v)+'</b></div>').join('')+'<div class="receipt-line" style="color:#0e4ea8;font-size:18px"><b>'+(t.receipt?'Remaining due':'Transaction amount')+'</b><b>'+(t.receipt?(t.receipt.gross==null?'Not set':money(Math.max(0,Math.round((t.receipt.gross-t.receipt.discount-t.receipt.paid)*100)/100))):money(t.amount))+'</b></div><p style="margin-top:38px">Authorized signature __________________</p></div><div class="modal-actions">'+(t.receipt?'<span class="muted">Email: '+esc(t.mailStatus||'off')+'</span>':'')+(currentUser?.role==='admin'?btn('View daily report','openEntryReport('+t.id+')','light small')+btn('Correct date','reviewEntryDate('+t.id+')','ghost small'):'')+btn('Print / Save PDF','window.print()')+btn('Close','closeModal()','ghost')+'</div>');
+ modal('Receipt','<div class="receipt"><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60"><h2>Pokhara Technical Training &amp; Study Center</h2><p style="text-align:center">Pokhara, Nepal · '+(t.type==='Income'?'Payment':'Expense')+' receipt</p>'+rows.map(([k,v])=>'<div class="receipt-line"><span>'+k+'</span><b>'+esc(v)+'</b></div>').join('')+'<div class="receipt-line" style="color:#0e4ea8;font-size:18px"><b>'+(t.receipt?'Remaining due':'Transaction amount')+'</b><b>'+(t.receipt?(t.receipt.gross==null?'Not set':money(Math.max(0,Math.round((t.receipt.gross-t.receipt.discount-t.receipt.paid)*100)/100))):money(t.amount))+'</b></div><p style="margin-top:38px">Authorized signature __________________</p></div><div class="modal-actions">'+(t.receipt?'<span class="muted">Email: '+esc(t.mailStatus||'off')+'</span>':'')+(isPortalAdmin()?btn('View daily report','openEntryReport('+t.id+')','light small')+btn('Correct date','reviewEntryDate('+t.id+')','ghost small'):'')+btn('Print / Save PDF','window.print()')+btn('Close','closeModal()','ghost')+'</div>');
 }
 function accountField(selected='',label='Account'){
  return '<div class="form-group"><label>'+label+'</label><select required name="account"><option value="">Choose account</option>'+['Bank','Petty Cash'].map(a=>'<option '+(selected===a?'selected':'')+'>'+a+'</option>').join('')+'</select></div>'
@@ -810,7 +940,7 @@ function smartDetails(i,day){
 function smartPrevious(day){return new Date(Date.parse(day)-86400000).toISOString().slice(0,10)}
 function smartTime(){return failed?'Save failed · figures may be unsaved':(smartError?'Refresh failed · last update ':'Updated ')+nepalTime(smartStamp)+' NPT'}
 async function smartRefresh(manual=false){
- const allowed=()=>ready&&!failed&&currentUser?.role==='admin'&&page==='dashboard'&&!document.hidden&&!$('#modalBack').classList.contains('show');
+ const allowed=()=>ready&&!failed&&isPortalAdmin()&&page==='dashboard'&&!document.hidden&&!$('#modalBack').classList.contains('show');
  if(!allowed()||smartBusy)return;
  smartBusy=true;
  const token=sessionToken;
@@ -881,7 +1011,7 @@ function dashboard(){
  '<details class="panel deskMore"><summary>Accounts &amp; six-month trend</summary>'+bookPanel()+'<p>All recorded transactions · Net income '+money(Math.round((totals.income-totals.expense)*100)/100)+'</p>'+financeChart()+btn('View finance',"go('finance')",'ghost small')+'</details></div>'+'<section class="panel"><div class="panel-head"><div><h3>Recent students</h3><p>Latest enrollment records</p></div>'+btn('View all',"go(\'students\')",'ghost small')+'</div>'+studentRows(db.students.slice().reverse().slice(0,5))+'</section><section class="panel"><div class="panel-head"><div><h3>Recent transactions</h3><p>Latest income and expense records</p></div>'+btn('View all',"go(\'transactions\')",'ghost small')+'</div>'+transactionTable(newest(db.transactions).slice(0,5))+'</section>'}
 function students(){head('Students','Student directory');return pageHeading('Students','Manage student profiles, contact details and enrollment.',btn('Add student','addStudent()','','plus'))+'<section class="panel"><div class="toolbar">'+searchInput('studentSearch','Search by name, ID or phone','filterStudents()')+'<select class="field" id="studentBatchFilter" aria-label="Filter by batch" onchange="filterStudents()">'+batchOptions()+'</select><select class="field" id="studentStatus" aria-label="Filter by status" onchange="filterStudents()"><option value="">All statuses</option><option>Active</option><option>Graduated</option><option>Inactive</option></select>'+btn('Export CSV','exportStudents()','ghost','download')+'</div><div id="studentCount" class="result-count"></div><div id="studentTable"></div></section>'}
 function deleteStudentDialog(id){
- if(currentUser?.role!=='admin'||failed)return;
+ if(!isPortalAdmin()||failed)return;
  const student=db.students.find(x=>x.id===id);if(!student)return;
  const linked=db.transactions.filter(t=>t.studentId===id),totals=transactionTotals(linked);
  const other=db.transactions.filter(t=>t.type==='Expense'&&!t.studentId);
@@ -914,7 +1044,7 @@ function deleteStudentDialog(id){
 }
 function linkExpense(id){
  const t=db.transactions.find(x=>x.id===id&&x.type==='Expense');
- if(!t||currentUser?.role!=='admin')return;
+ if(!t||!isPortalAdmin())return;
  modal('Expense assignment',`<p>${esc(t.desc)} · ${money(t.amount)} · ${esc(t.date)}</p><label>Student<select class="field" id="expenseOwner"><option value="">Institute expense</option>${db.students.map(s=>`<option value="${Number(s.id)}" ${s.id===t.studentId?'selected':''}>${esc(s.name)} · ${esc(s.batch)} · ${esc(studentCode(s))}</option>`).join('')}</select></label>
  <p>This expense will be removed if the linked student is deleted.</p><button class="btn" id="saveExpenseOwner">Save assignment</button>`);
  $('#saveExpenseOwner').onclick=async e=>{
@@ -924,7 +1054,7 @@ function linkExpense(id){
  save();await pending;if(!failed){closeModal();render();toast('Expense updated.')}
  };
 }
-function studentRows(list=db.students){return table(['Student','Contact','Batch','Status','Actions'],list.map(s=>'<tr><td>'+tableStudent(s)+'</td><td>'+display(s.phone)+'<br><span class="muted">'+esc(s.email||'')+'</span></td><td>'+display(s.batch)+'</td><td><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></td><td><div class="table-actions">'+btn('View','openStudentProfile('+s.id+')','ghost small')+docButton(s)+btn('Edit','editStudent('+s.id+')','light small')+(currentUser?.role==='admin'?'<button class="btn small" style="background:#fff0f1;color:#ac1d31" onclick="deleteStudentDialog('+Number(s.id)+')">Delete</button>':'')+'</div></td></tr>').join(''))}
+function studentRows(list=db.students){return table(['Student','Contact','Batch','Status','Actions'],list.map(s=>'<tr><td>'+tableStudent(s)+'</td><td>'+display(s.phone)+'<br><span class="muted">'+esc(s.email||'')+'</span></td><td>'+display(s.batch)+'</td><td><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></td><td><div class="table-actions">'+btn('View','openStudentProfile('+s.id+')','ghost small')+docButton(s)+btn('Edit','editStudent('+s.id+')','light small')+(isPortalAdmin()?'<button class="btn small" style="background:#fff0f1;color:#ac1d31" onclick="deleteStudentDialog('+Number(s.id)+')">Delete</button>':'')+'</div></td></tr>').join(''))}
 function filterStudents(){let q=($('#studentSearch')?.value||'').trim().toLowerCase(),b=$('#studentBatchFilter')?.value||'',status=$('#studentStatus')?.value||'',ss=db.students.filter(s=>(!b||s.batch===b)&&(!status||s.status===status)&&[s.name,s.phone,s.email,studentCode(s)].some(v=>String(v||'').toLowerCase().includes(q)));$('#studentCount').textContent=ss.length+' of '+db.students.length+' students';$('#studentTable').innerHTML=studentRows(ss)}
 function openStudentProfile(id,tab='Overview'){let s=db.students.find(x=>x.id===id),b=db.batches.find(x=>x.name===s?.batch);if(!b){viewStudent(id);return}selectedBatch=b.id;studentQuery='';studentSort=false;selectedStudent=id;studentPage=Math.max(0,Math.floor(rosterStudents().findIndex(x=>x.id===id)/pageSize));profileTab=tab;go('batches')}
 function openStudentFees(id){openStudentProfile(id,'Fees')}
@@ -1347,7 +1477,7 @@ function syncClosingDate(){
  $('#crYesterday').setAttribute('aria-pressed',String(field.value===smartPrevious(today)));
 }
 function refreshClosingReport(){
- if(!ready||document.hidden||currentUser?.role!=='admin')return;
+ if(!ready||document.hidden||!isPortalAdmin())return;
  const field=$('#closingDay'),box=$('#closingResults');
  if(!box||box.dataset.busy==='1')return;
  if(field){
@@ -1362,7 +1492,7 @@ setInterval(refreshClosingReport,60000);
 document.addEventListener('visibilitychange',refreshClosingReport);
 async function loadClosing(background=false){
  syncClosingDate();
- const box=$('#closingResults');if(!box||!ready||currentUser?.role!=='admin')return;
+ const box=$('#closingResults');if(!box||!ready||!isPortalAdmin())return;
  const day=$('#closingDay')?.value||localDate(),key=box.dataset.seq=String(Number(box.dataset.seq||0)+1);
  if(day>localDate()){box.textContent='Choose today or an earlier date.';return}
  box.dataset.busy='1';
@@ -1371,7 +1501,7 @@ async function loadClosing(background=false){
   await pending;
   if(failed)throw Error();
   const {data}=await request('GET');
-  if(box.isConnected&&box.dataset.seq===key&&ready&&currentUser?.role==='admin'){
+  if(box.isConnected&&box.dataset.seq===key&&ready&&isPortalAdmin()){
  const expanded=new Set([...box.querySelectorAll('[data-cr][aria-expanded=true]')].map(el=>el.dataset.cr));
  box.dataset.day=day;box.innerHTML=$('#closingDay')?.dataset.mode==='running'?runningBody(data,day):closingBody(data,day,page==='dashboard');
  for(const button of box.querySelectorAll('[data-cr]'))if(expanded.has(button.dataset.cr))toggleClosingRow(button);
@@ -1381,7 +1511,7 @@ async function loadClosing(background=false){
 function closingReminder(){
  const day=localDate(),evening=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kathmandu',hour12:false})>='18:00:00';
  const box=$('#closingSummary');
- if(!box||!ready||currentUser?.role!=='admin'||document.hidden)return;
+ if(!box||!ready||!isPortalAdmin()||document.hidden)return;
  const key=day+evening;
  if(box.dataset.period===key)return;
  box.dataset.period=key;
@@ -1404,7 +1534,7 @@ function setTxFilter(v){txFilter=v;document.querySelectorAll('.toolbar .tabs but
 function filterTx(){let q=$('#txSearch').value.toLowerCase(),month=$('#txMonth').value,ss=newest(db.transactions.filter(t=>(!$('#txAccount').value||$('#txAccount').value===(t.account||'Unassigned'))&&(txFilter==='All'||t.type===txFilter)&&(!month||t.date?.startsWith(month))&&String(t.desc+' '+t.category).toLowerCase().includes(q)));$('#txCount').textContent=ss.length+' transactions';$('#txTable').innerHTML=transactionTable(ss)}
 function reports(){head('Reports','Performance reports');let {income,expense}=transactionTotals(),marked=db.attendance.length;return pageHeading('Reports','Review enrollment, attendance and financial performance.',btn('Print report','window.print()','ghost','printer'))+'<div class="stats">'+stat('Total students',db.students.length,'users','All records')+stat('Graduated',db.students.filter(s=>s.status==='Graduated').length,'check','Completed training')+stat('Attendance records',marked,'calendar','All recorded days')+stat('Net income',money(income-expense),'wallet','Calculated from transactions')+'</div><div class="grid2 equal"><section class="panel"><div class="panel-head"><h3>Batch enrollment</h3></div>'+table(['Batch','Students','Status'],db.batches.map(b=>'<tr><td><b>'+esc(b.name)+'</b></td><td>'+db.students.filter(s=>s.batch===b.name).length+'</td><td><span class="status '+stain(b.status)+'">'+esc(b.status)+'</span></td></tr>').join(''))+'</section><section class="panel"><div class="panel-head"><h3>Attendance summary</h3></div>'+table(['Status','Records'],['Present','Absent','Late'].map(v=>'<tr><td>'+v+'</td><td>'+db.attendance.filter(a=>a.status===v).length+'</td></tr>').join(''))+'</section></div><div class="grid2 equal"><section class="panel"><div class="panel-head"><h3>Financial summary</h3></div>'+detail([['Total income',money(income)],['Total expenses',money(expense)],['Net balance',money(income-expense)]])+'</section><section class="panel"><div class="panel-head"><h3>Expense breakdown</h3></div>'+expenseBars(expense)+'</section></div>'}
 function devicesPanel(){
- if(currentUser?.role!=='admin')return '';
+ if(!isPortalAdmin())return '';
  return '<section class="panel" style="margin-bottom:18px"><div class="panel-head"><div><h3>Devices</h3><p>Nepal time · Refreshes every 30 seconds</p></div>'+btn('Refresh','loadDevices()','light small')+'</div><div class="form-group" style="margin-bottom:16px"><label for="deviceModel">This device · Model name</label><input id="deviceModel" maxlength="60" autocomplete="off" placeholder="e.g. iPhone 12 Pro Max" value="'+esc(localModel)+'"><small>iPhone Settings → General → About → Model Name</small><div>'+btn('Save model','saveDeviceModel(this)','light small')+'</div></div><div id="settingsDevices" aria-live="polite"></div></section>';
 }
 setInterval(()=>{
@@ -1428,7 +1558,7 @@ function loginHistory(history,offset,more){
 }
 async function loadDevices(offset,background=false){
  const panel=$('#settingsDevices');
- if(!panel||currentUser?.role!=='admin')return;
+ if(!panel||!isPortalAdmin())return;
  const key=panel.dataset.key=String(Number(panel.dataset.key||0)+1);
  const local='<p><b>This device</b> · '+deviceLabel(navigator.userAgent,localModel)+' · '+esc(currentUser.username)+'</p>';
  offset=offset??Number(panel.dataset.offset||0);
@@ -1450,7 +1580,7 @@ async function loadDevices(offset,background=false){
 }
 async function refreshClosingMail(){
  const el=$('#closingStatus');
- if(!el||currentUser?.role!=='admin')return;
+ if(!el||!isPortalAdmin())return;
  try{
  const m=await request('GET',undefined,'/closing-mail');
  if(!el.isConnected)return;
@@ -1485,15 +1615,22 @@ function modal(title,html){if(!ready)return;if(!$('#modalBack').classList.contai
 }
 requestAnimationFrame(()=>($('#modalBody input:not([type=hidden]),#modalBody select,#modalBody textarea')||$('#closeModal')).focus())}
 function closeModal(){if($('#studentForm')?.inert)return;document.querySelectorAll('.enrol-docs img[src]').forEach(img=>URL.revokeObjectURL(img.src));if($('#studentForm'))$('#studentForm').remove();if($('#docPanel'))$('#docPanel').remove();$('#modalBack').classList.remove('show');document.body.style.overflow='';modalFocus?.focus?.()}
-function openGlobalSearch(){if(currentUser?.role!=='admin')return;modal('Search students',searchInput('globalQuery','Name, student ID, phone or batch','globalResults()')+'<div class="search-results" id="globalResults"></div>');globalResults()}
+function openGlobalSearch(){if(!isPortalAdmin())return;modal('Search students',searchInput('globalQuery','Name, student ID, phone or batch','globalResults()')+'<div class="search-results" id="globalResults"></div>');globalResults()}
 function globalResults(){let q=($('#globalQuery').value||'').trim().toLowerCase(),rows=db.students.filter(s=>[s.name,s.phone,s.batch,studentCode(s)].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,12);$('#globalResults').innerHTML=rows.length?rows.map(s=>'<button class="search-result" onclick="closeModal();openStudentProfile('+s.id+')">'+portrait(s)+'<div><b>'+esc(s.name)+'</b><small>'+esc(studentCode(s))+' · '+display(s.batch)+'</small></div>'+icon('arrow')+'</button>').join(''):emptyState('No matching students','Try a different name or phone number.')}
 function closeMenu(){$('#sidebar').classList.remove('open');$('#mobileShade').classList.remove('show');$('#menu').setAttribute('aria-expanded','false')}
-function go(p,keepDate=false){if(!ready)return;if(p==='attendance'&&!keepDate)filterDate=localDate();if(['dashboard','closing','enquiries'].includes(p)||(currentUser.role!=='admin'&&!rolePages().includes(p)))p='students';page=p;sendActivity(p);document.querySelectorAll('.nav button[data-page]').forEach(b=>{let active=b.dataset.page===p;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});closeMenu();render();window.scrollTo({top:0,behavior:'instant'})}
+function go(p,keepDate=false){if(!ready)return;if(p==='attendance'&&!keepDate)filterDate=localDate();if((p==='approvals'&&!reviewEnabled)||['dashboard','closing','enquiries'].includes(p)||(!isPortalAdmin()&&!rolePages().includes(p)))p='students';page=p;sendActivity(p);document.querySelectorAll('.nav button[data-page]').forEach(b=>{let active=b.dataset.page===p;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});closeMenu();render();window.scrollTo({top:0,behavior:'instant'})}
 function render(){if(!ready)return;completeBatches();
- if(currentUser.role!=='admin'){$('#view').innerHTML=teamView();if(page==='attendance')teamMarks();return}
+ if(page!=='analytics')financeLists=[];
+ if(page==='analytics'&&canFinance()){$('#view').innerHTML=financeAnalytics();return}
+ if(reviewEnabled&&page==='approvals'&&(isPortalAdmin()||currentUser.role==='staff')){
+  head('Approvals','Student changes');
+  $('#view').innerHTML=pageHeading('Approvals',isPortalAdmin()?'Review staff requests before posting changes':'Your requests · Submit from Students',btn('Refresh','loadApprovals()','light'))+'<section class="panel" id="approvalList">Loading…</section>';
+  loadApprovals();return
+ }
+ if(!isPortalAdmin()){$('#view').innerHTML=teamView();if(page==='attendance')teamMarks();return}
  if(page==='access'){$('#view').innerHTML=accessView();loadAccess(0);return}
  let html={enquiries,dashboard,students,batches,attendance,fees,finance,transactions,reports,settings,stock,closing:closingPage,daybook:daybookPage}[page]();$('#view').innerHTML=html;if(page==='closing')loadClosing();if(page==='dashboard'){closingReminder();if(Date.now()-smartStamp>30000&&!smartBusy)smartRefresh()}if(page==='settings'){loadDevices();refreshClosingMail()}if(page==='enquiries')leadRows();if(page==='students')filterStudents();if(page==='batches'){renderWorkspaceSelection();}if(page==='fees')filterFees();if(page==='transactions')filterTx();if(page==='attendance'){$('#attDate').value=filterDate;$('#attBatch').value=filterBatch;$('#attDate').onchange=refreshAttendance;$('#attBatch').onchange=refreshAttendance;refreshAttendance()}}
-function setupUI(){let navIcons={closing:'document',daybook:'calendar',stock:'layers',enquiries:'users',dashboard:'home',batches:'layers',students:'users',attendance:'calendar',fees:'card',finance:'wallet',transactions:'exchange',reports:'chart',settings:'settings'};document.querySelectorAll('.nav button[data-page]').forEach(b=>{let i=b.querySelector('.ico');if(i)i.innerHTML=icon(navIcons[b.dataset.page])});$('#menu').innerHTML=icon('menu');$('#closeModal').innerHTML=icon('close');$('#globalSearch').innerHTML=icon('search')+'<span>Search students</span>';$('#dateIcon').innerHTML=icon('calendar');$('#menu').onclick=()=>{let open=$('#sidebar').classList.toggle('open');$('#mobileShade').classList.toggle('show',open);$('#menu').setAttribute('aria-expanded',String(open))};$('#mobileShade').onclick=closeMenu;$('#closeModal').onclick=closeModal;$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modalBack').classList.contains('show'))closeModal();else closeMenu()}if(e.key==='Tab'&&$('#modalBack').classList.contains('show')){let focusable=[...document.querySelectorAll('#modalBack button:not(:disabled),#modalBack input:not(:disabled):not([type=hidden]),#modalBack select:not(:disabled),#modalBack textarea:not(:disabled)')],first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}});applyInstitute()}
+function setupUI(){let navIcons={analytics:'chart',approvals:'check',closing:'document',daybook:'calendar',stock:'layers',enquiries:'users',dashboard:'home',batches:'layers',students:'users',attendance:'calendar',fees:'card',finance:'wallet',transactions:'exchange',reports:'chart',settings:'settings'};document.querySelectorAll('.nav button[data-page]').forEach(b=>{let i=b.querySelector('.ico');if(i)i.innerHTML=icon(navIcons[b.dataset.page])});$('#menu').innerHTML=icon('menu');$('#closeModal').innerHTML=icon('close');$('#globalSearch').innerHTML=icon('search')+'<span>Search students</span>';$('#dateIcon').innerHTML=icon('calendar');$('#menu').onclick=()=>{let open=$('#sidebar').classList.toggle('open');$('#mobileShade').classList.toggle('show',open);$('#menu').setAttribute('aria-expanded',String(open))};$('#mobileShade').onclick=closeMenu;$('#closeModal').onclick=closeModal;$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modalBack').classList.contains('show'))closeModal();else closeMenu()}if(e.key==='Tab'&&$('#modalBack').classList.contains('show')){let focusable=[...document.querySelectorAll('#modalBack button:not(:disabled),#modalBack input:not(:disabled):not([type=hidden]),#modalBack select:not(:disabled),#modalBack textarea:not(:disabled)')],first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}});applyInstitute()}
 // Photo files are resized locally and never uploaded to a server.
 function resizePhoto(file){return new Promise((resolve,reject)=>{if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)){reject(new Error('Choose a JPG, PNG or WEBP image.'));return}if(file.size>15*1024*1024){reject(new Error('Choose an image smaller than 15 MB.'));return}let url=URL.createObjectURL(file),img=new Image();img.onload=()=>{try{const canvas=document.createElement('canvas'),ratio=Math.min(1,512/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*ratio));canvas.height=Math.max(1,Math.round(img.height*ratio));let c=canvas.getContext('2d');c.fillStyle='#FFFFFF';c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(img,0,0,canvas.width,canvas.height);let out=canvas.toDataURL('image/jpeg',.82);if(out.length>260000)out=canvas.toDataURL('image/jpeg',.55);resolve(out)}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not read this image. Try another one.'))};img.src=url})}
 async function documentJpeg(file){
@@ -1512,7 +1649,7 @@ async function documentJpeg(file){
 }
 const studentDocKinds=[['citizenship_front','Citizenship · Front / नागरिकता अगाडि'],['citizenship_back','Citizenship · Back / नागरिकता पछाडि'],['other_document','Other document / अन्य कागजात']];
 function enrolmentDocs(){
- if(currentUser?.role!=='admin')return '<p class="notice">Student documents · Admin access required</p>';
+ if(!isPortalAdmin())return '<p class="notice">Student documents · Admin access required</p>';
  return '<section class="enrol-docs"><b>Citizenship photocopy / नागरिकताको प्रतिलिपि</b><p>Optional · JPG, PNG or WebP up to 15 MB each</p>'+studentDocKinds.map(([key,label])=>'<div><label for="file_'+key+'">'+label+'</label><input type="file" accept="image/*" id="file_'+key+'" data-kind="'+key+'"><img hidden alt="'+label+'"><button class="btn ghost small" type="button" hidden>Clear selection</button></div>').join('')+'<small role="status"></small></section>';
 }
 function initDocFields(form,id){
@@ -1603,16 +1740,16 @@ if(!form.isConnected||!ready)return;
 closeModal();if(page==='batches'){let b=db.batches.find(b=>b.name===d.batch);selectedBatch=b?.id;selectedStudent=id;studentQuery='';studentPage=Math.max(0,Math.floor(rosterStudents().findIndex(x=>x.id===id)/pageSize));profileTab='Overview'}render();toast('Student '+(s.id?'updated':'added')+' successfully.');if(payment)receipt(payment.id)}
 }
 function citizenPreview(s){
- return currentUser?.role==='admin'?'<citizen-preview data-id="'+esc(String(s.id))+'" style="display:block;margin:16px 0"></citizen-preview>':'';
+ return isPortalAdmin()?'<citizen-preview data-id="'+esc(String(s.id))+'" style="display:block;margin:16px 0"></citizen-preview>':'';
 }
 customElements.define('citizen-preview',class extends HTMLElement{
  async connectedCallback(){
-  if(currentUser?.role!=='admin')return;
+  if(!isPortalAdmin())return;
   const id=this.dataset.id, token=this.token={};
   this.textContent='Loading citizenship…';
   try{
    await pending;
-   if(!this.isConnected||currentUser?.role!=='admin')return;
+   if(!this.isConnected||!isPortalAdmin())return;
    if(failed)throw Error();
    const docs=await request('GET',undefined,'/students/'+id+'/documents?revision='+revision);
    if(this.token===token)this.showPhotos(docs);
@@ -1623,7 +1760,7 @@ customElements.define('citizen-preview',class extends HTMLElement{
  showPhotos(docs){
   this.token=null;
   this.replaceChildren();
-  if(!this.isConnected||currentUser?.role!=='admin')return;
+  if(!this.isConnected||!isPortalAdmin())return;
   for(const [key,label] of studentDocKinds.slice(0,2)){
    if(!docs[key])continue;
    const caption=document.createElement('strong'),img=document.createElement('img');
@@ -1636,10 +1773,10 @@ customElements.define('citizen-preview',class extends HTMLElement{
   if(!this.childElementCount)this.textContent='Citizenship not uploaded';
  }
 });
-function docButton(s){return currentUser?.role==='admin'?btn('Documents','openDocs('+s.id+')','light small'):''}
+function docButton(s){return isPortalAdmin()?btn('Documents','openDocs('+s.id+')','light small'):''}
 async function openDocs(id){
  const s=db.students.find(x=>x.id===id);
- if(!s||currentUser?.role!=='admin')return;
+ if(!s||!isPortalAdmin())return;
  modal('Student documents','<div id="docPanel"><b>'+esc(s.name)+'</b><p role="status">Loading…</p><div></div></div>');
  const panel=$('#docPanel'),status=panel.querySelector('p'),list=panel.lastElementChild;
  let busy=false;
