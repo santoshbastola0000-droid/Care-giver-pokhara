@@ -259,7 +259,15 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 #personalFilter{margin:12px 0;padding:9px;background:white;color:#174874;border:1px solid #ccdaeb;border-radius:9px}
 @media(max-width:500px){#myFees{padding:12px}#myFees article{padding:15px}.studentTop{gap:9px}.portrait{width:52px;height:52px}.tinyQR{width:72px}.studentStats button{padding:12px 7px;font-size:11px}.studentStats strong{font-size:14px}.studentTabs button{font-size:13px}}
 </style>
-</head>
+<style>
+#udCounts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}#udCounts button{padding:7px 11px;font-weight:500;font-size:13px;border-radius:9px}#udCounts b{margin-left:4px}.udRow{padding:11px 0}.udTools{margin-top:0}
+#myFees{max-width:none;margin:0;padding:0}#myFees .studentCard,#myFees article.panel{background:white;color:var(--ink);box-shadow:0 3px 12px #142d4f07;border:1px solid var(--line);border-radius:16px}
+#myFees .studentTop h2{color:var(--ink)}#myFees .studentMeta,#myFees .studentTop small,#myFees .studentTop span{color:#536885}#myFees .studentMeta{border-top-color:var(--line)}#myFees .studentTools>*{color:#0e4ea8;background:#eef5ff;border:1px solid #dbeafe;border-radius:9px}
+#myFees .tinyQR{border:1px solid #dbeafe}.btn.expenseAction{background:#b32133;color:white}
+#myFees .stats{margin:14px 0}#myFees .stats[hidden]{display:none!important}#myFees #feeSubmit{max-width:540px;margin:auto}
+#myFees #personalFilter{width:auto}.faRow small{overflow-wrap:anywhere}
+@media print{#directorFigures .stats{display:grid;grid-template-columns:repeat(3,1fr)}#directorFigures table{min-width:0;width:100%;font-size:10px;table-layout:fixed}#directorFigures td,#directorFigures th{padding:4px;white-space:normal;overflow-wrap:anywhere}}
+</style></head>
 <body><section class="login-screen" id="loginScreen" aria-labelledby="loginTitle"><div class="login-card">
 <div class="login-brand"><div class="logo" id="loginLogo" aria-hidden="true"><img src="./institute-logo.webp" alt="" width="60" height="60"></div><div><b>Pokhara Technical Training &amp; Study Center</b><small>Pokhara, Nepal</small></div></div>
 <h1 id="loginTitle">Welcome back</h1><p id="loginDescription">Sign in to access the student management system.</p>
@@ -281,10 +289,11 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 <noscript><p>JavaScript is required to sign in.</p></noscript></div></section><div class="app" id="app" hidden inert>
 <aside class="sidebar" id="sidebar"><div class="brand"><div class="logo" aria-hidden="true"><img src="./institute-logo.webp" alt="" width="48" height="48"></div><div><b>Pokhara Technical Training &amp; Study Center</b><small>Student Management System</small></div></div>
 <div class="nav-label">MAIN MENU</div><nav class="nav" id="nav">
+<button data-page="overview"><span class="ico"></span>My profile</button><button data-page="myfees"><span class="ico"></span>My fees</button><button data-page="myactivity"><span class="ico"></span>My activity</button>
 
 <button data-page="batches"><span class="ico">▤</span>Batches</button><button class="active" data-page="students"><span class="ico">♙</span>Students</button><button data-page="attendance"><span class="ico">✓</span>Attendance</button>
-<div class="nav-label">FINANCE</div><button data-page="daybook"><span class="ico">▣</span>Day Book</button><button data-page="stock"><span class="ico">▣</span>Stock</button><button data-page="fees"><span class="ico">▣</span>Fees</button><button data-page="analytics"><span class="ico">▥</span>Finance Analytics</button><button data-page="finance"><span class="ico">रु</span>Income & Expenses</button><button data-page="transactions"><span class="ico">⇄</span>Transactions</button><button data-page="reports"><span class="ico">▥</span>Reports</button>
-<div class="nav-label">SYSTEM</div><button data-page="approvals"><span class="ico">✓</span>Approvals <b id="approvalCount"></b></button><button data-page="access"><span class="ico">⚙</span>Users</button><button data-page="settings"><span class="ico">⚙</span>Settings</button></nav>
+<div class="nav-label">FINANCE</div><button data-page="entries"><span class="ico"></span>Income &amp; Expenses</button><button data-page="daybook"><span class="ico">▣</span>Day Book</button><button data-page="stock"><span class="ico">▣</span>Stock</button><button data-page="fees"><span class="ico">▣</span>Fees</button><button data-page="analytics"><span class="ico">▥</span>Finance Analytics</button><button data-page="finance"><span class="ico">रु</span>Income & Expenses</button><button data-page="transactions"><span class="ico">⇄</span>Transactions</button><button data-page="reports"><span class="ico">▥</span>Reports</button>
+<div class="nav-label">SYSTEM</div><button data-page="approvals"><span class="ico">✓</span>Approvals <b id="approvalCount"></b></button><button data-page="access"><span class="ico">⚙</span>Users</button><button data-page="teamhistory"><span class="ico"></span>Staff activity</button><button data-page="logins"><span class="ico"></span>Login History</button><button data-page="settings"><span class="ico">⚙</span>Settings</button></nav>
 <div class="sidebar-bottom"><b id="instituteName">Pokhara Technical Training &amp; Study Center</b><small id="instituteLocation">Pokhara, Nepal</small></div><div class="profile"><div class="avatar" id="profileAvatar">A</div><div class="profile-text"><b id="profileName">Account</b><small id="profileRole">Staff</small></div></div><div class="sidebar-actions"><button type="button" class="btn ghost small" id="recoveryButton">Export recovery data</button><button type="button" class="btn ghost small" id="logoutButton">Log out</button></div></aside>
 <button class="mobile-shade" id="mobileShade" aria-label="Close navigation"></button>
 <main class="main"><header class="topbar"><div class="topbar-left"><button class="mobile-menu" id="menu" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"></button><div class="topbar-title"><div class="system-title">Pokhara Technical Training &amp; Study Center</div><h2 id="pageTitle">Students</h2><p id="pageSub"></p></div></div><div class="topright"><button class="global-search" id="globalSearch" onclick="openGlobalSearch()" aria-label="Search students"></button><span class="pill"><span id="dateIcon"></span><span id="today"></span></span><div class="top-admin"><div class="avatar" id="topAvatar">A</div><span><b id="topName">Account</b><small id="topRole">Staff</small></span></div></div></header><section class="content" id="view"></section></main></div>
@@ -1904,18 +1913,17 @@ function personalDashboard(data){
  <div class="studentMeta">${data.linked?esc(s.batch||'Student')+' · '+esc(s.status||'Linked'):'Awaiting student link'} · Joined ${esc(new Date(p.joined).toLocaleDateString('en-GB',{timeZone:'Asia/Kathmandu',month:'short',year:'numeric'}))}</div>
  <div class="studentTools"><label>Change photo<input hidden type="file" id="portraitUpload" accept="image/jpeg,image/png,image/webp"></label>${p.photo?'<button id="removePortrait">Remove photo</button>':''}</div><small id="portraitMessage" role="status"></small></article>
  <dialog id="qrDialog"><h3>Profile QR</h3><div>${profileQR(p.key)}</div><b>${esc(p.name)}</b><p>Show this to the institute for account lookup. This QR is not for payments.</p><button class="btn" onclick="this.closest('dialog').close()">Close</button></dialog>
- <div class="studentStats"><button data-panel="fees">Outstanding<strong>${s?money(due):'—'}</strong></button><button data-panel="fees">Paid<strong>${s?money(s.paid):'—'}</strong></button><button data-panel="activity" data-category="Attendance">Attendance<strong>${marks.length?present+' / '+marks.length:'—'}</strong></button></div>
- <div class="studentTabs"><button data-panel="overview">Overview</button><button data-panel="fees">My fees</button><button data-panel="activity">Activity</button></div>
+ <div class="stats" id="myStats">${stat('Outstanding',s?money(due):'—','wallet')}${stat('Paid',s?money(s.paid):'—','card')}${stat('Attendance',marks.length?present+' / '+marks.length:'—','calendar','Present or late')}</div>
  <div id="studentOverview"><article>${data.linked?`<h3>${due?'Fee summary':'All fees paid'}</h3><p>${money(s.paid)} paid of ${money(Math.max(0,Math.round((s.fee-s.discount)*100)/100))}</p><progress value="${Math.min(s.paid,Math.max(1,s.fee-s.discount))}" max="${Math.max(1,s.fee-s.discount)}"></progress>${data.history.some(h=>h.status==='Pending')?'<p>Payment awaiting approval</p>':''}<button class="btn" data-panel="fees">${due?'View fees & payment':'View payments'}</button>`:'<h3>Student record pending</h3><p>Share your profile QR with the institute to link your student record.</p>'}</article></div>
  <article id="personalEvents"><div class="faTop"><h3>Recent activity</h3><button class="btn light small" data-panel="activity">View all</button></div>
  <select aria-label="Filter activity" id="personalFilter"><option value="">All activity</option><option>Payments</option><option>Attendance</option><option>Account</option><option>Views</option></select>
- <div id="personalList"></div><button class="btn light small" id="olderEvents">Show more</button><p>Sign-ins, sign-outs and page views cover the last 30 days. Times are in Nepal time.</p></article>`
+ <div id="personalList"></div><button class="btn light small" id="olderEvents">Show more</button><p>Page views cover the last 30 days. See Login History for sign-ins.</p></article>`
 }
 function wireDashboard(data){
  const p=data.profile,root=$('#myFees'),panel=$('#personalEvents'),filter=$('#personalFilter'),more=$('#olderEvents');
  let limit=5,tab='overview';
  function list(){
- const rows=p.activity.filter(e=>!filter.value||filter.value===e.kind);
+ const rows=p.activity.filter(e=>!['Signed in','Signed out'].includes(e.title)&&(!filter.value||filter.value===e.kind));
  $('#personalList').innerHTML=rows.slice(0,limit).map(e=>`<div class="eventRow"><i class="event${e.kind}"></i><div><b>${esc(e.title)}</b>${e.detail?`<br>${esc(e.detail)}`:''}<br><small>${esc(e.at.length===10?e.at:nepalTime(e.at))}</small></div>${e.amount?`<strong>${money(e.amount)}</strong>`:''}</div>`).join('')||'<p>No activity in this category yet.</p>';more.hidden=rows.length<=limit||tab==='overview'
  }
  function select(which,category=''){
@@ -1924,7 +1932,7 @@ function wireDashboard(data){
  filter.hidden=tab!=='activity';panel.querySelector('[data-panel]').hidden=tab==='activity';panel.querySelector('h3').textContent=tab==='overview'?'Recent activity':'All activity';
  root.querySelectorAll('.studentTabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.panel===tab)));list()
  }
- root.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{select(b.dataset.panel,b.dataset.category);trackPersonal({fees:'My fees',overview:'My profile',activity:'My activity'}[tab]);root.querySelector('.studentTabs').scrollIntoView({block:'nearest'})});
+ root.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{personalCategory=b.dataset.category||'';go(b.dataset.panel==='fees'?'myfees':'myactivity')});
  filter.onchange=()=>{limit=20;list()};more.onclick=()=>{limit+=20;list()};
  $('#expandProfileQR').onclick=()=>{$('#qrDialog').showModal();trackPersonal('Profile QR')};
  async function photo(file){
@@ -1934,15 +1942,17 @@ function wireDashboard(data){
  }
  $('#portraitUpload').onchange=e=>{if(e.target.files.length)photo(e.target.files[0])};
  if($('#removePortrait'))$('#removePortrait').onclick=()=>{if(confirm('Remove your profile photo?'))photo(null)};
- select('overview');trackPersonal('My profile')
+ const active=page==='myfees'?'fees':page==='myactivity'?'activity':'overview';
+ select(active,personalCategory);personalCategory='';
+ root.querySelector('.studentCard').hidden=active!=='overview';$('#myStats').hidden=active==='activity';
+ trackPersonal({overview:'My profile',fees:'My fees',activity:'My activity'}[active])
 }
 function feeScreen(data){
  if(!data.linked)return `<article><h2>My fees</h2><p>Waiting for your student record. Ask the institute to link your username <b>${esc(currentUser.username)}</b> to your student profile.</p></article>`;
  const {student:s,qr,history}=data,total=Math.max(0,Math.round((s.fee-s.discount)*100)/100),due=Math.max(0,Math.round((total-s.paid)*100)/100),pct=total?Math.min(100,Math.round(s.paid/total*100)):100;
  const waiting=history.find(t=>t.status==='Pending');
- return `<h2>My fees</h2><p>${esc(s.name)} · ${esc(s.batch||'')}</p>
- <article class="myBalance">Outstanding balance<h1>${money(due)}</h1><progress value="${pct}" max="100"></progress>
- <div class="faTop"><b>Paid ${money(s.paid)}</b><b>Total ${money(total)}</b></div></article>
+ return `<p>${esc(s.name)} · ${esc(s.batch||'')}</p>
+
  <article>${!due?'<h3>Fees paid in full</h3>':waiting?`<h3>Pending approval · ${money(waiting.amount)}</h3><p>Do not pay again. Your balance will update after verification.</p>`:!qr?'<h3>Payment QR not available yet</h3><p>Please contact the institute.</p>':`<h3>Pay by QR</h3><p>Check the recipient in your banking app before paying.</p>
  <img src="${esc(qr.image)}" alt="Institute bank payment QR"><center><b>${esc(qr.recipient)}</b></center>
  <form id="feeSubmit"><label>Amount paid (NPR)<input name="amount" type="number" step="0.01" min="0.01" max="${due}" required></label>
@@ -1994,9 +2004,10 @@ async function showFees(data){
  const root=$('#myFeeContent');
  try{
  data=data||await request('GET',undefined,'/my-fees');
- if(!ready||currentUser?.role!=='user')return;
+ if(!ready||currentUser?.role!=='user'||!root?.isConnected)return;
  root.innerHTML=data.profile?personalDashboard(data)+'<div id="studentFeesPane" hidden>'+feeScreen(data)+'</div>':feeScreen(data);
  if(data.profile)wireDashboard(data);
+ root.querySelectorAll('article').forEach(el=>el.classList.add('panel'));
  const f=$('#feeSubmit');if(!f)return;
  const getProof=data.paymentProof?attachProof(f):()=>null;
  f.onsubmit=async e=>{
@@ -2013,17 +2024,24 @@ async function enterFeePortal(restoring){
  const data=await request('GET',undefined,'/my-fees');
  if(!restoring){try{await persistSession()}catch{}}
  ready=true;checkExpiry();if(!ready)return;
- tracking=false;$('#loginScreen').hidden=true;$('#app').hidden=true;
+ tracking=false;$('#loginScreen').hidden=true;$('#app').hidden=false;$('#app').inert=false;
+ db={students:[],batches:[],transactions:[],attendance:[],settings:{}};setupRole();applyUser();applyInstitute();
  document.title='My profile · Pokhara Technical Training';
- document.body.insertAdjacentHTML('beforeend',`<section id="myFees"><div class="faTop"><b>Pokhara Technical Training<br>&amp; Study Center</b><div>${btn('Refresh','showFees()','light small')} ${btn('Logout','logout()','light small')}</div></div><div id="myFeeContent"></div></section>`);
- await showFees(data)
+ initialPersonal=data;go('overview')
+}
+let initialPersonal=null,personalCategory='';
+function renderPersonal(){
+ const title={overview:'My profile',myfees:'My fees',myactivity:'My activity'}[page]||'My profile';
+ head(title,'Student account');
+ $('#view').innerHTML=pageHeading(title,esc(currentUser.username),btn('Refresh','showFees()','light'))+'<section id="myFees"><div id="myFeeContent">Loading…</div></section>';
+ const data=initialPersonal;initialPersonal=null;showFees(data)
 }
 function userAccessRow(u){
  const self=String(currentUser.id)===String(u.id),elevated=currentUser.role==='super_admin',locked=self||(!elevated&&['super_admin','admin'].includes(u.role));
  const allowed=['user','staff','teacher','md',...(elevated?['admin','super_admin']:[])];
  const state=u.role==='user'?(u.studentId?'Active':'Pending'):u.enabled?'Active':'Disabled';
  return `<div class="udRow" data-login="${esc(u.username)}" data-person="${esc((u.name||'')+' '+(u.loginId||''))}" data-role="${esc(u.role)}" data-state="${state}">
- <div class="udIdentity"><b>${esc(u.username.slice(0,2).toUpperCase())}</b><div><strong>${u.name?esc(u.name)+' · ':''}${esc(u.username)}${self?' (you)':''}</strong><br><small>${u.loginId?'ID: '+esc(u.loginId)+' · ':''}${u.codeVerified?'Institute code verified · ':''}${roles[u.role]} · <span class="ud${state}">${state}</span></small>${u.role==='user'?'<br><button class="btn light small" data-uid="'+esc(u.id)+'" data-student="'+esc(u.studentId||'')+'" onclick="feeLink(this)">'+(u.studentId?'Linked student #'+esc(u.studentId):'Link student')+'</button>':''}</div></div>
+ <div class="udIdentity"><b>${esc(u.username.slice(0,2).toUpperCase())}</b><div><strong>${u.name?esc(u.name)+' · ':''}${esc(u.username)}${self?' (you)':''}</strong><br><small>${u.loginId?'ID: '+esc(u.loginId)+' · ':''}${u.codeVerified?'Institute code verified · ':''}${roles[u.role]} · <span class="ud${state}">${state}</span></small>${u.role==='staff'&&u.permissions?'<br><button class="btn light small" data-uid="'+esc(u.id)+'" data-rules="'+esc(JSON.stringify(u.permissions))+'" onclick="customPermissions(this)">Permissions</button>':''}${u.role==='user'?'<br><button class="btn light small" data-uid="'+esc(u.id)+'" data-student="'+esc(u.studentId||'')+'" onclick="feeLink(this)">'+(u.studentId?'Linked student #'+esc(u.studentId):'Link student')+'</button>':''}</div></div>
  ${locked?`<small>${self?'Your account':'Super Admin manages this account'}</small>`:
  `<select aria-label="Role for ${esc(u.username)}" onchange="updateAllow(this)">${allowed.map(r=>`<option value="${r}" ${r===u.role?'selected':''}>${roles[r]}</option>`).join('')}</select>
  <label><input type="checkbox" ${u.enabled?'checked':''} ${['user','admin','super_admin'].includes(u.role)?'disabled':''}> Team login</label>
@@ -2055,7 +2073,7 @@ async function loadAccounts(name=''){
  if(!root.isConnected||root.dataset.seq!==seq)return;
  if(accessVersion!==3)throw Error();
  const counts=[['All users','',users.length],['Admins','Admins',users.filter(u=>['admin','super_admin'].includes(u.role)).length],['Active','Active',users.filter(u=>u.enabled||u.studentId).length],['Pending','Pending',users.filter(u=>u.role==='user'&&!u.studentId).length]];
- $('#udCounts').innerHTML=counts.map(([label,state,total])=>`<button data-filter="${state}" onclick="selectAccounts(this.dataset.filter)">${label}<strong>${total}</strong></button>`).join('');
+ $('#udCounts').innerHTML=counts.map(([label,state,total])=>'<button data-filter="'+state+'" onclick="selectAccounts(this.dataset.filter)">'+label+' <b>'+total+'</b></button>').join('');
  root.innerHTML=users.map(userAccessRow).join('');
  const key=profileLookup();
  if(key){
@@ -2072,8 +2090,8 @@ async function loadAccounts(name=''){
  }catch{if(root.isConnected&&root.dataset.seq===seq){root.textContent='Could not load accounts. Please refresh.';$('#udCounts').innerHTML='';$('#udShown').textContent=''}}
 }
 function accountPanel(){
- return `<div id="udCounts"></div><section class="panel"><h3>Accounts & roles</h3>
- <p>Verify the owner, then link a User to their own student record. Team roles grant institute access. Saving a change signs that account out. Only a Super Admin can assign or change administrator roles.</p>
+ return `<div id="udCounts"></div><section class="panel">
+
  <div class="udTools"><input id="udSearch" type="search" aria-label="Search name or username" placeholder="Search name or username" oninput="filterAccounts()">
  <select id="udRole" aria-label="Filter role" onchange="filterAccounts()"><option value="">All roles</option>${Object.entries(roles).map(([v,label])=>`<option value="${v}">${label}</option>`).join('')}</select>
  <select id="udState" aria-label="Filter status" onchange="filterAccounts()"><option value="">All statuses</option><option value="Admins">All admins</option><option>Active</option><option>Pending</option><option>Disabled</option></select>
@@ -2094,7 +2112,7 @@ function createTeamUser(){
 function requestChange(id){
  const s=db.students.find(x=>x.id===id);
  if(!s||currentUser.role!=='staff')return;
- modal('Request approval · '+s.name,`<form id="propose"><div class="form-group"><label>Request type</label><select name="kind"><option>Payment</option><option value="Fee">Change total fee</option><option value="Name">Edit name</option><option value="Batch">Change batch</option></select></div><div id="proposedFields"></div><p>No changes until an administrator approves.</p><button class="btn" type="submit">Submit for approval</button></form>`);
+ modal('Request approval · '+s.name,`<form id="propose"><div class="form-group"><label>Request type</label><select name="kind">${['Payment','Fee','Name','Batch'].filter(canStaff).map(k=>'<option value="'+k+'">'+({Payment:'Payment',Fee:'Change total fee',Name:'Edit name',Batch:'Change batch'})[k]+'</option>').join('')}</select></div><div id="proposedFields"></div><p>No changes until an administrator approves.</p><button class="btn" type="submit">Submit for approval</button></form>`);
  const f=$('#propose');
  (f.elements.kind.onchange=()=>{
   const k=f.elements.kind.value;
@@ -2111,6 +2129,7 @@ function requestChange(id){
  }
 }
 function approvalText(r){
+ const extra=extraText(r);if(extra)return extra;
  const p=r.proposal,o=r.original;
  if(r.kind==='Payment'){
   const due=o?Math.round((o.fee-o.discount-o.paid)*100)/100:0;
@@ -2126,17 +2145,19 @@ async function loadApprovals(){
   if(!root.isConnected)return;
   const count=items.filter(r=>r.status==='Pending').length;
   $('#approvalCount').textContent=count||'';
-  root.innerHTML=`<h3>${count} pending</h3>`+items.map(r=>`<div class="faRow"><div><b>${esc(r.name)} · ${esc(r.kind)} · #${esc(r.student)}</b><p>${approvalText(r)}</p>${r.hasProof&&isPortalAdmin()?`<button class="btn light small" onclick="viewPaymentProof('${esc(r.id)}')">View screenshot</button><br>`:''}<small>${esc(r.author)} · ${nepalTime(r.created)}</small></div><div><b>${esc(r.status)}</b> ${r.reviewer?esc(r.reviewer)+' · '+nepalTime(r.reviewed):''}
+  root.innerHTML=`<h3>${count} pending</h3>`+items.map(r=>`<div class="faRow"><div><b>${esc(r.name)} · ${esc(r.kind)} · #${esc(r.id)}</b><p>${approvalText(r)}</p>${r.reason?'<p>Reason: '+esc(r.reason)+'</p>':''}${r.hasProof&&isPortalAdmin()?`<button class="btn light small" onclick="viewPaymentProof('${esc(r.id)}')">View screenshot</button><br>`:''}<small>${esc(r.author)} · ${nepalTime(r.created)}</small></div><div><b>${esc(r.status)}</b> ${r.reviewer?esc(r.reviewer)+' · '+nepalTime(r.reviewed):''}
   ${r.status==='Pending'&&isPortalAdmin()?`<button class="btn small" onclick="reviewChange(this,'${esc(r.id)}','Approved')">Approve</button><button class="btn small" style="background:#be3442" onclick="reviewChange(this,'${esc(r.id)}','Rejected')">Reject</button>`:''}</div></div>`).join('')
  }catch{root.textContent='Could not load approvals. Verify the server update and refresh.'}
 }
 async function reviewChange(button,id,decision){
+ const reason=decision==='Rejected'?prompt('Reason for rejection (shown to requester)')?.trim():'';
+ if(decision==='Rejected'&&!reason)return;
  if(!confirm((decision==='Approved'?'Approve':'Reject')+' this request?\n'+button.closest('.faRow').firstElementChild.innerText))return;
  button.disabled=true;
  try{
   await pending;
   if(failed)throw Error('Save failed');
-  await request('PUT',{decision},'/approvals/'+id);
+  await request('PUT',{decision,reason},'/approvals/'+id);
   if(decision==='Approved'){location.reload();return}
   toast('Request rejected.');await loadApprovals()
  }catch(e){toast(authError(e,'Could not confirm. Refresh before retrying.'),true);await loadApprovals()}
@@ -2171,41 +2192,173 @@ function startActivity(){
   },()=>toast('Location unavailable. Only network IP is recorded.'),{timeout:12000,enableHighAccuracy:false});
  }
 }
+function canStaff(key){
+ return currentUser?.role==='staff'&&(db.permissions?db.permissions[key]===true:['Payment','Fee','Batch','Name'].includes(key))
+}
 function rolePages(){
- return {admin:null,md:['analytics','dashboard','students','attendance','fees','transactions','enquiries'],staff:['approvals','dashboard','students','enquiries','attendance'],teacher:['dashboard','students','attendance']}[currentUser.role]||[];
+ const pages=['students','attendance','logins'];
+ if(currentUser.role==='user')return ['overview','myfees','myactivity','logins'];
+ if(currentUser.role==='md')pages.push('batches','analytics','fees','transactions',...(db.teamPermissions?['daybook','stock','reports','teamhistory','approvals']:[]));
+ if(currentUser.role==='staff'){
+  if(db.teamPermissions&&!canStaff('Attendance'))pages.splice(pages.indexOf('attendance'),1);
+  pages.push('batches','approvals');
+  if(db.teamPermissions)pages.push('teamhistory');
+  if(canStaff('Income')||canStaff('Expense'))pages.push('entries');
+  if(canStaff('Stock'))pages.push('stock')
+ }
+ return pages
 }
 function setupRole(){
- document.querySelectorAll('#nav [data-page],#nav .nav-label,#globalSearch').forEach(el=>el.style.removeProperty('display'));
+ const allowed=rolePages(),admin=isPortalAdmin();
  $('#approvalCount').textContent='';refreshRequestCount();
- $('#nav [data-page="approvals"]').style.display=reviewEnabled?'':'none';
- if(isPortalAdmin())return;
- document.querySelectorAll('#nav [data-page],#nav .nav-label,#globalSearch').forEach(el=>{if(!rolePages().includes(el.dataset.page))el.style.display='none'});
+ for(const el of document.querySelectorAll('#nav [data-page]')){
+  const p=el.dataset.page;
+  const visible=admin?!['overview','myfees','myactivity','entries'].includes(p):allowed.includes(p);
+  el.style.display=visible&&(p!=='approvals'||reviewEnabled)?'':'none'
+ }
+ for(const label of document.querySelectorAll('#nav .nav-label')){
+  let el=label.nextElementSibling,visible=false;
+  while(el&&!el.classList.contains('nav-label')){if(el.style.display!=='none')visible=true;el=el.nextElementSibling}
+  label.style.display=visible?'':'none'
+ }
+ $('#globalSearch').style.display=admin?'':'none';
+ $('#recoveryButton').style.display=admin?'':'none'
+}
+function customPermissions(button){
+ const values=JSON.parse(button.dataset.rules),labels={Admission:'Add student',Name:'Edit name',Batch:'Change batch',Fee:'Change fee',Payment:'Record payment',Income:'Add income',Expense:'Add expense',Stock:'Stock movements',Attendance:'Mark attendance',Balance:'Individual balance',Receipt:'Print receipts'};
+ modal('Permissions · '+button.closest('.udRow').dataset.login,`<form id="permissionForm"><div class="form-grid">${Object.keys(labels).map(k=>`<label class="faRow">${labels[k]} <input style="width:18px;height:18px" type="checkbox" name="${k}" ${values[k]?'checked':''}></label>`).join('')}</div><p>Edits and financial entries still require approval. Saving signs this staff member out.</p><button class="btn">Save permissions</button></form>`);
+ $('#permissionForm').onsubmit=async e=>{
+  e.preventDefault();const f=e.target;f.querySelector('button').disabled=true;
+  const permissions=Object.fromEntries(Object.keys(labels).map(k=>[k,f.elements.namedItem(k).checked]));
+  try{await request('PUT',{permissions},'/users/'+button.dataset.uid+'/permissions');closeModal();toast('Permissions saved.');await loadAccounts()}
+  catch{toast('Could not save permissions. Refresh and try again.',true)}finally{f.querySelector('button').disabled=false}
+ }
+}
+function requestExtra(kind,index){
+ if(!canStaff(kind))return;
+ const d=localDate(),field=(name,title,type='text',attrs='')=>`<div class="form-group"><label>${title}</label><input name="${name}" type="${type}" ${attrs} required></div>`,select=(name,title,opts)=>`<div class="form-group"><label>${title}</label><select name="${name}" required>${opts.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>`;
+ let fields=field('date','Date','date',`max="${d}" value="${d}"`);
+ if(kind==='Admission')fields+=field('name','Full name','text','maxlength="120"')+field('phone','Phone','tel','pattern="[+]?[0-9]{7,15}"')+select('batch','Batch',db.batches.filter(b=>b.status!=='Completed').map(b=>b.name))+field('fee','Total fee','number','min="0" step=".01" value="40000"');
+ else if(kind==='Attendance'){
+  const date=$('#teamDay').value,mark=db.attendance.find(m=>m.studentId===index&&m.date===date);
+  if(!mark)return;
+  fields=`<p>${esc(db.students.find(s=>s.id===index).name)} · ${esc(date)} · ${esc(mark.status)}</p><input type="hidden" name="date" value="${esc(date)}">`+select('status','New mark',['Present','Absent','Late'].filter(x=>x!==mark.status))
+ }else if(kind==='Stock'){
+  const x=db.settings.stockItems[index];
+  fields+=select('movement',x.name,x.type==='Reusable'?['In','Issue','Return']:['In','Use','Discard'])+field('qty','Quantity','number','min="1" step="1"')+field('person','Supplier / responsible person','text','maxlength="100"')+field('note','Purpose','text','maxlength="500"')+'<div class="form-group"><label>Expiry for incoming stock (optional)</label><input type="date" name="expiry"></div><p>Stock quantity only. Request the expense separately.</p>'
+ }else fields+=accountField()+field('amount','Amount (NPR)','number','min=".01" step=".01"')+field('category','Category','text','maxlength="60"')+field('description','Description','text','maxlength="250"')+'<p>Use Students to record student fee payments.</p>';
+ modal(kind+' request',`<form id="extraForm"><div class="form-grid">${fields}</div><button class="btn">Send for approval</button></form>`);
+ $('#extraForm').onsubmit=async e=>{
+  e.preventDefault();const f=e.target,body=Object.fromEntries(new FormData(f));body.kind=kind;
+  for(const k of ['amount','fee','qty'])if(k in body)body[k]=Number(body[k]);
+  if(kind==='Stock')body.item=index;
+  if(kind==='Attendance')body.student=index;
+  const button=f.querySelector('[type=submit]')||f.querySelector('button');button.disabled=true;
+  try{await request('POST',body,'/approvals');closeModal();go('approvals');toast('Pending administrator approval.')}
+  catch(err){toast(authError(err,'Could not submit request.'),true)}finally{button.disabled=false}
+ }
+}
+async function individualFinance(id){
+ const s=db.students.find(x=>x.id===id);
+ try{
+ const {due,receipts}=await request('GET',undefined,'/student-finance/'+id);
+ if(!ready||page!=='students')return;
+ modal('Student fees · '+s.name,(due==null?'':'<h3>Outstanding '+money(due)+'</h3>')+(canStaff('Receipt')?table(['Date','Amount','Receipt'],receipts.map((t,i)=>`<tr><td>${esc(t.date)}</td><td>${money(t.amount)}</td><td><button class="btn small" data-print="${i}">Print</button></td></tr>`).join('')):''));
+ document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{
+  const t=receipts[Number(b.dataset.print)];
+  modal('Receipt',`<div class="receipt"><h2>Pokhara Technical Training &amp; Study Center</h2><p>Student fee receipt · PTTSC-${esc(t.id)}</p><p>${esc(s.name)} · ${esc(studentCode(s))}</p><p>${esc(t.date)} · ${esc(t.account)}</p><h3>${money(t.amount)}</h3><p>Authorized signature __________________</p></div>${btn('Print','window.print()')}`)
+ })
+ }catch{toast('Could not open this student’s fees.',true)}
+}
+function extraText(r){
+ const p=r.proposal;
+ switch(r.kind){
+ case 'Admission':return [p.name,p.phone,p.batch,p.date,money(p.fee)].filter(Boolean).map(esc).join(' · ');
+ case 'Income':case 'Expense':return [money(p.amount),p.account,p.category,p.description,p.date].map(esc).join(' · ');
+ case 'Stock':return [p.movement,p.qty,r.original?.unit,p.date,p.expiry,p.person,p.note].filter(Boolean).map(esc).join(' · ');
+ case 'Attendance':return [p.date,r.original?.status,p.status].filter(Boolean).map(esc).join(' → ');
+ default:return ''
+ }
+}
+function loginPage(){
+ head('Login History','Last 30 days');
+ return pageHeading('Login History','Last 30 days · Nepal time',btn('Refresh',"go('logins')",'light'))+
+ (isPortalAdmin()?`<section class="panel"><h3>Signed-in devices</h3><div id="sessionList"></div></section><section class="panel"><div class="toolbar"><input class="field" id="activityUser" placeholder="Search login ID" maxlength="32">${btn('Filter','loadAccess(0)','light small')}</div><div id="historyList">Loading…</div></section>`:'<section class="panel" id="ownLogins">Loading…</section>')
+}
+async function loadLogins(){
+ if(isPortalAdmin())return loadAccess(0);
+ const root=$('#ownLogins');
+ try{
+ const {items}=await request('GET',undefined,'/login-history');
+ root.innerHTML=table(['Account','Device','Login','Logout'],items.map(s=>`<tr><td>${esc(s.username)}</td><td>${deviceLabel(s.device,s.model)}${s.current_session?' · This session':''}</td><td>${nepalTime(s.started)}</td><td>${s.ended?nepalTime(s.ended):'—'}</td></tr>`).join(''))
+ }catch{root.textContent='Login history unavailable. Check the server update.'}
+}
+async function teamHistory(){
+ const root=$('#staffHistory');
+ try{
+ const {events,days,today}=await request('GET',undefined,'/team-history');
+ const now=days.find(x=>x.day===today);
+ root.innerHTML=`<div class="panel-head"><h3>Staff attendance</h3>${currentUser.role==='staff'?(now?.finished?'Checked out':btn(now?'Check out':'Check in',`workday(this,'${now?'out':'in'}')`)):''}</div>`+
+ table(['Staff','Day','Check in','Check out','Hours'],days.map(r=>`<tr><td>${esc(r.username)}</td><td>${esc(r.day)}</td><td>${nepalTime(r.started)}</td><td>${nepalTime(r.finished)}</td><td>${r.finished?((new Date(r.finished)-new Date(r.started))/3600000).toFixed(2):'—'}</td></tr>`).join(''))+
+ '<h3 style="margin:20px 0">Activity · 30 days</h3>'+table(['Time','Staff','Action'],events.map(r=>`<tr><td>${nepalTime(r.at)}</td><td>${esc(r.username)}</td><td>${esc(r.event)}</td></tr>`).join(''))
+ }catch{root.textContent='Activity unavailable. Check the server update.'}
+}
+async function workday(button,action){
+ button.disabled=true;
+ try{await request('POST',{action},'/workday');await teamHistory()}catch{toast('Unable to update attendance. Refresh to check the current status.',true);button.disabled=false}
+}
+function stockReview(){
+ const items=db.settings.stockItems,md=currentUser.role==='md';
+ const states=items.map(invState);
+ return pageHeading('Stock','Inventory and movements')+`<div class="stats">${stat('Stock items',items.length,'layers')}${stat('Low stock',states.filter(x=>x.status==='Low Stock').length,'chart')}${stat('Out of stock',states.filter(x=>!x.available).length,'document')}</div><section class="panel">`+
+ table(['Item','Available','Issued','Status',md?'Value':'Request'],items.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${states[i].available} ${esc(x.unit)}</td><td>${states[i].issued}</td><td>${esc(states[i].status)}</td><td>${md?money(states[i].value):btn('Stock in / out',`requestExtra('Stock',${i})`,'light small')}</td></tr>`).join(''))+'</section>'+
+ (md?'<section class="panel"><h3>Movement history</h3>'+table(['Date','Item','Type','Quantity','Recorded by'],newest(states.flatMap(a=>a.rows)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.item)}</td><td>${esc(x.kind)}</td><td>${esc(x.qty)}</td><td>${esc(x.recordedBy)}</td></tr>`).join(''))+'</section>':'')
+}
+function directorReport(){
+ const daily=page==='daybook',today=localDate();
+ return pageHeading(daily?'Day Book':'Reports','Read-only · Nepal time',btn('Print / PDF','window.print()','light')+btn('Excel','downloadReport()'))+`<section class="panel"><div class="toolbar"><select class="field" id="periodType" onchange="drawReport(true)">${daily?'<option value="date">Daily</option>':''}<option value="month">Monthly</option><option value="number">Yearly</option></select><input class="field" aria-label="Period" id="reportPeriod" type="${daily?'date':'month'}" value="${today.slice(0,daily?10:7)}" onchange="drawReport()"></div><div id="directorFigures"></div></section>`
+}
+function drawReport(reset=false){
+ const input=$('#reportPeriod'),type=$('#periodType').value;
+ if(reset){input.type=type;input.value=localDate().slice(0,type==='number'?4:type==='month'?7:10)}
+ const period=input.value,root=$('#directorFigures');
+ if(!period||!input.validity.valid||(type==='number'&&!/^\d{4}$/.test(period))){root.textContent='Choose a valid period.';return}
+ const list=newest(db.transactions.filter(t=>t.date.startsWith(period))),totals=transactionTotals(list),cash=cashBook(),due=db.students.reduce((n,s)=>n+studentFees(s).balance,0);
+ const summary=[['Income',totals.income],['Expenses',totals.expense],['Net income',Math.round((totals.income-totals.expense)*100)/100],['Cash in hand now',cash.cash],['Bank balance now',cash.bank],['Outstanding now',Math.round(due*100)/100]];
+ const headers=['Date','Type','Category','Description','Account','Amount (NPR)'],rows=list.map(t=>[t.date,t.type,t.category,t.desc,t.account||'Unassigned',t.amount]);
+ root.innerHTML=`<h3>Financial report · ${esc(period)}</h3><div class="stats">${summary.map(([k,v],i)=>stat(k,money(v),['chart','wallet','check','wallet','card','document'][i])).join('')}</div>`+(cash.count?`<p>${cash.count} transactions without an account are excluded from cash and bank balances.</p>`:'')+table(headers,rows.map(row=>'<tr>'+row.map((v,i)=>'<td>'+(i===5?money(v):esc(v))+'</td>').join('')+'</tr>').join(''));
+ return {period,rows:[['Pokhara Technical Training',period],...summary,[],headers,...rows]}
+}
+function downloadReport(){
+ if(currentUser.role!=='md'||!['daybook','reports'].includes(page))return;
+ const report=drawReport();if(!report)return;
+ const xml=`<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Report"><Table><Column ss:Width="145" ss:Span="5"/>${report.rows.map(row=>'<Row>'+row.map(v=>`<Cell><Data ss:Type="${typeof v==='number'?'Number':'String'}">${esc(v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'')}</Data></Cell>`).join('')+'</Row>').join('')}</Table></Worksheet></Workbook>`;
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([xml],{type:'application/vnd.ms-excel'}));link.download='Finance-'+report.period+'.xml';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+function teamStudentRows(rows){
+ const staff=currentUser.role==='staff',actions=['Name','Fee','Payment','Batch'].some(canStaff),fees=canStaff('Balance')||canStaff('Receipt');
+ return table(['Student','Contact','Batch','Status',...(staff?['Actions']:[])],rows.map(s=>`<tr><td>${tableStudent(s)}</td><td>${esc(s.phone||'—')}</td><td>${esc(s.batch)}</td><td><span class="status ${stain(s.status)}">${esc(s.status)}</span></td>${staff?`<td><div class="table-actions">${actions?btn('Request change',`requestChange(${s.id})`,'light small'):''}${fees?btn('Fees',`individualFinance(${s.id})`,'ghost small'):''}</div></td>`:''}</tr>`).join(''))
 }
 function teamView(){
- const teacher=currentUser.role==='teacher';
  const rows=db.students;
  const title=page[0].toUpperCase()+page.slice(1);
  head(title,roles[currentUser.role]);
- let html=pageHeading(title,roles[currentUser.role]+' · '+esc(currentUser.username));
- if(page==='dashboard')return html+'<section class="panel"><h3>'+rows.length+' students · '+db.batches.length+' batches</h3><div class="quick">'+rolePages().slice(1).map(p=>btn(p[0].toUpperCase()+p.slice(1),"go('"+p+"')","light")).join('')+'</div></section>';
- if(reviewEnabled&&page==='students'&&currentUser.role==='staff')return html+table(['Student','Request','Batch','Phone','Status'],rows.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+btn('Payment / Edit','requestChange('+Number(s.id)+')','small')+'</td><td>'+esc(s.batch)+'</td><td>'+esc(s.phone)+'</td><td>'+esc(s.status)+'</td></tr>').join(''));
- if(page==='students')html+=table(teacher?['Name','Batch','Status']:['Name','Batch','Status','Phone'],rows.map(s=>'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.batch)+'</td><td>'+esc(s.status)+'</td>'+(teacher?'':'<td>'+esc(s.phone)+'</td>')+'</tr>').join(''));
- if(page==='enquiries')html+=table(['Name','Phone','Status','Follow-up'],db.enquiries.map(e=>'<tr><td>'+esc(e.name)+'</td><td>'+esc(e.phone)+'</td><td>'+esc(e.status)+'</td><td>'+esc(e.follow)+'</td></tr>').join(''));
+ let html=pageHeading(title,roles[currentUser.role]+' · '+esc(currentUser.username))+'<section class="panel">';
  if(page==='fees')html+=table(['Name','Total','Paid','Due'],rows.map(s=>{const f=studentFees(s);return '<tr><td>'+esc(s.name)+'</td><td>'+money(f.total)+'</td><td>'+money(f.paid)+'</td><td>'+money(f.balance)+'</td></tr>'}).join(''));
  if(page==='transactions'){
  const sum=type=>db.transactions.reduce((a,t)=>a+(t.type===type?Number(t.amount):0),0);
  html+='<h3>Income '+money(sum('Income'))+' · Expenses '+money(sum('Expense'))+'</h3>'+table(['Date','Type','Category','Amount'],db.transactions.map(t=>'<tr><td>'+esc(t.date)+'</td><td>'+esc(t.type)+'</td><td>'+esc(t.category)+'</td><td>'+money(t.amount)+'</td></tr>').join(''));
  }
- if(page==='attendance')html+='<div class="form-group"><label>Date<input type="date" id="teamDay" value="'+localDate()+'" onchange="teamMarks()"></label><label>Batch<select id="teamBatch" onchange="teamMarks()"><option value="">All batches</option>'+db.batches.map(b=>'<option>'+esc(b.name)+'</option>').join('')+'</select></label></div><div id="teamMarks"></div>';
- return html;
+ if(page==='attendance')html+='<div class="toolbar"><label>Date<input type="date" id="teamDay" value="'+localDate()+'" onchange="teamMarks()"></label><label>Batch<select id="teamBatch" onchange="teamMarks()"><option value="">All batches</option>'+db.batches.map(b=>'<option>'+esc(b.name)+'</option>').join('')+'</select></label></div><div id="teamMarks"></div>';
+ return html+'</section>';
 }
 function teamMarks(){
- const day=$('#teamDay').value,batch=$('#teamBatch').value,teacher=currentUser.role==='teacher';
+ const day=$('#teamDay').value,batch=$('#teamBatch').value,teacher=currentUser.role==='teacher',staff=canStaff('Attendance');
  const marks=new Map(db.attendance.filter(a=>a.date===day).map(a=>[a.studentId,a.status]));
  $('#teamMarks').innerHTML=table(['Student','Batch','Attendance'],db.students.filter(s=>!batch||s.batch===batch).map(s=>{
  const status=marks.get(s.id)||'';
- return '<tr><td>'+esc(s.name)+'</td><td>'+esc(s.batch)+'</td><td>'+(teacher?'<select aria-label="Attendance for '+esc(s.name)+'" data-mark="'+Number(s.id)+'"><option value="">Unmarked</option>'+['Present','Absent','Late'].map(x=>'<option '+(x===status?'selected':'')+'>'+x+'</option>').join('')+'</select>':esc(status||'Unmarked'))+'</td></tr>';
- }).join(''))+(teacher?btn('Save attendance','saveTeamMarks(this)'):'');
+ return '<tr><td>'+esc(s.name)+'</td><td>'+esc(s.batch)+'</td><td>'+(staff&&status?esc(status)+' '+btn('Correct',"requestExtra('Attendance',"+s.id+")",'light small'):teacher||staff?'<select aria-label="Attendance for '+esc(s.name)+'" data-mark="'+Number(s.id)+'"><option value="">Unmarked</option>'+['Present','Absent','Late'].map(x=>'<option '+(x===status?'selected':'')+'>'+x+'</option>').join('')+'</select>':esc(status||'Unmarked'))+'</td></tr>';
+ }).join(''))+(teacher||staff?btn('Save attendance','saveTeamMarks(this)'):'');
 }
 async function saveTeamMarks(button){
  const date=$('#teamDay').value,marks=Array.from(document.querySelectorAll('[data-mark]')).filter(x=>x.value).map(x=>({studentId:Number(x.dataset.mark),status:x.value}));
@@ -2251,16 +2404,13 @@ function networkInfo(s){
 }
 function accessView(){
  head('Users','Account management');
- return pageHeading('Users','Manage accounts and permissions',btn('Payment QR','manageFeeQR()','light')+btn('Create account','createTeamUser()')+btn('Refresh','loadAccounts();loadAccess(0)','light'))+
- accountPanel()+
- '<section class="panel"><h3>Signed-in devices</h3><p>Valid sessions, including idle devices. Device type is estimated from the browser.</p><div id="sessionList"></div></section>'+
- '<section class="panel"><h3>Login & page history · 30 days (Nepal time)</h3><p>Active time is estimated from visible pages and recent interaction. IP is a network address. Map links appear only when location was shared.</p><label>Login ID <input id="activityUser" maxlength="32" placeholder="All users"></label> '+btn('Filter','loadAccess(0)','light small')+'<div id="historyList"></div></section>';
+ return pageHeading('Users','Accounts & roles',btn('Payment QR','manageFeeQR()','light')+btn('Create account','createTeamUser()')+btn('Refresh','loadAccounts()','light'))+accountPanel()
 }
 async function saveAccess(button){
  const row=button.closest('.udRow'),role=row.querySelector('select').value,enabled=row.querySelector('input').checked;
  if(!confirm('Set '+row.dataset.login+' to '+roles[role]+' with team login '+(enabled?'enabled':'disabled')+'? This signs the account out.'))return;
  button.disabled=true;
- try{await request('PUT',{role,enabled},'/users/'+button.dataset.uid);toast('Access updated.');selectAccounts();await Promise.all([loadAccounts(),loadAccess(0)])}
+ try{await request('PUT',{role,enabled},'/users/'+button.dataset.uid);toast('Access updated.');selectAccounts();await loadAccounts()}
  catch{toast('Unable to update access.',true)}finally{button.disabled=false}
 }
 async function loadAccess(offset=0){
@@ -2787,7 +2937,7 @@ function dashboard(){
  const stock=stockItems().filter(x=>invState(x).available<=x.minimum).length;
  const totals=transactionTotals();
  const shortcuts=[['Student fee','daybookFee()','card'],['Income','daybookAdd(true)','plus'],['Expense','daybookAdd(false)','wallet'],['Attendance',"go('attendance')",'calendar']];
- return '<div class="desk">'+pageHeading('Daily overview','<span id="smartTime">'+smartTime()+'</span>',btn('Refresh','smartRefresh(true)','light small')+btn('Add student','addStudent()','','plus'))+
+ return '<div class="desk">'+pageHeading('Daily overview','<span id="smartTime">'+smartTime()+'</span>',btn('Refresh','smartRefresh(true)','light small')+(isPortalAdmin()?btn('Add student','addStudent()','','plus'):canStaff('Admission')?btn('Add student',"requestExtra('Admission')",'','plus'):''))+
  '<div class="smartTiles">'+card('Cash in hand',money(r.a['Petty Cash'].close/100),change(r.a['Petty Cash'].close,prior.a['Petty Cash'].close),"showCashDetails()",'wallet')+card('Bank balance',money(r.a.Bank.close/100),change(r.a.Bank.close,prior.a.Bank.close),"showBankDetails()",'card')+card('Pending fees',money(r.due/100),'View unpaid students','showFeeBalances(localDate())','document')+'</div>'+
  '<div class="deskShort">'+shortcuts.map(([label,action,g])=>'<button onclick="'+action+'">'+icon(g)+label+'</button>').join('')+'</div>'+
  (r.unknown||r.openings.size<2?'<button class="deskWarn" onclick="go(&quot;finance&quot;)">'+(r.unknown?r.unknown+' entries without an account excluded from balances. ':'')+(r.openings.size<2?'Missing opening balances start at zero. ':'')+'<b>Check accounts ›</b></button>':'')+
@@ -2798,7 +2948,7 @@ function dashboard(){
  '<button class="deskClosing" onclick="go(&quot;closing&quot;)">'+icon('document')+' Daily Closing Report ↗</button></div></div>'+
  invAlerts()+reminders()+'<section class="panel" id="closingSummary"></section>'+
  '<details class="panel deskMore"><summary>Accounts &amp; six-month trend</summary>'+bookPanel()+'<p>All recorded transactions · Net income '+money(Math.round((totals.income-totals.expense)*100)/100)+'</p>'+financeChart()+btn('View finance',"go('finance')",'ghost small')+'</details></div>'+'<section class="panel"><div class="panel-head"><div><h3>Recent students</h3><p>Latest enrollment records</p></div>'+btn('View all',"go(\'students\')",'ghost small')+'</div>'+studentRows(db.students.slice().reverse().slice(0,5))+'</section><section class="panel"><div class="panel-head"><div><h3>Recent transactions</h3><p>Latest income and expense records</p></div>'+btn('View all',"go(\'transactions\')",'ghost small')+'</div>'+transactionTable(newest(db.transactions).slice(0,5))+'</section>'}
-function students(){head('Students','Student directory');return pageHeading('Students','Manage student profiles, contact details and enrollment.',btn('Add student','addStudent()','','plus'))+'<section class="panel"><div class="toolbar">'+searchInput('studentSearch','Search by name, ID or phone','filterStudents()')+'<select class="field" id="studentBatchFilter" aria-label="Filter by batch" onchange="filterStudents()">'+batchOptions()+'</select><select class="field" id="studentStatus" aria-label="Filter by status" onchange="filterStudents()"><option value="">All statuses</option><option>Active</option><option>Graduated</option><option>Inactive</option></select>'+btn('Export CSV','exportStudents()','ghost','download')+'</div><div id="studentCount" class="result-count"></div><div id="studentTable"></div></section>'}
+function students(){head('Students','Student directory');return pageHeading('Students','Student profiles, contact details and enrollment.',(isPortalAdmin()?btn('Add student','addStudent()','','plus'):canStaff('Admission')?btn('Add student',"requestExtra('Admission')",'','plus'):'' ))+'<section class="panel"><div class="toolbar">'+searchInput('studentSearch','Search by name, ID or phone','filterStudents()')+'<select class="field" id="studentBatchFilter" aria-label="Filter by batch" onchange="filterStudents()">'+batchOptions()+'</select><select class="field" id="studentStatus" aria-label="Filter by status" onchange="filterStudents()"><option value="">All statuses</option><option>Active</option><option>Graduated</option><option>Inactive</option></select>'+(isPortalAdmin()?btn('Export CSV','exportStudents()','ghost','download'):'')+'</div><div id="studentCount" class="result-count"></div><div id="studentTable"></div></section>'}
 function deleteStudentDialog(id){
  if(!isPortalAdmin()||failed)return;
  const student=db.students.find(x=>x.id===id);if(!student)return;
@@ -2843,7 +2993,7 @@ function linkExpense(id){
  save();await pending;if(!failed){closeModal();render();toast('Expense updated.')}
  };
 }
-function studentRows(list=db.students){return table(['Student','Contact','Batch','Status','Actions'],list.map(s=>'<tr><td>'+tableStudent(s)+'</td><td>'+display(s.phone)+'<br><span class="muted">'+esc(s.email||'')+'</span></td><td>'+display(s.batch)+'</td><td><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></td><td><div class="table-actions">'+btn('View','openStudentProfile('+s.id+')','ghost small')+docButton(s)+btn('Edit','editStudent('+s.id+')','light small')+(isPortalAdmin()?'<button class="btn small" style="background:#fff0f1;color:#ac1d31" onclick="deleteStudentDialog('+Number(s.id)+')">Delete</button>':'')+'</div></td></tr>').join(''))}
+function studentRows(list=db.students){if(!isPortalAdmin())return teamStudentRows(list);return table(['Student','Contact','Batch','Status','Actions'],list.map(s=>'<tr><td>'+tableStudent(s)+'</td><td>'+display(s.phone)+'<br><span class="muted">'+esc(s.email||'')+'</span></td><td>'+display(s.batch)+'</td><td><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></td><td><div class="table-actions">'+btn('View','openStudentProfile('+s.id+')','ghost small')+docButton(s)+btn('Edit','editStudent('+s.id+')','light small')+(isPortalAdmin()?'<button class="btn small" style="background:#fff0f1;color:#ac1d31" onclick="deleteStudentDialog('+Number(s.id)+')">Delete</button>':'')+'</div></td></tr>').join(''))}
 function filterStudents(){let q=($('#studentSearch')?.value||'').trim().toLowerCase(),b=$('#studentBatchFilter')?.value||'',status=$('#studentStatus')?.value||'',ss=db.students.filter(s=>(!b||s.batch===b)&&(!status||s.status===status)&&[s.name,s.phone,s.email,studentCode(s)].some(v=>String(v||'').toLowerCase().includes(q)));$('#studentCount').textContent=ss.length+' of '+db.students.length+' students';$('#studentTable').innerHTML=studentRows(ss)}
 function openStudentProfile(id,tab='Overview'){let s=db.students.find(x=>x.id===id),b=db.batches.find(x=>x.name===s?.batch);if(!b){viewStudent(id);return}selectedBatch=b.id;studentQuery='';studentSort=false;selectedStudent=id;studentPage=Math.max(0,Math.floor(rosterStudents().findIndex(x=>x.id===id)/pageSize));profileTab=tab;go('batches')}
 function openStudentFees(id){openStudentProfile(id,'Fees')}
@@ -3407,19 +3557,41 @@ function closeModal(){if($('#studentForm')?.inert)return;document.querySelectorA
 function openGlobalSearch(){if(!isPortalAdmin())return;modal('Search students',searchInput('globalQuery','Name, student ID, phone or batch','globalResults()')+'<div class="search-results" id="globalResults"></div>');globalResults()}
 function globalResults(){let q=($('#globalQuery').value||'').trim().toLowerCase(),rows=db.students.filter(s=>[s.name,s.phone,s.batch,studentCode(s)].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,12);$('#globalResults').innerHTML=rows.length?rows.map(s=>'<button class="search-result" onclick="closeModal();openStudentProfile('+s.id+')">'+portrait(s)+'<div><b>'+esc(s.name)+'</b><small>'+esc(studentCode(s))+' · '+display(s.batch)+'</small></div>'+icon('arrow')+'</button>').join(''):emptyState('No matching students','Try a different name or phone number.')}
 function closeMenu(){$('#sidebar').classList.remove('open');$('#mobileShade').classList.remove('show');$('#menu').setAttribute('aria-expanded','false')}
-function go(p,keepDate=false){if(!ready)return;if(p==='attendance'&&!keepDate)filterDate=localDate();if((p==='approvals'&&!reviewEnabled)||['dashboard','closing','enquiries'].includes(p)||(!isPortalAdmin()&&!rolePages().includes(p)))p='students';page=p;sendActivity(p);document.querySelectorAll('.nav button[data-page]').forEach(b=>{let active=b.dataset.page===p;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});closeMenu();render();window.scrollTo({top:0,behavior:'instant'})}
+function go(p,keepDate=false){if(!ready)return;if(p==='attendance'&&!keepDate)filterDate=localDate();if((p==='approvals'&&!reviewEnabled)||['dashboard','closing','enquiries'].includes(p)||(!isPortalAdmin()&&!rolePages().includes(p)))p=currentUser.role==='user'?'overview':'students';page=p;sendActivity(p);document.querySelectorAll('.nav button[data-page]').forEach(b=>{let active=b.dataset.page===p;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});closeMenu();render();window.scrollTo({top:0,behavior:'instant'})}
 function render(){if(!ready)return;completeBatches();
  if(page!=='analytics')financeLists=[];
+ const view=$('#view');
+ if(page==='logins'){if(currentUser.role==='user')trackPersonal('Login history');view.innerHTML=loginPage();loadLogins();return}
+ if(currentUser.role==='user'){renderPersonal();return}
+ if(page==='teamhistory'){
+ const title=currentUser.role==='staff'?'My workday':'Staff activity';
+ head(title,'Attendance & activity');
+ view.innerHTML=pageHeading(title,'Nepal time',btn('Refresh','teamHistory()','light'))+'<section class="panel" id="staffHistory">Loading…</section>';teamHistory();return
+ }
+ if(!isPortalAdmin()&&page==='batches'){
+ head('Batches','Training batches');view.innerHTML=pageHeading('Batches','Training batches')+'<section class="panel">'+table(['Batch','Period','Students','Status'],db.batches.map(b=>'<tr><td>'+esc(b.name)+'</td><td>'+esc(b.period)+'</td><td>'+db.students.filter(s=>s.batch===b.name).length+'</td><td>'+esc(b.status)+'</td></tr>').join(''))+'</section>';return
+ }
+ if(page==='entries'&&currentUser.role==='staff'){
+ head('Income & Expenses','Approval required');
+ view.innerHTML=pageHeading('Income & Expenses','Submit entries for administrator approval',['Income','Expense'].filter(canStaff).map(k=>btn('Add '+k,"requestExtra('"+k+"')",k==='Expense'?'expenseAction':'','plus')).join(''))+'<section class="panel" id="approvalList">Loading…</section>';loadApprovals();return
+ }
+ if(page==='stock'&&!isPortalAdmin()){head('Stock','Inventory');view.innerHTML=stockReview();return}
+ if(currentUser.role==='md'&&['daybook','reports'].includes(page)){
+ head(page==='reports'?'Reports':'Day Book','Financial records');view.innerHTML=directorReport();drawReport();return
+ }
  if(page==='analytics'&&canFinance()){$('#view').innerHTML=financeAnalytics();return}
- if(reviewEnabled&&page==='approvals'&&(isPortalAdmin()||currentUser.role==='staff')){
+ if(reviewEnabled&&page==='approvals'&&(isPortalAdmin()||['md','staff'].includes(currentUser.role))){
   head('Approvals','Student changes');
-  $('#view').innerHTML=pageHeading('Approvals',isPortalAdmin()?'Review staff and student requests. Verify bank references before approval.':'Your requests · Submit from Students',btn('Refresh','loadApprovals()','light'))+'<section class="panel" id="approvalList">Loading…</section>';
+  $('#view').innerHTML=pageHeading('Approvals',isPortalAdmin()?'Review staff and student requests. Verify bank references before approval.':currentUser.role==='md'?'Decision history · Read only':'Your requests and decisions',btn('Refresh','loadApprovals()','light'))+'<section class="panel" id="approvalList">Loading…</section>';
   loadApprovals();return
  }
+ if(!isPortalAdmin()&&page==='students'){
+ $('#view').innerHTML=students();filterStudents();return
+ }
  if(!isPortalAdmin()){$('#view').innerHTML=teamView();if(page==='attendance')teamMarks();return}
- if(page==='access'){$('#view').innerHTML=accessView();loadAccounts();loadAccess(0);return}
+ if(page==='access'){$('#view').innerHTML=accessView();loadAccounts();return}
  let html={enquiries,dashboard,students,batches,attendance,fees,finance,transactions,reports,settings,stock,closing:closingPage,daybook:daybookPage}[page]();$('#view').innerHTML=html;if(page==='closing')loadClosing();if(page==='dashboard'){closingReminder();if(Date.now()-smartStamp>30000&&!smartBusy)smartRefresh()}if(page==='settings'){loadDevices();refreshClosingMail()}if(page==='enquiries')leadRows();if(page==='students')filterStudents();if(page==='batches'){renderWorkspaceSelection();}if(page==='fees')filterFees();if(page==='transactions')filterTx();if(page==='attendance'){$('#attDate').value=filterDate;$('#attBatch').value=filterBatch;$('#attDate').onchange=refreshAttendance;$('#attBatch').onchange=refreshAttendance;refreshAttendance()}}
-function setupUI(){let navIcons={analytics:'chart',approvals:'check',closing:'document',daybook:'calendar',stock:'layers',enquiries:'users',dashboard:'home',batches:'layers',students:'users',attendance:'calendar',fees:'card',finance:'wallet',transactions:'exchange',reports:'chart',settings:'settings'};document.querySelectorAll('.nav button[data-page]').forEach(b=>{let i=b.querySelector('.ico');if(i)i.innerHTML=icon(navIcons[b.dataset.page])});$('#menu').innerHTML=icon('menu');$('#closeModal').innerHTML=icon('close');$('#globalSearch').innerHTML=icon('search')+'<span>Search students</span>';$('#dateIcon').innerHTML=icon('calendar');$('#menu').onclick=()=>{let open=$('#sidebar').classList.toggle('open');$('#mobileShade').classList.toggle('show',open);$('#menu').setAttribute('aria-expanded',String(open))};$('#mobileShade').onclick=closeMenu;$('#closeModal').onclick=closeModal;$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modalBack').classList.contains('show'))closeModal();else closeMenu()}if(e.key==='Tab'&&$('#modalBack').classList.contains('show')){let focusable=[...document.querySelectorAll('#modalBack button:not(:disabled),#modalBack input:not(:disabled):not([type=hidden]),#modalBack select:not(:disabled),#modalBack textarea:not(:disabled)')],first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}});applyInstitute()}
+function setupUI(){let navIcons={overview:'users',myfees:'card',myactivity:'chart',entries:'wallet',teamhistory:'calendar',logins:'document',analytics:'chart',approvals:'check',closing:'document',daybook:'calendar',stock:'layers',enquiries:'users',dashboard:'home',batches:'layers',students:'users',attendance:'calendar',fees:'card',finance:'wallet',transactions:'exchange',reports:'chart',settings:'settings'};document.querySelectorAll('.nav button[data-page]').forEach(b=>{let i=b.querySelector('.ico');if(i)i.innerHTML=icon(navIcons[b.dataset.page])});$('#menu').innerHTML=icon('menu');$('#closeModal').innerHTML=icon('close');$('#globalSearch').innerHTML=icon('search')+'<span>Search students</span>';$('#dateIcon').innerHTML=icon('calendar');$('#menu').onclick=()=>{let open=$('#sidebar').classList.toggle('open');$('#mobileShade').classList.toggle('show',open);$('#menu').setAttribute('aria-expanded',String(open))};$('#mobileShade').onclick=closeMenu;$('#closeModal').onclick=closeModal;$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modalBack').classList.contains('show'))closeModal();else closeMenu()}if(e.key==='Tab'&&$('#modalBack').classList.contains('show')){let focusable=[...document.querySelectorAll('#modalBack button:not(:disabled),#modalBack input:not(:disabled):not([type=hidden]),#modalBack select:not(:disabled),#modalBack textarea:not(:disabled)')],first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}});applyInstitute()}
 // Photo files are resized locally and never uploaded to a server.
 function resizePhoto(file){return new Promise((resolve,reject)=>{if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)){reject(new Error('Choose a JPG, PNG or WEBP image.'));return}if(file.size>15*1024*1024){reject(new Error('Choose an image smaller than 15 MB.'));return}let url=URL.createObjectURL(file),img=new Image();img.onload=()=>{try{const canvas=document.createElement('canvas'),ratio=Math.min(1,512/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*ratio));canvas.height=Math.max(1,Math.round(img.height*ratio));let c=canvas.getContext('2d');c.fillStyle='#FFFFFF';c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(img,0,0,canvas.width,canvas.height);let out=canvas.toDataURL('image/jpeg',.82);if(out.length>260000)out=canvas.toDataURL('image/jpeg',.55);resolve(out)}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not read this image. Try another one.'))};img.src=url})}
 async function documentJpeg(file){
