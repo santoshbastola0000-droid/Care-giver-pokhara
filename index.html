@@ -2553,7 +2553,7 @@ if(d.type==='Income'&&d.category==='Student Fee'){
 if(d.type==='Expense'&&$('#txStudent').value)d.studentId=Number($('#txStudent').value);
 if(e.target.dataset.saving)return;
 e.target.dataset.saving='yes';
-const id=Date.now();db.transactions.push({id,...d,amount:+d.amount});if(d.type==='Expense'){db.settings=db.settings||{};db.settings.expenseRecordedAt=db.settings.expenseRecordedAt||{};db.settings.expenseRecordedAt[String(id)]=new Date().toISOString()}try{save();await pending;if(failed)throw Error('Save failed');closeModal();render();if(page==='daybook'){ $('#daybookDate').value=d.date;updateDaybook() }toast('Changes saved successfully.')}catch(err){toast('Could not save transaction. Check connection and reload.')}}});
+const id=Date.now();db.transactions.push({id,actor:currentUser.username,...d,amount:+d.amount});if(d.type==='Expense'){db.settings=db.settings||{};db.settings.expenseRecordedAt=db.settings.expenseRecordedAt||{};db.settings.expenseRecordedAt[String(id)]=new Date().toISOString()}try{save();await pending;if(failed)throw Error('Save failed');closeModal();render();if(page==='daybook'){ $('#daybookDate').value=d.date;updateDaybook() }toast('Changes saved successfully.')}catch(err){toast('Could not save transaction. Check connection and reload.')}}});
 function completion(day){
  if(!day)return '';
  const [y,m,d]=day.split('-').map(Number);
@@ -2692,10 +2692,10 @@ function receipt(id){
  modal('Receipt',(feeBill?pinkBill(t,s,rows):'<div class="receipt"><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60"><h2>Pokhara Technical Training &amp; Study Center</h2><p style="text-align:center">Pokhara, Nepal · '+(t.type==='Income'?'Payment':'Expense')+' receipt</p>'+rows.map(([k,v])=>'<div class="receipt-line"><span>'+k+'</span><b>'+esc(v)+'</b></div>').join('')+'<div class="receipt-line" style="color:#0e4ea8;font-size:18px"><b>'+(t.receipt?'Remaining due':'Transaction amount')+'</b><b>'+(t.receipt?(t.receipt.gross==null?'Not set':money(Math.max(0,Math.round((t.receipt.gross-t.receipt.discount-t.receipt.paid)*100)/100))):money(t.amount))+'</b></div><p style="margin-top:38px">Authorized signature __________________</p></div>')+'<div class="modal-actions">'+(t.receipt?'<span class="muted">Email: '+esc(t.mailStatus||'off')+'</span>':'')+(isPortalAdmin()?btn('View daily report','openEntryReport('+t.id+')','light small')+btn('Correct date','reviewEntryDate('+t.id+')','ghost small'):'')+btn('Print / Save PDF',feeBill?'printFeeBill()':'window.print()')+btn('Close','closeModal()','ghost')+'</div>');
 }
 function accountField(selected='',label='Account'){
- return '<div class="form-group"><label>'+label+'</label><select required name="account"><option value="">Choose account</option>'+['Bank','Petty Cash'].map(a=>'<option '+(selected===a?'selected':'')+'>'+a+'</option>').join('')+'</select></div>'
+ return '<div class="form-group"><label>'+label+'</label><select required name="account"><option value="">Choose account</option>'+['Bank','Petty Cash','Cash'].map(a=>'<option '+(selected===a?'selected':'')+'>'+a+'</option>').join('')+'</select></div>'
 }
 function cashBook(){
- const balances={'Bank':0,'Petty Cash':0};let count=0,unallocated=0;
+ const balances={'Bank':0,'Petty Cash':0,Cash:0};let count=0,unallocated=0;
  for(const t of db.transactions){
    const delta=Math.round(t.amount*100)*(t.type==='Income'?1:-1);
    if(!t.account){count++;unallocated+=delta}else balances[t.account]+=delta;
@@ -2703,21 +2703,21 @@ function cashBook(){
  for(const e of db.ledger||[]){
    const n=Math.round(e.amount*100);
    if(e.kind==='Opening')balances[e.account]+=n;
-   else{balances[e.account]-=n;balances[e.account==='Bank'?'Petty Cash':'Bank']+=n}
+   else{balances[e.account]-=n;balances[destinationOf(e)]+=n}
  }
- return {bank:balances.Bank/100,cash:balances['Petty Cash']/100,total:(balances.Bank+balances['Petty Cash'])/100,count,unallocated:unallocated/100};
+ return {main:balances.Cash/100,bank:balances.Bank/100,cash:balances['Petty Cash']/100,total:(balances.Cash+balances.Bank+balances['Petty Cash'])/100,count,unallocated:unallocated/100};
 }
 function bookPanel(full=false){
  if(!db.ledger)return '<div class="notice">Update the VPS backend and sign in again to enable account balances and admissions.</div>';
  const b=cashBook(),hint=a=>db.ledger.some(e=>e.kind==='Opening'&&e.account===a)?'Includes opening balance':'Opening assumed NPR 0';
- return '<section class="panel"><div class="panel-head"><div><h3>Account balances</h3><p>Based on recorded entries</p></div><div class="heading-actions">'+(full?btn('Opening balances','bookForm(false)','ghost small')+btn('Transfer','bookForm(true)','light small'):btn('Transfer Balance','bookForm(true)','light small')+btn('Manage accounts',"go('finance')",'light small'))+'</div></div><div class="stats" style="padding:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))">'+stat('Bank',money(b.bank),'card',hint('Bank'))+stat('Petty Cash',money(b.cash),'wallet',hint('Petty Cash'))+stat('Combined',money(b.total),'chart','Assigned entries only')+'</div>'+(b.count?'<div class="notice">'+b.count+' unassigned transactions · net '+money(b.unallocated)+' excluded. '+btn('Assign accounts',"go('transactions')",'light small')+'</div>':'')+(full&&db.ledger.length?table(['Date','Entry','Account / direction','Amount','Notes'],[...db.ledger].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>'<tr><td>'+esc(e.date)+'</td><td>'+esc(e.kind)+'</td><td>'+esc(e.account)+(e.kind==='Transfer'?' → '+(e.account==='Bank'?'Petty Cash':'Bank'):'')+'</td><td>'+money(e.amount)+'</td><td>'+esc(e.note)+'</td></tr>').join('')):'')+'</section>';
+ return '<section class="panel"><div class="panel-head"><div><h3>Account balances</h3><p>Based on recorded entries</p></div><div class="heading-actions">'+(full?btn('Opening balances','bookForm(false)','ghost small')+btn('Transfer','bookForm(true)','light small'):btn('Transfer Balance','bookForm(true)','light small')+btn('Manage accounts',"go('finance')",'light small'))+'</div></div><div class="stats" style="padding:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))">'+stat('Bank',money(b.bank),'card',hint('Bank'))+stat('Cash',money(b.main),'wallet',hint('Cash'))+stat('Petty Cash',money(b.cash),'wallet',hint('Petty Cash'))+stat('Combined',money(b.total),'chart','Assigned entries only')+'</div>'+(b.count?'<div class="notice">'+b.count+' unassigned transactions · net '+money(b.unallocated)+' excluded. '+btn('Assign accounts',"go('transactions')",'light small')+'</div>':'')+(full&&db.ledger.length?table(['Date','Entry','Account / direction','Amount','Notes'],[...db.ledger].sort((a,b)=>b.date.localeCompare(a.date)).map(e=>'<tr><td>'+esc(e.date)+'</td><td>'+esc(e.kind)+'</td><td>'+esc(e.account)+(e.kind==='Transfer'?' → '+esc(destinationOf(e)):'')+'</td><td>'+money(e.amount)+'</td><td>'+esc(e.note)+'</td></tr>').join('')):'')+'</section>';
 }
 function bookForm(transfer){
  const opening=a=>db.ledger.find(e=>e.account===a&&e.kind==='Opening');
  const amount=(label,n,v='')=>'<div class="form-group"><label>'+label+'</label><input type="number" name="'+n+'" step="0.01" max="999999999999" '+(transfer?'min="0.01"':'')+' value="'+v+'" required></div>';
- modal(transfer?'Transfer between accounts':'Opening balances','<form id="bookForm"><p>'+(transfer?'The other account receives the same amount.':'Enter balances before the first recorded transaction. All transactions are included.')+'</p><div class="form-grid">'+(transfer?accountField('','From account')+amount('Amount (NPR)','amount')+'<div class="form-group"><button type="button" class="btn light small" id="transferAll">Transfer All</button><p id="transferAvailable"></p></div>':amount('Bank (NPR)','bank',opening('Bank')?.amount??0)+amount('Petty Cash (NPR)','cash',opening('Petty Cash')?.amount??0))+'<div class="form-group"><label>Date</label><input required type="date" name="date" value="'+(transfer?localDate():opening('Bank')?.date||localDate())+'"></div><div class="form-group"><label>Notes</label><input name="note" maxlength="200"></div></div><div class="modal-actions"><button class="btn">Save</button></div></form>');
+ modal(transfer?'Transfer between accounts':'Opening balances','<form id="bookForm"><p>'+(transfer?'Choose the source and destination.':'Enter balances before the first recorded transaction. All transactions are included.')+'</p><div class="form-grid">'+(transfer?accountField('','From account')+accountField('','To account').replace('name="account"','name="destination"')+amount('Amount (NPR)','amount')+'<div class="form-group"><button type="button" class="btn light small" id="transferAll">Transfer All</button><p id="transferAvailable"></p></div>':amount('Bank (NPR)','bank',opening('Bank')?.amount??0)+amount('Cash (NPR)','main',opening('Cash')?.amount??0)+amount('Petty Cash (NPR)','cash',opening('Petty Cash')?.amount??0))+'<div class="form-group"><label>Date</label><input required type="date" name="date" value="'+(transfer?localDate():opening('Bank')?.date||localDate())+'"></div><div class="form-group"><label>Notes</label><input name="note" maxlength="200"></div></div><div class="modal-actions"><button class="btn">Save</button></div></form>');
  if(transfer){
-  const f=$('#bookForm'),available=()=>{const a=f.elements.account.value;return ['Bank','Petty Cash'].includes(a)?closingFigures(db,localDate()).a[a].close/100:0;};
+  const f=$('#bookForm'),available=()=>{const a=f.elements.account.value;return ['Bank','Petty Cash','Cash'].includes(a)?closingFigures(db,localDate()).a[a].close/100:0;};
   f.elements.date.readOnly=true;
   const refresh=()=>{$('#transferAvailable').textContent='Available: '+money(available());f.elements.amount.max=String(Math.max(0,available()));};
   f.elements.account.onchange=()=>{f.elements.amount.value='';refresh();};
@@ -2727,14 +2727,15 @@ function bookForm(transfer){
   e.preventDefault();if(failed)return;
   const d=Object.fromEntries(new FormData(e.target)),id=Date.now();
   if(transfer){
-    if(!['Bank','Petty Cash'].includes(d.account)||!Number.isFinite(+d.amount)||+d.amount<=0)return alert('Enter a valid transfer amount.');
+    if(d.account===d.destination)return alert('Select two different accounts.');
+    if(!['Bank','Petty Cash','Cash'].includes(d.account)||!Number.isFinite(+d.amount)||+d.amount<=0)return alert('Enter a valid transfer amount.');
     if(d.date!==localDate())return alert('Transfers must use today’s date.');
     if(Math.abs(+d.amount*100-Math.round(+d.amount*100))>0.000001)return alert('Use at most two decimal places.');
     const b=closingFigures(db,localDate()).a;if(Math.round(+d.amount*100)>b[d.account].close)return alert('Insufficient recorded balance. Check opening balances and unassigned entries.');
-    db.ledger.push({...d,amount:+d.amount,id,kind:'Transfer'});
+    db.ledger.push({actor:currentUser.username,...d,amount:+d.amount,id,kind:'Transfer'});
   }else{
     db.ledger=db.ledger.filter(x=>x.kind!=='Opening');
-    for(const [account,n] of [['Bank','bank'],['Petty Cash','cash']])db.ledger.push({id:id+(n==='cash'?1:0),kind:'Opening',account,amount:+d[n],date:d.date,note:d.note});
+    for(const [account,n] of [['Cash','main'],['Bank','bank'],['Petty Cash','cash']])db.ledger.push({actor:currentUser.username,id:id+(n==='cash'?1:n==='main'?2:0),kind:'Opening',account,amount:+d[n],date:d.date,note:d.note});
   }
   save();closeModal();render();await pending;if(!failed)toast('Balances updated.');
  };
@@ -2863,7 +2864,7 @@ async function postStudentPayment(s,d){
  const t={id:Date.now(),account:d.account,studentId:s.id,type:'Income',category:'Student Fee',desc:'Student fee · '+s.name,amount:+d.amount,date:d.date};
  t.receipt={name:s.name,batch:s.batch,account:t.account,date:t.date,amount:t.amount,gross:f.gross,discount:f.discount,paid:Math.round((f.paid+t.amount)*100)/100};
  t.mailStatus=mailEnabled?(s.email?'queued':'missing email'):'off';
- db.transactions.push(t);save();closeModal();await pending;
+ t.actor=currentUser.username;db.transactions.push(t);save();closeModal();await pending;
  if(failed){db.transactions=db.transactions.filter(x=>x!==t);return}
  if(ready){render();if(page==='daybook'){$('#daybookDate').value=d.date;updateDaybook()}receipt(t.id)}
 }
@@ -2954,7 +2955,7 @@ function showBankDetails(){
  for(const e of db.ledger||[]){
   if(e.date>day)continue;
   if(e.kind==='Opening'&&e.account==='Bank')rows.push({date:e.date,kind:'Opening',source:'Opening bank balance',description:e.note||'',category:'Opening',amount:Number(e.amount)});
-  if(e.kind==='Transfer'&&['Bank','Petty Cash'].includes(e.account))rows.push({date:e.date,kind:'Transfer',source:e.account==='Bank'?'Bank → Cash in hand':'Cash in hand → Bank',description:e.note||'',category:'Internal transfer',amount:Number(e.amount)*(e.account==='Bank'?-1:1)});
+  if(e.kind==='Transfer'&&(e.account==='Bank'||destinationOf(e)==='Bank'))rows.push({date:e.date,kind:'Transfer',source:e.account+' → '+destinationOf(e),description:e.note||'',category:'Internal transfer',amount:Number(e.amount)*(e.account==='Bank'?-1:1)});
  }
  rows.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  const incoming=rows.filter(t=>t.kind==='Income').reduce((n,t)=>n+t.amount,0);
@@ -2962,13 +2963,13 @@ function showBankDetails(){
  modal('Bank balance details','<div class="stats">'+stat('Bank balance',money(b.close/100),'card','As of '+esc(day))+stat('Bank income',money(incoming),'chart','Recorded payments')+stat('Bank expenses',money(outgoing),'wallet','Recorded expenses')+'</div><p>Student names, payment sources and internal transfers. Transfers are not income or expenses.</p><div class="modal-actions">'+btn('Transfer Balance','bookForm(true)','light small')+'</div>'+table(['Date','Type','Paid by / source','Description','Category','Amount'],rows.map(t=>'<tr><td>'+esc(t.date)+'</td><td>'+esc(t.kind)+'</td><td><b>'+esc(t.source)+'</b></td><td>'+esc(t.description)+'</td><td>'+esc(t.category)+'</td><td>'+(t.amount<0?'− ':'+ ')+money(Math.abs(t.amount))+'</td></tr>').join('')));
 }
 function showCashDetails(){
- const day=localDate(),b=closingFigures(db,day).a['Petty Cash'];
+ const day=localDate(),b=closingFigures(db,day).a.physical;
  const names=new Map(db.students.map(s=>[String(s.id),s.name]));
- const rows=db.transactions.filter(t=>t.account==='Petty Cash'&&t.date&&t.date<=day).map(t=>({date:t.date,kind:t.type,source:names.get(String(t.studentId))||t.desc||'Source not recorded',description:t.desc||'',category:t.category||'',amount:Number(t.amount||0)*(t.type==='Income'?1:-1)}));
+ const rows=db.transactions.filter(t=>['Cash','Petty Cash'].includes(t.account)&&t.date&&t.date<=day).map(t=>({date:t.date,kind:t.type,source:names.get(String(t.studentId))||t.desc||'Source not recorded',description:t.desc||'',category:t.category||'',amount:Number(t.amount||0)*(t.type==='Income'?1:-1)}));
  for(const e of db.ledger||[]){
   if(e.date>day)continue;
-  if(e.kind==='Opening'&&e.account==='Petty Cash')rows.push({date:e.date,kind:'Opening',source:'Opening cash balance',description:e.note||'',category:'Opening',amount:Number(e.amount)});
-  if(e.kind==='Transfer'&&['Bank','Petty Cash'].includes(e.account))rows.push({date:e.date,kind:'Transfer',source:e.account==='Bank'?'Bank → Cash in hand':'Cash in hand → Bank',description:e.note||'',category:'Internal transfer',amount:Number(e.amount)*(e.account==='Petty Cash'?-1:1)});
+  if(e.kind==='Opening'&&['Cash','Petty Cash'].includes(e.account))rows.push({date:e.date,kind:'Opening',source:'Opening cash balance',description:e.note||'',category:'Opening',amount:Number(e.amount)});
+  if(e.kind==='Transfer'&&(e.account==='Bank'||destinationOf(e)==='Bank'))rows.push({date:e.date,kind:'Transfer',source:e.account+' → '+destinationOf(e),description:e.note||'',category:'Internal transfer',amount:Number(e.amount)*(e.account==='Bank'?1:-1)});
  }
  rows.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  const incoming=rows.filter(t=>t.kind==='Income').reduce((n,t)=>n+t.amount,0);
@@ -2987,9 +2988,9 @@ function dashboard(){
  const totals=transactionTotals();
  const shortcuts=[['Student fee','daybookFee()','card'],['Income','daybookAdd(true)','plus'],['Expense','daybookAdd(false)','wallet'],['Attendance',"go('attendance')",'calendar']];
  return '<div class="desk">'+pageHeading('Daily overview','<span id="smartTime">'+smartTime()+'</span>',btn('Refresh','smartRefresh(true)','light small')+(isPortalAdmin()?btn('Add student','addStudent()','','plus'):canStaff('Admission')?btn('Add student',"requestExtra('Admission')",'','plus'):''))+
- '<div class="smartTiles">'+card('Cash in hand',money(r.a['Petty Cash'].close/100),change(r.a['Petty Cash'].close,prior.a['Petty Cash'].close),"showCashDetails()",'wallet')+card('Bank balance',money(r.a.Bank.close/100),change(r.a.Bank.close,prior.a.Bank.close),"showBankDetails()",'card')+card('Pending fees',money(r.due/100),'View unpaid students','showFeeBalances(localDate())','document')+'</div>'+
+ '<div class="smartTiles">'+card('Cash in hand',money(r.a.physical.close/100),change(r.a.physical.close,prior.a.physical.close),"showCashDetails()",'wallet')+card('Bank balance',money(r.a.Bank.close/100),change(r.a.Bank.close,prior.a.Bank.close),"showBankDetails()",'card')+card('Pending fees',money(r.due/100),'View unpaid students','showFeeBalances(localDate())','document')+'</div>'+
  '<div class="deskShort">'+shortcuts.map(([label,action,g])=>'<button onclick="'+action+'">'+icon(g)+label+'</button>').join('')+'</div>'+
- (r.unknown||r.openings.size<2?'<button class="deskWarn" onclick="go(&quot;finance&quot;)">'+(r.unknown?r.unknown+' entries without an account excluded from balances. ':'')+(r.openings.size<2?'Missing opening balances start at zero. ':'')+'<b>Check accounts ›</b></button>':'')+
+ (r.unknown||r.openings.size<3?'<button class="deskWarn" onclick="go(&quot;finance&quot;)">'+(r.unknown?r.unknown+' entries without an account excluded from balances. ':'')+(r.openings.size<3?'Missing opening balances start at zero. ':'')+'<b>Check accounts ›</b></button>':'')+
  '<div class="deskGrid">'+smartCompare(r,prior)+'<div class="deskSide"><section class="panel"><h3>Today’s tasks</h3>'+
  task('Follow-ups due',calls,"go('enquiries')")+task('Low or empty stock',stock,'invGo(0)')+task('Attendance marked',r.marked,"go('attendance')")+
  '<div class="deskMeter"><span style="width:'+(r.rate??0)+'%"></span></div><small>'+(r.marked?r.present+' of '+r.marked+' marked present or late':'No attendance recorded today')+'</small></section>'+
@@ -3249,7 +3250,7 @@ function showExpenseDetails(){
 }
 function closingFigures(data,day){
  const cents=n=>Math.round(Number(n||0)*100);
- const a={Bank:{open:0,income:0,expense:0,transfer:0},'Petty Cash':{open:0,income:0,expense:0,transfer:0}};
+ const a={Cash:{open:0,income:0,expense:0,transfer:0},Bank:{open:0,income:0,expense:0,transfer:0},'Petty Cash':{open:0,income:0,expense:0,transfer:0}};
  let income=0,expense=0,unknown=0,unknownNet=0,due=0,missing=0;
  const paid=new Map(),openings=new Set(),dailyDebtors=[],allDebtors=[];
  let dailyDue=0;
@@ -3268,10 +3269,11 @@ function closingFigures(data,day){
   if(e.kind==='Opening'){a[e.account].open+=n;openings.add(e.account)}
   else if(e.kind==='Transfer'){
    const k=e.date===day?'transfer':'open';
-   a[e.account][k]-=n;a[e.account==='Bank'?'Petty Cash':'Bank'][k]+=n;
+   a[e.account][k]-=n;a[e.destination||(e.account==='Bank'?'Petty Cash':'Bank')][k]+=n;
   }
  }
  for(const v of Object.values(a))v.close=v.open+v.income-v.expense+v.transfer;
+ a.physical=Object.fromEntries(Object.keys(a.Cash).map(k=>[k,a.Cash[k]+a['Petty Cash'][k]]));
  for(const s of data.students){
   if(s.admissionDate>day)continue;
   if(!s.admissionDate)missing++;
@@ -3316,12 +3318,12 @@ function closingFigures(data,day){
  dailyDue,dailyDebtors,allDebtors,marks,present:attendanceCount('Present'),late:attendanceCount('Late'),absent:attendanceCount('Absent')};
 }
 function closingBody(data,day,compact){
- const r=closingFigures(data,day),cash=r.a['Petty Cash'],bank=r.a.Bank,fmt=n=>money(n/100);
+ const r=closingFigures(data,day),cash=r.a.physical,bank=r.a.Bank,fmt=n=>money(n/100);
  const title=data.settings?.name&&data.settings.name!=='Caregiver Institute'?data.settings.name:'Pokhara Technical Training & Study Center';
  const date=new Date(day+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
  const notes=[];
  if(r.unknown)notes.push(`${r.unknown} entries without accounts (net ${fmt(r.unknownNet)}) are excluded from balances. Daily totals include them.`);
- for(const name of Object.keys(r.a))if(!r.openings.has(name))notes.push(`${name} opening balance was not entered. Calculation starts at zero.`);
+ for(const name of Object.keys(r.a))if(name!=='physical'&&!r.openings.has(name))notes.push(`${name} opening balance was not entered. Calculation starts at zero.`);
  if(r.missing)notes.push(`${r.missing} students have no admission date and are excluded from New Admissions.`);
  const group=(name,glyph)=>`<tr class="crGroup"><th colspan="3">${icon(glyph)}${name}</th></tr>`;
  const row=(key,label,value,lines=[],tone='',hint='')=>{
@@ -3386,14 +3388,14 @@ function runningFigures(data,end){
  days.set(date,{date,initial:0,income:0,expense:0});
  }
  for(const e of data.ledger||[]){
- if(e.kind!=='Opening'||!['Petty Cash','Bank'].includes(e.account)||!e.date||e.date>end)continue;
+ if(e.kind!=='Opening'||!['Petty Cash','Bank','Cash'].includes(e.account)||!e.date||e.date>end)continue;
  if(e.date<start)balance+=cents(e.amount);
  else if(days.has(e.date))days.get(e.date).initial+=cents(e.amount);
  }
  for(const t of data.transactions){
  if(!t.date||t.date>end||!['Income','Expense'].includes(t.type))continue;
  const n=cents(t.amount),delta=t.type==='Income'?n:-n;
- if(!['Petty Cash','Bank'].includes(t.account)){unknown++;netUnknown+=delta}
+ if(!['Petty Cash','Bank','Cash'].includes(t.account)){unknown++;netUnknown+=delta}
  if(t.date<start)balance+=delta;
  else if(days.has(t.date))days.get(t.date)[t.type==='Income'?'income':'expense']+=n;
  }
@@ -3508,16 +3510,75 @@ function closingReminder(){
 }
 setInterval(closingReminder,30000);
 document.addEventListener('visibilitychange',closingReminder);
-function daybookPage(){head('Day Book','Daily financial records');return pageHeading('Day Book','Review income and expenses by date, month and year.')+'<section class="panel"><h3>Add transaction</h3><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><button type="button" class="btn green small" style="width:auto;min-height:32px;padding:6px 10px;font-size:12px" onclick="daybookAdd(true)">+ Add Income</button><button type="button" class="btn small" style="width:auto;min-height:32px;padding:6px 10px;font-size:12px;background:#c53b3b;color:#fff;border-color:#c53b3b" onclick="daybookAdd(false)">+ Add Expense</button><button type="button" class="btn ghost small" style="width:auto;min-height:32px;padding:6px 10px;font-size:12px" onclick="daybookFee()">+ Student Fee</button></div></section>'+daybook()}
+function daybookPage(){head('Day Book','Financial records');return daybook()}
 function daybookSelectedDate(){return $('#daybookMode')?.value==='daily'?($('#daybookDate')?.value||localDate()):localDate()}
 function daybookAdd(income){const date=daybookSelectedDate();openTransaction();if(!$('#txForm'))return;setTxType(income?'Income':'Expense');$('#txForm [name=date]').value=date;if(income)$('#txCategory').innerHTML='<option>Training</option><option>Other Income</option>';syncFeeChoice()}
+function destinationOf(e){return e.destination||(e.account==='Bank'?'Petty Cash':'Bank')}
+function daybook(){
+ const controls=isPortalAdmin()?btn('+ Add Income','daybookAdd(true)','green small')+'<button class="btn small" style="background:#be2937;color:white" onclick="daybookAdd(false)">+ Add Expenses</button>'+btn('Transfer','bookForm(true)','small')+btn('Student Fee','daybookFee()','ghost small')+btn('Opening balances','bookForm(false)','ghost small'):'';
+ return '<section class="panel"><div class="toolbar"><select id="daybookMode" class="field" onchange="updateDaybook(true)"><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select><input class="field" id="daybookDate" type="date" value="'+localDate()+'" onchange="updateDaybook()">'+controls+btn('Print / PDF','exportBook(false)','light small')+btn('Excel','exportBook(true)','light small')+'</div><div id="daybookResults">'+daybookRows('daily',localDate())+'</div></section>'
+}
+function journal(data,period){
+ const accounts=['Cash','Bank','Petty Cash'],balance=[0,0,0];
+ const rows=[],items=[],events=[...data.transactions,...(data.ledger||[])].filter(e=>e.date&&e.date.slice(0,period.length)<=period)
+ .sort((a,b)=>a.date.localeCompare(b.date)||Number(b.kind==='Opening')-Number(a.kind==='Opening')||a.id-b.id);
+ let incoming=0,outgoing=0,unknown=0,started=false;
+ const snapshot=()=>[...balance,balance.reduce((a,b)=>a+b,0)].map(n=>n/100);
+ function begin(){if(!started){rows.push(['','','Opening Balance','','','',...snapshot()]);started=true}}
+ for(const e of events){
+  const n=Math.round(e.amount*100),i=accounts.indexOf(e.account),current=e.date.startsWith(period);
+  if(e.kind==='Opening'&&(!current||e.date===period||e.date===period+'-01'||e.date===period+'-01-01')){
+   if(i>=0)balance[i]+=n;
+   continue;
+  }
+  if(current)begin();
+  const transfer=e.kind==='Transfer',opening=e.kind==='Opening',income=e.type==='Income',expense=e.type==='Expense';
+  if(i<0){unknown++;continue}
+  balance[i]+=expense||transfer?-n:n;
+  if(transfer)balance[accounts.indexOf(destinationOf(e))]+=n;
+  if(!current)continue;
+  if(income)incoming+=n;
+  if(expense)outgoing+=n;
+  const time=/^\d{13}$/.test(String(e.id))?new Date(+e.id).toLocaleTimeString('en-GB',{timeZone:'Asia/Kathmandu',hour:'2-digit',minute:'2-digit'}):'—';
+  const label=transfer?e.account+' → '+destinationOf(e)+' ('+n/100+')':opening?e.account+' opening ('+n/100+')':e.desc||e.category;
+  items.push(e);
+  rows.push([items.length,(period.length<10?e.date+' ':'')+time,label,(transfer?'T-':opening?'O-':'PTTSC-')+e.id,income?n/100:'',expense?n/100:'',...snapshot()]);
+ }
+ begin();
+ rows.push(['','','Closing Balance','',incoming/100,outgoing/100,...snapshot()]);
+ return {rows,items,unknown}
+}
+let bookView;
+function daybookRows(mode,period){
+ const {rows,items,unknown}=journal(db,period);
+ const title='DAYBOOK – '+({daily:'Daily',monthly:'Monthly',yearly:'Yearly'})[mode]+' Transaction Report';
+ const headers=['S.N.',mode==='daily'?'Time':'Date / Time','Particulars','Voucher No.','Income','Expenses','Cash','Bank','Petty Cash','Total Balance'];
+ const warning=unknown?unknown+' unassigned transactions excluded through this period. Assign accounts in Transactions.':'';
+ bookView={period,title,headers,rows,items,warning};
+ const css='.journal{width:100%;border-collapse:collapse;font:13px Arial;color:#152b42}.journal :is(th,td){padding:11px 8px;border-bottom:1px solid #dde5ee;text-align:right;white-space:nowrap}.journal :is(th,td):nth-child(3){text-align:left;white-space:normal;min-width:155px;overflow-wrap:anywhere}.journal th{background:#0e4ea8;color:white}.journal tbody tr:first-child{background:#edf4ff;font-weight:bold}.journal tbody tr:last-child{background:#def6e9;font-weight:bold}.journal td:nth-child(5){color:#08763e}.journal td:nth-child(6){color:#b82731}.journal td:last-child{font-weight:bold}.journal tr[tabindex]:hover{background:#eff6ff;cursor:pointer}@page{size:landscape;margin:10mm}@media print{.journal{font-size:9px}.journal :is(th,td){padding:6px 3px}.journal th{color:black}.journal tr{break-inside:avoid}}';
+ return '<style>'+css+'</style><h3>'+title+'</h3><p>'+esc(period)+' &nbsp; NPR &nbsp; Nepal time</p>'+(warning?'<p class="notice">'+warning+'</p>':'')+'<div style="overflow-x:auto"><table class="journal"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr '+(i&&i<rows.length-1?'tabindex="0" onclick="bookDetail('+(i-1)+')" onkeydown="if(event.key===&quot;Enter&quot;)this.click()"':'')+'>'+row.map((v,j)=>'<td>'+esc(j>=4&&typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:2}):v||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div style="display:flex;justify-content:space-between;margin:48px 12px 12px"><span>Prepared By __________</span><span>Checked By __________</span><span>Approved By __________</span></div>'
+}
+function bookDetail(index){
+ const e=bookView.items[index];
+ modal('Voucher details','<p>'+esc(bookView.rows[index+1][3])+' · '+esc(e.date)+'</p><h3>'+esc(e.desc||e.kind)+'</h3><p>'+esc(e.category||e.note)+'</p><p>'+esc(e.account)+(e.kind==='Transfer'?' → '+esc(destinationOf(e)):'')+' · NPR '+esc(e.amount)+'</p><p>Recorded by '+esc(e.actor||'Not recorded')+'</p>'+(e.type&&isPortalAdmin()?btn('View receipt','receipt('+Number(e.id)+')','light'):''));
+}
+function exportBook(excel){if(!bookView)return;
+ if(!excel){
+ const p=window.open('','_blank');if(!p)return alert('Allow pop-ups to print.');
+ p.document.write('<!doctype html><title>Daybook</title><h2>Pokhara Technical Training &amp; Study Center</h2>'+$('#daybookResults').innerHTML);
+ p.document.close();p.focus();p.print();return
+ }
+ const {period,title,headers,warning,rows}=bookView;
+ const report={period,rows:[[title,period,'NPR'],...(warning?[[warning]]:[]),headers,...rows,['Prepared By','','Checked By','','Approved By']]};
+ const xml=`<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Report"><Table><Column ss:Width="145" ss:Span="9"/>${report.rows.map(row=>'<Row>'+row.map(v=>`<Cell><Data ss:Type="${typeof v==='number'?'Number':'String'}">${esc(v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'')}</Data></Cell>`).join('')+'</Row>').join('')}</Table></Worksheet></Workbook>`;
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([xml],{type:'application/vnd.ms-excel'}));link.download='Daybook-'+report.period+'.xml';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
 function daybookFee(){const date=daybookSelectedDate();modal('Select student','<div class="form-group"><label>Student</label><select id="daybookStudent">'+db.students.map(s=>'<option value="'+esc(String(s.id))+'">'+esc(s.name)+' · '+money(studentFees(s).balance)+' due</option>').join('')+'</select></div><button type="button" class="btn" id="daybookPay">Continue</button>');$('#daybookPay').onclick=()=>{const student=db.students.find(s=>String(s.id)===$('#daybookStudent').value);if(!student)return;recordFee(student.id);$('#paymentForm [name=date]').value=date}}
-function daybook(){return '<section class="panel"><div class="panel-head"><div><h3>Day Book</h3><p>Daily, monthly and yearly income and expenses</p></div></div><div class="toolbar"><select id="daybookMode" class="field" onchange="updateDaybook(true)"><option value="daily">Daily</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select><input class="field" id="daybookDate" type="date" value="'+localDate()+'" onchange="updateDaybook()"></div><div id="daybookResults">'+daybookRows('daily',localDate())+'</div></section>'}
-function daybookRows(mode,period){const length=mode==='daily'?10:mode==='monthly'?7:4;const list=db.transactions.filter(t=>String(t.date||'').slice(0,length)===period);const groups=new Map();for(const t of list){const key=String(t.date).slice(0,mode==='yearly'?7:10);const g=groups.get(key)||{income:0,expense:0};if(t.type==='Income')g.income+=Number(t.amount||0);if(t.type==='Expense')g.expense+=Number(t.amount||0);groups.set(key,g)}const income=list.filter(t=>t.type==='Income').reduce((n,t)=>n+Number(t.amount||0),0),expense=list.filter(t=>t.type==='Expense').reduce((n,t)=>n+Number(t.amount||0),0);return '<div class="stats">'+stat('Total Income',money(income),'chart',period)+stat('Expenses',money(expense),'wallet',period)+stat('Net income',money(income-expense),'card',period)+'</div>'+daybookStudentAnalysis(list,period,mode)+table(['Date / period','Income','Expenses','Net'],[...groups.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([k,g])=>'<tr><td>'+esc(k)+'</td><td>'+money(g.income)+'</td><td>'+money(g.expense)+'</td><td>'+money(g.income-g.expense)+'</td></tr>').join(''))+'<h3>Transaction details</h3>'+transactionTable(newest(list))}
+
 function daybookStudentAnalysis(list,period,mode){const end=mode==='daily'?period:mode==='monthly'?period+'-31':period+'-12-31';const payments=list.filter(t=>t.type==='Income'&&t.category==='Student Fee'&&t.studentId);const paidIds=new Set(payments.map(t=>t.studentId));const rows=db.students.filter(s=>!s.admissionDate||s.admissionDate<=end).map(s=>{const f=studentFees(s),paid=f.payments.filter(t=>t.date<=end).reduce((n,t)=>n+Number(t.amount||0),0);return {s,f,paid,balance:Math.max(0,f.total-paid),periodPaid:payments.filter(t=>t.studentId===s.id).reduce((n,t)=>n+Number(t.amount||0),0)}});const due=rows.filter(x=>x.f.set&&x.balance>0);return '<h3>Student fee analysis</h3><p>Balances as of selected period end, using current fee plans.</p><div class="stats">'+stat('Students paid in period',paidIds.size,'users',period)+stat('Fees collected',money(payments.reduce((n,t)=>n+Number(t.amount||0),0)),'card',period)+stat('Students with outstanding fees',due.length,'users','At period end')+stat('Outstanding fees',money(due.reduce((n,x)=>n+x.balance,0)),'wallet','At period end')+'</div><h3>Students who paid in this period</h3>'+table(['Student','Paid in period','Total paid to date','Remaining'],rows.filter(x=>x.periodPaid>0).map(x=>'<tr><td>'+esc(x.s.name)+'</td><td>'+money(x.periodPaid)+'</td><td>'+money(x.paid)+'</td><td>'+money(x.balance)+'</td></tr>').join(''))}
-function updateDaybook(reset=false){const mode=$('#daybookMode').value,input=$('#daybookDate');if(reset){input.type=mode==='daily'?'date':mode==='monthly'?'month':'number';input.min=mode==='yearly'?'1900':'';input.max=mode==='yearly'?'2200':'';input.value=localDate().slice(0,mode==='daily'?10:mode==='monthly'?7:4)}const period=input.value;if(!period)return;$('#daybookResults').innerHTML=daybookRows(mode,period)}
+function updateDaybook(reset=false){const mode=$('#daybookMode').value,input=$('#daybookDate');if(reset){input.type=mode==='daily'?'date':mode==='monthly'?'month':'number';input.min=mode==='yearly'?'1900':'';input.max=mode==='yearly'?'2200':'';input.value=localDate().slice(0,mode==='daily'?10:mode==='monthly'?7:4)}const period=input.value;if(!period||!input.checkValidity()||(mode==='yearly'&&!/^\d{4}$/.test(period))){ $('#daybookResults').textContent='Select a valid period';bookView=null;return }$('#daybookResults').innerHTML=daybookRows(mode,period)}
 function expenseBars(total){return '<div class="expense-bars">'+expenseCats.map(c=>{let v=db.transactions.filter(t=>t.type==='Expense'&&t.category===c).reduce((a,t)=>a+Number(t.amount||0),0);return '<div class="expense-line"><div><b>'+esc(c)+'</b><strong>'+money(v)+'</strong></div><div class="progress-track"><span style="width:'+(total?v/total*100:0)+'%"></span></div></div>'}).join('')+'</div>'}
-function transactions(){head('Transactions','Financial records');return pageHeading('Transactions','Search, filter and print financial receipts.',btn('Add transaction','openTransaction()','','plus'))+'<section class="panel"><div class="toolbar"><div class="tabs">'+['All','Income','Expense'].map(x=>'<button class="'+(txFilter===x?'active':'')+'" onclick="setTxFilter(\''+x+'\')">'+x+'</button>').join('')+'</div>'+searchInput('txSearch','Search description or category','filterTx()')+'<select id="txAccount" class="field" aria-label="Account" onchange="filterTx()"><option value="">All accounts</option><option>Bank</option><option>Petty Cash</option><option>Unassigned</option></select><input id="txMonth" aria-label="Filter month" class="field" type="month" onchange="filterTx()"></div><p class="result-count" id="txCount"></p><div id="txTable"></div></section>'}
+function transactions(){head('Transactions','Financial records');return pageHeading('Transactions','Search, filter and print financial receipts.',btn('Add transaction','openTransaction()','','plus'))+'<section class="panel"><div class="toolbar"><div class="tabs">'+['All','Income','Expense'].map(x=>'<button class="'+(txFilter===x?'active':'')+'" onclick="setTxFilter(\''+x+'\')">'+x+'</button>').join('')+'</div>'+searchInput('txSearch','Search description or category','filterTx()')+'<select id="txAccount" class="field" aria-label="Account" onchange="filterTx()"><option value="">All accounts</option><option>Bank</option><option>Cash</option><option>Petty Cash</option><option>Unassigned</option></select><input id="txMonth" aria-label="Filter month" class="field" type="month" onchange="filterTx()"></div><p class="result-count" id="txCount"></p><div id="txTable"></div></section>'}
 function setTxFilter(v){txFilter=v;document.querySelectorAll('.toolbar .tabs button').forEach(b=>b.classList.toggle('active',b.textContent===v));filterTx()}
 function filterTx(){let q=$('#txSearch').value.toLowerCase(),month=$('#txMonth').value,ss=newest(db.transactions.filter(t=>(!$('#txAccount').value||$('#txAccount').value===(t.account||'Unassigned'))&&(txFilter==='All'||t.type===txFilter)&&(!month||t.date?.startsWith(month))&&String(t.desc+' '+t.category).toLowerCase().includes(q)));$('#txCount').textContent=ss.length+' transactions';$('#txTable').innerHTML=transactionTable(ss)}
 function reports(){head('Reports','Performance reports');let {income,expense}=transactionTotals(),marked=db.attendance.length;return pageHeading('Reports','Review enrollment, attendance and financial performance.',btn('Print report','window.print()','ghost','printer'))+'<div class="stats">'+stat('Total students',db.students.length,'users','All records')+stat('Graduated',db.students.filter(s=>s.status==='Graduated').length,'check','Completed training')+stat('Attendance records',marked,'calendar','All recorded days')+stat('Net income',money(income-expense),'wallet','Calculated from transactions')+'</div><div class="grid2 equal"><section class="panel"><div class="panel-head"><h3>Batch enrollment</h3></div>'+table(['Batch','Students','Status'],db.batches.map(b=>'<tr><td><b>'+esc(b.name)+'</b></td><td>'+db.students.filter(s=>s.batch===b.name).length+'</td><td><span class="status '+stain(b.status)+'">'+esc(b.status)+'</span></td></tr>').join(''))+'</section><section class="panel"><div class="panel-head"><h3>Attendance summary</h3></div>'+table(['Status','Records'],['Present','Absent','Late'].map(v=>'<tr><td>'+v+'</td><td>'+db.attendance.filter(a=>a.status===v).length+'</td></tr>').join(''))+'</section></div><div class="grid2 equal"><section class="panel"><div class="panel-head"><h3>Financial summary</h3></div>'+detail([['Total income',money(income)],['Total expenses',money(expense)],['Net balance',money(income-expense)]])+'</section><section class="panel"><div class="panel-head"><h3>Expense breakdown</h3></div>'+expenseBars(expense)+'</section></div>'}
@@ -3625,7 +3686,8 @@ function render(){if(!ready)return;completeBatches();
  view.innerHTML=pageHeading('Income & Expenses','Submit entries for administrator approval',['Income','Expense'].filter(canStaff).map(k=>btn('Add '+k,"requestExtra('"+k+"')",k==='Expense'?'expenseAction':'','plus')).join(''))+'<section class="panel" id="approvalList">Loading…</section>';loadApprovals();return
  }
  if(page==='stock'&&!isPortalAdmin()){head('Stock','Inventory');view.innerHTML=stockReview();return}
- if(currentUser.role==='md'&&['daybook','reports'].includes(page)){
+ if(currentUser.role==='md'&&page==='daybook'){view.innerHTML=daybookPage();return}
+ if(currentUser.role==='md'&&page==='reports'){
  head(page==='reports'?'Reports':'Day Book','Financial records');view.innerHTML=directorReport();drawReport();return
  }
  if(page==='analytics'&&canFinance()){$('#view').innerHTML=financeAnalytics();return}
@@ -3686,7 +3748,7 @@ function initDocFields(form,id){
 function addStudent(batch=''){openStudent({batch})}
 function admissionFields(){
  return `<div class="form-group"><label for="admPaid">Paid at admission (NPR)</label><input id="admPaid" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" value="0"></div>
- <div class="form-group" id="admAccountBox" hidden><label for="admAccount">Received in *</label><select id="admAccount"><option value="">Choose account</option><option value="Petty Cash">Cash (Petty Cash)</option><option value="Bank">Bank</option></select></div>
+ <div class="form-group" id="admAccountBox" hidden><label for="admAccount">Received in *</label><select id="admAccount"><option value="">Choose account</option><option value="Cash">Cash</option><option value="Petty Cash">Petty Cash</option><option value="Bank">Bank</option></select></div>
  <div class="form-group full" style="background:#eef5ff;border-radius:10px;padding:12px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px"><span>Net fee <b id="admNet"></b></span><span>Due <strong id="admDue" aria-live="polite"></strong></span></div><small id="admHint"></small></div>`;
 }
 function admissionPreview(form){
@@ -3727,7 +3789,7 @@ try{
  payment={id:txId,studentId:id,account,amount,date,type:'Income',category:'Student Fee',desc:'Student fee · '+d.name,
  receipt:{name:d.name,batch:d.batch,account,date,amount,gross:d.feeTotal,discount:d.discount||0,paid:amount},
  mailStatus:mailEnabled?(d.email?'queued':'missing email'):'off'};
- db.transactions.push(payment);
+ payment.actor=currentUser.username;db.transactions.push(payment);
  }
  db.students=savedId?db.students.map(x=>x.id===savedId?{...x,...d}:x):[...db.students,{id,...d}];save();await pending;
  if(failed)throw Error('save');
