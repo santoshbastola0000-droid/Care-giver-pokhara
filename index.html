@@ -2648,7 +2648,7 @@ function pinkBill(t,s,details=[]){
  const p=t.receipt,a=Number(p?.amount??t.amount),num=a.toLocaleString('en-IN',{maximumFractionDigits:2});
  const doc=`<!doctype html><meta charset="utf-8"><style>
  @page{size:A5 portrait;margin:0}
- *{box-sizing:border-box}body{margin:0;background:#ee9bbb;color:#442e3c;font:2.7vw/1.45 Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ *{box-sizing:border-box}body{margin:0;background:#fff;color:#222;font:2.7vw/1.45 Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  main{padding:4vw 5vw;overflow-wrap:anywhere}
  header{display:flex;align-items:center;justify-content:center;font:bold 4.15vw/1.15 Arial;letter-spacing:.08vw}
  img{width:11vw;height:10vw;object-fit:contain;filter:grayscale(1);mix-blend-mode:multiply;border-right:.32vw solid;padding-right:1vw;margin-right:1vw}
