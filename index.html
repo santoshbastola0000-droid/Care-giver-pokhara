@@ -310,6 +310,87 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 .feeGrid .sumCell{text-align:right;font-variant-numeric:tabular-nums}.feeGrid .dueCell{color:#a23723;background:#fff8f6;font-weight:600}.feeGrid .paidCell{color:#087545;background:#f1fcf6;font-weight:600}
 .feeGrid tbody tr:hover td{background:#f0f7ff}.feeGrid :is(.sheetName,.sheetPay){border:0;padding:0;background:none;font:inherit;color:#144f92;cursor:pointer;text-align:inherit}.feeGrid .sheetName{font-weight:600}.feeGrid button:hover{text-decoration:underline}
 @media(max-width:600px){.feeGrid tr>*:nth-child(2){min-width:120px;max-width:135px}.feeGrid :is(th,td){padding:7px 6px}}
+.reg-shell{max-width:960px;margin:0 auto}
+.reg-tabs{display:inline-flex;gap:4px;padding:4px;background:#eef2f7;border-radius:10px}
+.reg-tabs button{padding:7px 14px;border-radius:7px;background:transparent;color:#475569;font-weight:600;font-size:13px}
+.reg-tabs button.active{background:#fff;color:var(--blue);box-shadow:0 1px 3px #0f172a18}
+.reg-card{background:#fff;border:1px solid #dbe3ee;border-radius:16px;padding:22px;box-shadow:0 10px 30px #0f172a0a;margin-top:14px}
+.reg-head{text-align:center;margin-bottom:16px}
+.reg-head h3{margin:0;font-size:24px;font-weight:800;color:#0f172a;letter-spacing:-.02em}
+.reg-head p{margin:4px 0 0;color:#64748b;font-size:14px;font-weight:500}
+.reg-head .reg-period{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;background:#eef5ff;color:#0e4ea8;font-size:12px;font-weight:600}
+.reg-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.reg-act{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 14px;border-radius:10px;color:#fff;font-size:14px;font-weight:700;letter-spacing:.01em;transition:filter .15s,transform .05s}
+.reg-act:hover{filter:brightness(1.06)}.reg-act:active{transform:translateY(1px)}
+.reg-act.in{background:#16a34a}.reg-act.ex{background:#dc2626}.reg-act.pt{background:#0e4ea8}
+.reg-subactions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:-6px 0 16px}
+.reg-table-wrap{overflow-x:auto;border:1px solid #cbd5e1;border-radius:12px;background:#fff}
+.reg-table{width:100%;min-width:600px;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.reg-table col.c-desc{width:32%}.reg-table col.c-amt{width:18%}
+.reg-table th,.reg-table td{border:1px solid #dbe3ee;padding:10px 12px;vertical-align:middle}
+.reg-table thead tr.reg-group th{color:#fff;text-align:center;font-size:15px;font-weight:800;letter-spacing:.06em;padding:11px 10px;border-color:#ffffff33}
+.reg-table thead tr.reg-group th.grp-in{background:#16a34a}
+.reg-table thead tr.reg-group th.grp-ex{background:#dc2626}
+.reg-table thead tr.reg-cols th{background:#f8fafc;color:#1e293b;font-size:13px;font-weight:700;text-align:left}
+.reg-table thead tr.reg-cols th.num{text-align:right}
+.reg-table thead tr.reg-cols th.ex-start,.reg-table tbody td.ex-start,.reg-table tfoot td.ex-start{border-left:2px solid #94a3b8}
+.reg-table tbody td{color:#0f172a;height:42px;padding:7px 11px}
+.reg-table tbody td.desc-cell{overflow-wrap:anywhere}
+.reg-table tbody td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.reg-table tbody td.tx-cell{cursor:pointer}.reg-table tbody tr:hover td.tx-cell{background:#f8fafc}
+.reg-table tbody td.in-amt{color:#15803d}.reg-table tbody td.ex-amt{color:#b91c1c}
+.reg-meta{display:block;font-size:11px;color:#64748b;font-weight:500;margin-top:2px}
+.reg-empty-cell{color:#cbd5e1;text-align:center;font-size:12px}
+.reg-draft-cell{padding:4px 6px!important;background:#fcfdff}
+.reg-draft-flex{display:flex;align-items:center;gap:4px}
+.reg-inline-in{width:100%;min-width:0;border:1px solid transparent;border-radius:6px;padding:6px 7px;background:transparent;color:#0f172a;font-size:13px}
+.reg-inline-in:hover{border-color:#cbd5e1;background:#fff}
+.reg-inline-in:focus{outline:none;border-color:#0e4ea8;background:#fff;box-shadow:0 0 0 2px #0e4ea822}
+.reg-inline-in.num{text-align:right;font-variant-numeric:tabular-nums}
+.reg-mini-btn{flex:none;width:26px;height:26px;border-radius:6px;display:inline-grid;place-items:center;font-size:13px;font-weight:700;padding:0}
+.reg-mini-btn.save{background:#16a34a;color:#fff}.reg-mini-btn.save.ex{background:#dc2626}.reg-mini-btn.del{background:#f1f5f9;color:#64748b}
+.reg-mini-btn:disabled{opacity:.35;cursor:not-allowed}
+.reg-table tfoot td{background:#f8fafc;font-weight:800;font-size:14px;padding:11px 12px;color:#0f172a;border-top:2px solid #cbd5e1}
+.reg-table tfoot td.tot-in{background:#ecfdf5;color:#14532d}
+.reg-table tfoot td.tot-ex{background:#fef2f2;color:#7f1d1d}
+.reg-table tfoot td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reg-add-row{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:11px 16px;border-radius:999px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;font-size:14px;font-weight:700;transition:background .15s,border-color .15s}
+.reg-add-row:hover{background:#f1f5f9;border-color:#94a3b8}
+.reg-summary{margin-top:20px;background:#f8fafc;border:1px solid #dbe3ee;border-radius:14px;padding:20px 22px}
+.reg-summary h4{margin:0 0 14px;font-size:17px;font-weight:800;color:#0f172a}
+.reg-sum-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;font-size:15px;color:#0f172a}
+.reg-sum-row span small{display:block;font-size:11px;color:#64748b;font-weight:500;margin-top:2px}
+.reg-sum-row strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.reg-sum-row.in strong{color:#15803d}
+.reg-sum-row.ex strong{color:#dc2626}
+.reg-sum-row.muted{color:#64748b;font-size:14px}
+.reg-sum-row.muted strong{color:#475569;font-weight:600}
+.reg-sum-row.neg strong{color:#b91c1c}
+.reg-sum-div{border:0;border-top:1px solid #dbe3ee;margin:10px 0}
+.reg-sum-row.net{padding-top:10px;font-size:18px;font-weight:800}
+.reg-sum-row.net strong{font-size:24px;color:#15803d}
+.reg-sum-row.net.neg strong{color:#dc2626}
+.reg-sum-note{margin:12px 0 0;font-size:12px;color:#64748b;line-height:1.45}
+.reg-split-box{background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:10px 12px;font-size:13px;color:#1e3a5f;margin-top:10px;line-height:1.5}
+.reg-split-box b{font-variant-numeric:tabular-nums}
+.reg-split-box.warn{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+@media(max-width:600px){
+ .reg-card{padding:14px 12px;border-radius:12px}
+ .reg-head h3{font-size:20px}
+ .reg-actions{gap:6px}
+ .reg-act{padding:10px 8px;font-size:12.5px}
+ .reg-summary{padding:16px 14px}
+ .reg-sum-row{font-size:14px}
+ .reg-sum-row.net strong{font-size:20px}
+}
+@media print{
+ .reg-no-print,.reg-tabs,.reg-actions,.reg-subactions,.reg-add-row,.reg-mini-btn{display:none!important}
+ .reg-card{border:0;box-shadow:none;padding:0;margin-top:0}
+ .reg-table-wrap{overflow:visible;border-color:#64748b}
+ .reg-table{min-width:0;font-size:11px}
+ .reg-table thead tr.reg-group th.grp-in,.reg-table thead tr.reg-group th.grp-ex{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .reg-summary{border-color:#94a3b8;break-inside:avoid}
+}
 </style><script>
 
 // Month lengths from amitgaru/nepali-datetime, calendar_bs.csv. Each digit is days after 29.
@@ -3713,13 +3794,322 @@ function closingReminder(){
 }
 setInterval(closingReminder,30000);
 document.addEventListener('visibilitychange',closingReminder);
-function daybookPage(){head('Day Book','Financial records');return daybook()}
+let daybookTab='register',daybookDrafts={},regDraftSeq=1,bookView=null;
+function daybookPage(){head('Day Book','Daily Account Register');return daybook()}
 function daybookSelectedDate(){return $('#daybookMode')?.value==='daily'?($('#daybookDate')?.value||localDate()):localDate()}
-function daybookAdd(income){const date=daybookSelectedDate();openTransaction();if(!$('#txForm'))return;setTxType(income?'Income':'Expense');$('#txForm [name=date]').value=date;if(income)$('#txCategory').innerHTML='<option>Training</option><option>Other Income</option>';syncFeeChoice()}
+function daybookActivePeriod(){return $('#daybookDate')?.value||localDate()}
+function daybookAdd(income){
+ if(!income&&isPortalAdmin()){daybookExpense();return}
+ const date=daybookSelectedDate();openTransaction();if(!$('#txForm'))return;setTxType(income?'Income':'Expense');$('#txForm [name=date]').value=date;if(income)$('#txCategory').innerHTML='<option>Training</option><option>Other Income</option>';syncFeeChoice()
+}
 function destinationOf(e){return e.destination||(e.account==='Bank'?'Petty Cash':'Bank')}
+function regCents(n){return Math.round(Number(n||0)*100)}
+function regNum(c){return (c/100).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function regMoney(c){return (c<0?'−':'')+'रु. '+(Math.abs(c)/100).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function regGetDrafts(period){return daybookDrafts[period]||(daybookDrafts[period]=[])}
+function regMainDefault(){return threeAccounts?'Cash':'Bank'}
+function regSaveExpenseSplit(desc,amountCents,date,category,studentId,preferredMain=''){
+ const mainAcc=preferredMain||(regMainDefault());
+ const pettyAvail=Math.max(0,closingFigures(db,date).a['Petty Cash'].close);
+ const fromPetty=Math.min(amountCents,pettyAvail);
+ const fromMain=amountCents-fromPetty;
+ const baseId=Date.now();
+ db.settings=db.settings||{};
+ db.settings.expenseRecordedAt=db.settings.expenseRecordedAt||{};
+ const stamp=new Date().toISOString();
+ const created=[];
+ if(fromPetty>0){
+  const entry={id:baseId,actor:currentUser.username,type:'Expense',account:'Petty Cash',method:null,category,desc:fromMain>0?desc+' (Petty Cash)':desc,amount:fromPetty/100,date};
+  if(studentId)entry.studentId=studentId;
+  db.transactions.push(entry);db.settings.expenseRecordedAt[String(entry.id)]=stamp;created.push(entry);
+ }
+ if(fromMain>0){
+  const id=baseId+(fromPetty>0?1:0);
+  const entry={id,actor:currentUser.username,type:'Expense',account:mainAcc,method:null,category,desc:fromPetty>0?desc+' ('+mainAcc+')':desc,amount:fromMain/100,date};
+  if(studentId)entry.studentId=studentId;
+  db.transactions.push(entry);db.settings.expenseRecordedAt[String(entry.id)]=stamp;created.push(entry);
+ }
+ return {fromPetty,fromMain,mainAcc,created};
+}
+function daybookRestoreView(mode,period){
+ if(page!=='daybook'||!$('#daybookMode')||!$('#daybookDate'))return;
+ const input=$('#daybookDate');
+ $('#daybookMode').value=mode;
+ input.type=mode==='daily'?'date':mode==='monthly'?'month':'number';
+ input.min=mode==='yearly'?'1900':'';
+ input.max=mode==='yearly'?'2200':'';
+ input.value=period;
+ updateDaybook();
+}
+function daybookExpense(){
+ const date=daybookSelectedDate();
+ const prevMode=$('#daybookMode')?.value||'daily';
+ const prevPeriod=daybookActivePeriod();
+ const mainFallback=regMainDefault();
+ const mainOptions=threeAccounts?'<option value="Auto:Cash">Auto (Petty Cash first → Cash)</option><option value="Auto:Bank">Auto (Petty Cash first → Bank)</option>':'<option value="Auto:Bank">Auto (Petty Cash first → Bank)</option>';
+ const manualOptions=paymentOptions('Expense','').replace('<option value="">Choose account</option>','');
+ modal('Add Expenses','<form id="dbExpenseForm"><div class="form-grid"><div class="form-group full"><label>Particulars / Description *</label><input name="desc" required maxlength="160" placeholder="e.g. Office Rent, Khaja, Stationery"></div><div class="form-group"><label>Amount (रु.) *</label><input name="amount" type="number" min="0.01" step="0.01" required placeholder="5000"></div><div class="form-group"><label>Date *</label><input name="date" type="date" required value="'+esc(date)+'"></div><div class="form-group"><label>Category *</label><select name="category">'+expenseCats.map(c=>'<option'+(c==='Office'?' selected':'')+'>'+c+'</option>').join('')+'</select></div><div class="form-group"><label>Payment Source</label><select name="mode">'+mainOptions+manualOptions+'</select></div><div class="form-group full"><label>Student (optional)</label><select name="studentId"><option value="">Institute expense</option>'+db.students.map(s=>'<option value="'+Number(s.id)+'">'+esc(s.name)+' · '+esc(s.batch)+'</option>').join('')+'</select></div></div><div class="reg-split-box" id="dbExpPreview"></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" style="background:#dc2626;color:#fff">Save Expense</button></div></form>');
+ const f=$('#dbExpenseForm'),preview=$('#dbExpPreview');
+ const refreshPreview=()=>{
+  const dt=f.elements.date.value||localDate(),mode=f.elements.mode.value,amtC=Math.max(0,regCents(f.elements.amount.value));
+  const pettyAvail=Math.max(0,closingFigures(db,dt).a['Petty Cash'].close);
+  if(mode.startsWith('Auto:')){
+   const mainAcc=mode.split(':')[1]||mainFallback;
+   const fromPetty=Math.min(amtC,pettyAvail),fromMain=amtC-fromPetty;
+   preview.classList.toggle('warn',amtC>pettyAvail&&amtC>0);
+   preview.innerHTML='Petty Cash available on '+esc(bsDate(dt))+': <b>'+regMoney(pettyAvail)+'</b>'+(amtC>0?'<br>Deduction: <b>'+regMoney(fromPetty)+'</b> from Petty Cash'+(fromMain>0?' + <b>'+regMoney(fromMain)+'</b> from '+esc(mainAcc):'')+' · Total Income stays unchanged.':'<br>Deducts from Petty Cash first; remainder deducts from '+esc(mainAcc)+'.');
+  }else{
+   const parts=paymentParts(mode);
+   preview.classList.toggle('warn',parts.account==='Petty Cash'&&amtC>pettyAvail);
+   preview.innerHTML=parts.account==='Petty Cash'?'Direct from <b>Petty Cash</b> · Available: <b>'+regMoney(pettyAvail)+'</b>':'Direct from <b>'+esc(parts.method||parts.account)+'</b> · Total Income stays unchanged.';
+  }
+ };
+ f.elements.amount.addEventListener('input',refreshPreview);
+ f.elements.date.addEventListener('change',refreshPreview);
+ f.elements.mode.addEventListener('change',refreshPreview);
+ refreshPreview();
+ f.onsubmit=async e=>{
+  e.preventDefault();if(failed||f.dataset.saving)return;
+  const d=Object.fromEntries(new FormData(f));
+  const amtC=regCents(d.amount);
+  if(!Number.isFinite(amtC)||amtC<=0)return alert('Enter a valid amount.');
+  const studentId=d.studentId?Number(d.studentId):undefined;
+  let msg='Expense saved.';
+  if(d.mode.startsWith('Auto:')){
+   f.dataset.saving='yes';
+   const mainAcc=d.mode.split(':')[1]||mainFallback;
+   const res=regSaveExpenseSplit(d.desc.trim(),amtC,d.date,d.category,studentId,mainAcc);
+   msg=res.fromPetty>0&&res.fromMain>0?'Saved: '+regMoney(res.fromPetty)+' from Petty Cash + '+regMoney(res.fromMain)+' from '+res.mainAcc+'.':res.fromPetty>0?'Saved from Petty Cash ('+regMoney(res.fromPetty)+').':'Saved from '+res.mainAcc+' ('+regMoney(res.fromMain)+').';
+  }else{
+   const parts=paymentParts(d.mode);
+   if(parts.account==='Petty Cash'&&!pettyAvailable(d.date,amtC/100))return;
+   f.dataset.saving='yes';
+   const id=Date.now();
+   const entry={id,actor:currentUser.username,type:'Expense',account:parts.account,method:parts.method,category:d.category,desc:d.desc.trim(),amount:amtC/100,date:d.date};
+   if(studentId)entry.studentId=studentId;
+   db.transactions.push(entry);
+   db.settings=db.settings||{};db.settings.expenseRecordedAt=db.settings.expenseRecordedAt||{};db.settings.expenseRecordedAt[String(id)]=new Date().toISOString();
+  }
+  try{save();await pending;if(failed)throw Error('Save failed');closeModal();render();daybookRestoreView(prevMode,prevMode==='daily'?d.date:prevPeriod);toast(msg)}catch(err){delete f.dataset.saving;toast('Could not save expense. Check connection and reload.')}
+ };
+}
+function daybookPtCash(){
+ if(!db.ledger)return alert('Update the VPS backend and sign in again to allocate Petty Cash.');
+ const today=localDate(),bals=closingFigures(db,today).a;
+ const prevMode=$('#daybookMode')?.value||'daily';
+ const prevPeriod=daybookActivePeriod();
+ const defFrom=threeAccounts?(bals.Cash.close>0?'Cash':bals.Bank.close>0?'Bank':'Cash'):'Bank';
+ const srcOptions=(threeAccounts?['Cash','Bank']:['Bank']).map(a=>'<option value="'+a+'"'+(a===defFrom?' selected':'')+'>'+a+'</option>').join('');
+ modal('Allocate Petty Cash (+ PT Cash)','<form id="ptCashForm"><p style="margin-top:0;color:#475569">Move funds into <b>Petty Cash</b>. Expenses deduct from Petty Cash first before touching Main Cash.</p><div class="form-grid"><div class="form-group"><label>From Account</label><select name="account" required>'+srcOptions+'</select></div><div class="form-group"><label>To Account</label><input value="Petty Cash" readonly></div><div class="form-group"><label>Amount (रु.) *</label><input name="amount" type="number" min="0.01" step="0.01" required placeholder="12000"></div><div class="form-group"><label>Date</label><input name="date" type="date" readonly required value="'+today+'"></div><div class="form-group full"><label>Note (optional)</label><input name="note" maxlength="200" placeholder="e.g. Daily petty cash allocation"></div></div><div class="reg-split-box" id="ptCashInfo"></div><div class="modal-actions"><button type="button" class="btn light small" id="ptTransferAll">Use All Available</button><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" style="background:#0e4ea8;color:#fff">+ Allocate PT Cash</button></div></form>');
+ const f=$('#ptCashForm'),info=$('#ptCashInfo');
+ const avail=()=>Math.max(0,closingFigures(db,today).a[f.elements.account.value]?.close||0);
+ const refresh=()=>{const a=avail(),curPetty=Math.max(0,closingFigures(db,today).a['Petty Cash'].close);info.innerHTML='Available in <b>'+esc(f.elements.account.value)+'</b>: <b>'+regMoney(a)+'</b> · Current Petty Cash: <b>'+regMoney(curPetty)+'</b>';f.elements.amount.max=String(a/100);};
+ f.elements.account.onchange=refresh;
+ $('#ptTransferAll').onclick=()=>{f.elements.amount.value=String(avail()/100)};
+ refresh();
+ f.onsubmit=async e=>{
+  e.preventDefault();if(failed||f.dataset.saving)return;
+  const d=Object.fromEntries(new FormData(f));
+  const amtC=regCents(d.amount);
+  if(!['Cash','Bank'].includes(d.account)||!Number.isFinite(amtC)||amtC<=0)return alert('Enter a valid amount.');
+  if(d.date!==localDate())return alert('Transfers must use today’s date.');
+  if(amtC>closingFigures(db,localDate()).a[d.account].close)return alert('Insufficient recorded balance in '+d.account+'.');
+  f.dataset.saving='yes';
+  db.ledger.push({actor:currentUser.username,id:Date.now(),kind:'Transfer',account:d.account,destination:'Petty Cash',amount:amtC/100,date:d.date,note:d.note||'Petty cash allocation'});
+  try{save();await pending;if(failed)throw Error('Save failed');closeModal();render();daybookRestoreView(prevMode,prevMode==='daily'?d.date:prevPeriod);toast('Petty Cash allocated: '+regMoney(amtC))}catch(err){delete f.dataset.saving;toast('Could not save allocation. Check connection and reload.')}
+ };
+}
 function daybook(){
- const controls=isPortalAdmin()?btn('+ Add Income','daybookAdd(true)','green small')+'<button class="btn small" style="background:#be2937;color:white" onclick="daybookAdd(false)">+ Add Expenses</button>'+btn('Transfer','bookForm(true)','small')+btn('Student Fee','daybookFee()','ghost small')+btn('Opening balances','bookForm(false)','ghost small'):'';
- return '<section class="panel"><div class="toolbar"><select id="daybookMode" class="field" onchange="updateDaybook(true)"><option value="daily">दैनिक</option><option value="monthly">मासिक</option><option value="yearly">वार्षिक</option></select><input class="field" id="daybookDate" type="date" value="'+localDate()+'" onchange="updateDaybook()">'+controls+btn('Print / PDF','exportBook(false)','light small')+btn('Excel','exportBook(true)','light small')+'</div><div id="daybookResults">'+daybookRows('daily',localDate())+'</div></section>'
+ const today=localDate();
+ return '<div class="reg-shell"><section class="panel" style="padding:16px"><div class="toolbar" style="justify-content:space-between"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><select id="daybookMode" class="field" onchange="updateDaybook(true)"><option value="daily">दैनिक</option><option value="monthly">मासिक</option><option value="yearly">वार्षिक</option></select><input class="field" id="daybookDate" type="date" value="'+today+'" onchange="updateDaybook()"></div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><div class="reg-tabs" role="tablist"><button type="button" role="tab" class="'+(daybookTab==='register'?'active':'')+'" aria-selected="'+(daybookTab==='register')+'" onclick="regSwitchTab(\'register\')">Register</button><button type="button" role="tab" class="'+(daybookTab==='ledger'?'active':'')+'" aria-selected="'+(daybookTab==='ledger')+'" onclick="regSwitchTab(\'ledger\')">Running Ledger</button></div>'+btn('Print / PDF','exportBook(false)','light small')+btn('Excel','exportBook(true)','light small')+'</div></div><div id="daybookResults">'+daybookRows('daily',today)+'</div></section></div>'
+}
+function regSwitchTab(tab){
+ daybookTab=tab;
+ document.querySelectorAll('.reg-tabs button').forEach((b,i)=>{const active=(i===0&&tab==='register')||(i===1&&tab==='ledger');b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active))});
+ updateDaybook();
+}
+function computeRegister(data,period){
+ const [start,end]=bsRange(period);
+ let openingCash=0,openingBank=0,openingPetty=0,ptAllocatedPeriod=0,unknown=0;
+ const incomeItems=[],expenseItems=[],ptTransfers=[];
+ const txs=[...(data.transactions||[])].filter(t=>t.date&&t.date<=end).sort((a,b)=>a.date.localeCompare(b.date)||Number(a.id||0)-Number(b.id||0));
+ for(const t of txs){
+  const n=regCents(t.amount),credit=t.type==='Income';
+  if(t.date<start){
+   if(t.account==='Cash')openingCash+=credit?n:-n;
+   else if(t.account==='Bank')openingBank+=credit?n:-n;
+   else if(t.account==='Petty Cash')openingPetty+=credit?n:-n;
+   else unknown++;
+   continue;
+  }
+  if(!['Cash','Bank','Petty Cash'].includes(t.account))unknown++;
+  if(credit)incomeItems.push(t);
+  else if(t.type==='Expense')expenseItems.push(t);
+ }
+ for(const e of data.ledger||[]){
+  if(!e.date||e.date>end)continue;
+  const n=regCents(e.amount);
+  if(e.kind==='Opening'&&e.date<=start){
+   if(e.account==='Cash')openingCash+=n;
+   else if(e.account==='Bank')openingBank+=n;
+   else if(e.account==='Petty Cash')openingPetty+=n;
+   continue;
+  }
+  if(e.kind==='Transfer'){
+   const dst=destinationOf(e);
+   if(e.date<start){
+    if(e.account==='Cash')openingCash-=n;else if(e.account==='Bank')openingBank-=n;else if(e.account==='Petty Cash')openingPetty-=n;
+    if(dst==='Cash')openingCash+=n;else if(dst==='Bank')openingBank+=n;else if(dst==='Petty Cash')openingPetty+=n;
+   }else{
+    if(dst==='Petty Cash'&&e.account!=='Petty Cash'){ptAllocatedPeriod+=n;ptTransfers.push(e)}
+    else if(e.account==='Petty Cash'&&dst!=='Petty Cash'){ptAllocatedPeriod-=n}
+   }
+  }
+ }
+ const drafts=regGetDrafts(period);
+ const draftIncome=drafts.reduce((s,r)=>s+Math.max(0,regCents(r.inAmt)),0);
+ const draftExpense=drafts.reduce((s,r)=>s+Math.max(0,regCents(r.exAmt)),0);
+ const recordedIncome=incomeItems.reduce((s,t)=>s+regCents(t.amount),0);
+ const recordedExpense=expenseItems.reduce((s,t)=>s+regCents(t.amount),0);
+ const totalIncome=recordedIncome+draftIncome;
+ const totalExpenses=recordedExpense+draftExpense;
+ const openingMain=openingCash+openingBank;
+ const pettyPool=Math.max(0,openingPetty+ptAllocatedPeriod);
+ const paidFromPetty=Math.min(totalExpenses,pettyPool);
+ const paidFromMain=Math.max(0,totalExpenses-pettyPool);
+ const remainingPetty=pettyPool-paidFromPetty;
+ const remainingMain=(openingMain+totalIncome-ptAllocatedPeriod)-paidFromMain;
+ const netBalance=remainingPetty+remainingMain;
+ return {start,end,incomeItems,expenseItems,ptTransfers,drafts,recordedIncome,recordedExpense,totalIncome,totalExpenses,openingMain,openingPetty,ptAllocatedPeriod,pettyPool,paidFromPetty,paidFromMain,remainingPetty,remainingMain,netBalance,unknown};
+}
+function regAddRow(){
+ const period=daybookActivePeriod();
+ const drafts=regGetDrafts(period);
+ const d={id:regDraftSeq++,inDesc:'',inAmt:'',exDesc:'',exAmt:''};
+ drafts.push(d);
+ updateDaybook();
+ setTimeout(()=>{document.querySelector('[data-draft-in="'+d.id+'"]')?.focus()},20);
+}
+function regRemoveDraft(id){
+ const period=daybookActivePeriod();
+ daybookDrafts[period]=regGetDrafts(period).filter(r=>r.id!==id);
+ updateDaybook();
+}
+function regDraftInput(id,field,val){
+ const period=daybookActivePeriod();
+ const row=regGetDrafts(period).find(r=>r.id===id);
+ if(!row)return;
+ row[field]=val;
+ regUpdateLiveTotals(period);
+}
+function regDraftKey(e,id,side){
+ if(e.key==='Enter'){e.preventDefault();regSaveDraft(id,side)}
+}
+function regUpdateLiveTotals(period){
+ const box=$('#daybookResults');if(!box)return;
+ const s=computeRegister(db,period);
+ const set=(sel,txt,neg)=>{const el=box.querySelector(sel);if(!el)return;el.textContent=txt;if(neg!==undefined)el.classList.toggle('neg',!!neg)};
+ set('#regFootIn',regNum(s.totalIncome));
+ set('#regFootEx',regNum(s.totalExpenses));
+ set('#regSumIncome',regMoney(s.totalIncome));
+ set('#regSumPt',regMoney(s.ptAllocatedPeriod));
+ set('#regSumExpense',regMoney(s.totalExpenses));
+ set('#regSumFromPt',regMoney(s.paidFromPetty));
+ set('#regSumFromMain',regMoney(s.paidFromMain));
+ set('#regSumRemPt',regMoney(s.remainingPetty));
+ set('#regSumRemMain',regMoney(s.remainingMain));
+ set('#regSumNet',regMoney(s.netBalance));
+ box.querySelector('#regRowRemMain')?.classList.toggle('neg',s.remainingMain<0);
+ box.querySelector('#regRowNet')?.classList.toggle('neg',s.netBalance<0);
+ if(bookView&&bookView.kind==='register')bookView.summary=s;
+}
+async function regSaveDraft(id,side){
+ if(failed)return;
+ const period=daybookActivePeriod();
+ const drafts=regGetDrafts(period);
+ const row=drafts.find(r=>r.id===id);
+ if(!row)return;
+ const isIn=side==='in';
+ const desc=String(isIn?row.inDesc:row.exDesc||'').trim();
+ const amtC=regCents(isIn?row.inAmt:row.exAmt);
+ if(!desc){alert('Enter particulars first.');document.querySelector('[data-draft-'+(isIn?'in':'ex')+'="'+id+'"]')?.focus();return}
+ if(!Number.isFinite(amtC)||amtC<=0){alert('Enter a valid amount.');return}
+ const date=daybookSelectedDate();
+ const prevMode=$('#daybookMode')?.value||'daily';
+ let msg='';
+ if(isIn){
+  const acc=regMainDefault();
+  db.transactions.push({id:Date.now(),actor:currentUser.username,type:'Income',account:acc,method:null,category:'Other Income',desc,amount:amtC/100,date});
+  msg='Income added to '+acc+': '+regMoney(amtC);
+ }else{
+  const res=regSaveExpenseSplit(desc,amtC,date,'Office');
+  msg=res.fromPetty>0&&res.fromMain>0?'Expense saved: '+regMoney(res.fromPetty)+' from Petty Cash + '+regMoney(res.fromMain)+' from '+res.mainAcc+'.':res.fromPetty>0?'Expense saved from Petty Cash ('+regMoney(res.fromPetty)+').':'Expense saved from '+res.mainAcc+' ('+regMoney(res.fromMain)+').';
+ }
+ try{
+  save();await pending;if(failed)throw Error('Save failed');
+  if(isIn){row.inDesc='';row.inAmt=''}else{row.exDesc='';row.exAmt=''}
+  if(!row.inDesc&&!row.inAmt&&!row.exDesc&&!row.exAmt)daybookDrafts[period]=drafts.filter(r=>r.id!==id);
+  render();daybookRestoreView(prevMode,period);toast(msg);
+ }catch(err){toast('Could not save row. Check connection and reload.')}
+}
+function regTxDetail(id){
+ const t=db.transactions.find(x=>String(x.id)===String(id));
+ if(!t)return;
+ if(isPortalAdmin())receipt(t.id);
+ else modal('Entry details','<p>'+esc(bsDate(t.date))+'</p><h3>'+esc(t.desc||t.category)+'</h3><p>'+esc(t.category)+' · '+esc(paymentLabel(t))+' · '+money(t.amount)+'</p><p>Recorded by '+esc(t.actor||'Not recorded')+'</p>');
+}
+function registerView(mode,period){
+ const s=computeRegister(db,period);
+ const admin=isPortalAdmin();
+ const warning=(threeAccounts?'':'सर्भर अपडेट बाँकी छ। अहिले बैंकबाट मात्र पेटी क्यासमा रकम सार्न मिल्छ। ')+(s.unknown?s.unknown+' unassigned transactions excluded from account openings. Assign accounts in Transactions.':'');
+ const pairs=Math.max(s.incomeItems.length,s.expenseItems.length,0);
+ const bodyRows=[];
+ for(let i=0;i<pairs;i++){
+  const inc=s.incomeItems[i],exp=s.expenseItems[i];
+  const inCells=inc?'<td class="desc-cell tx-cell" tabindex="0" onclick="regTxDetail('+Number(inc.id)+')" onkeydown="if(event.key===&quot;Enter&quot;)this.click()">'+esc(inc.desc||inc.category)+'<span class="reg-meta">'+esc(paymentLabel(inc))+(period.length<10?' · '+esc(bsDate(inc.date)):'')+'</span></td><td class="num in-amt tx-cell" onclick="regTxDetail('+Number(inc.id)+')">'+regNum(regCents(inc.amount))+'</td>':'<td class="reg-empty-cell">—</td><td class="reg-empty-cell">—</td>';
+  const exCells=exp?'<td class="desc-cell tx-cell ex-start" tabindex="0" onclick="regTxDetail('+Number(exp.id)+')" onkeydown="if(event.key===&quot;Enter&quot;)this.click()">'+esc(exp.desc||exp.category)+'<span class="reg-meta">'+esc(paymentLabel(exp))+(period.length<10?' · '+esc(bsDate(exp.date)):'')+'</span></td><td class="num ex-amt tx-cell" onclick="regTxDetail('+Number(exp.id)+')">'+regNum(regCents(exp.amount))+'</td>':'<td class="reg-empty-cell ex-start">—</td><td class="reg-empty-cell">—</td>';
+  bodyRows.push('<tr>'+inCells+exCells+'</tr>');
+ }
+ if(!pairs&&!s.drafts.length){
+  bodyRows.push('<tr><td colspan="2" class="reg-empty-cell" style="padding:20px">No income recorded for this period</td><td colspan="2" class="reg-empty-cell ex-start" style="padding:20px">No expenses recorded for this period</td></tr>');
+ }
+ if(admin){
+  for(const d of s.drafts){
+   bodyRows.push('<tr>'+
+    '<td class="reg-draft-cell"><input class="reg-inline-in" data-draft-in="'+d.id+'" placeholder="New Income" value="'+esc(d.inDesc)+'" oninput="regDraftInput('+d.id+',\'inDesc\',this.value)" onkeydown="regDraftKey(event,'+d.id+',\'in\')"></td>'+
+    '<td class="reg-draft-cell"><div class="reg-draft-flex"><input class="reg-inline-in num" type="number" min="0" step="0.01" placeholder="0" value="'+esc(d.inAmt)+'" oninput="regDraftInput('+d.id+',\'inAmt\',this.value)" onkeydown="regDraftKey(event,'+d.id+',\'in\')"><button type="button" class="reg-mini-btn save" title="Save income row" onclick="regSaveDraft('+d.id+',\'in\')">✓</button></div></td>'+
+    '<td class="reg-draft-cell ex-start"><input class="reg-inline-in" data-draft-ex="'+d.id+'" placeholder="New Expenses" value="'+esc(d.exDesc)+'" oninput="regDraftInput('+d.id+',\'exDesc\',this.value)" onkeydown="regDraftKey(event,'+d.id+',\'ex\')"></td>'+
+    '<td class="reg-draft-cell"><div class="reg-draft-flex"><input class="reg-inline-in num" type="number" min="0" step="0.01" placeholder="0" value="'+esc(d.exAmt)+'" oninput="regDraftInput('+d.id+',\'exAmt\',this.value)" onkeydown="regDraftKey(event,'+d.id+',\'ex\')"><button type="button" class="reg-mini-btn save ex" title="Save expense row" onclick="regSaveDraft('+d.id+',\'ex\')">✓</button><button type="button" class="reg-mini-btn del" title="Remove row" onclick="regRemoveDraft('+d.id+')">×</button></div></td>'+
+   '</tr>');
+  }
+ }
+ const actions=admin?'<div class="reg-actions"><button type="button" class="reg-act in" onclick="daybookAdd(true)">+ Income</button><button type="button" class="reg-act ex" onclick="daybookExpense()">+ Expenses</button><button type="button" class="reg-act pt" onclick="daybookPtCash()">+ PT Cash</button></div><div class="reg-subactions">'+btn('Student Fee','daybookFee()','ghost small')+btn('Transfer','bookForm(true)','ghost small')+btn('Opening balances','bookForm(false)','ghost small')+'</div>':'';
+ const hasOpen=s.openingMain!==0||s.openingPetty!==0;
+ const ptHint=s.openingPetty!==0?'<small>Opening Petty Cash carried in: '+regMoney(s.openingPetty)+' · Pool: '+regMoney(s.pettyPool)+'</small>':'';
+ const mainHint=s.openingMain!==0?'<small>Includes opening Main Cash &amp; Bank: '+regMoney(s.openingMain)+'</small>':'';
+ const title='Daily Account Register – '+({daily:'Daily',monthly:'Monthly',yearly:'Yearly'})[mode];
+ bookView={kind:'register',period,title,summary:s,warning};
+ return '<div class="reg-card">'+
+  '<div class="reg-head"><h3>Daily Account Register</h3><p>Pokhara Technical Training &amp; Study Center</p><span class="reg-period">'+esc(bsPeriod(period))+' · NPR</span></div>'+
+  (warning?'<p class="notice">'+esc(warning)+'</p>':'')+
+  actions+
+  '<div class="reg-table-wrap"><table class="reg-table"><colgroup><col class="c-desc"><col class="c-amt"><col class="c-desc"><col class="c-amt"></colgroup><thead><tr class="reg-group"><th colspan="2" class="grp-in">INCOME</th><th colspan="2" class="grp-ex">EXPENSES</th></tr><tr class="reg-cols"><th>Particulars</th><th class="num">Amount</th><th class="ex-start">Particulars</th><th class="num">Amount</th></tr></thead><tbody>'+bodyRows.join('')+'</tbody><tfoot><tr><td class="tot-in">Total Income</td><td class="num tot-in" id="regFootIn">'+regNum(s.totalIncome)+'</td><td class="tot-ex ex-start">Total Expenses</td><td class="num tot-ex" id="regFootEx">'+regNum(s.totalExpenses)+'</td></tr></tfoot></table></div>'+
+  (admin?'<button type="button" class="reg-add-row" onclick="regAddRow()">+ Add Row</button>':'')+
+  '<div class="reg-summary"><h4>Cash Summary</h4>'+
+   '<div class="reg-sum-row in"><span>Total Income</span><strong id="regSumIncome">'+regMoney(s.totalIncome)+'</strong></div>'+
+   '<div class="reg-sum-row"><span>Petty Cash Allocated'+ptHint+'</span><strong id="regSumPt">'+regMoney(s.ptAllocatedPeriod)+'</strong></div>'+
+   '<div class="reg-sum-row ex"><span>Total Expenses</span><strong id="regSumExpense">'+regMoney(s.totalExpenses)+'</strong></div>'+
+   '<hr class="reg-sum-div">'+
+   '<div class="reg-sum-row muted"><span>Expenses paid from Petty Cash</span><strong id="regSumFromPt">'+regMoney(s.paidFromPetty)+'</strong></div>'+
+   '<div class="reg-sum-row muted"><span>Expenses paid from Main Cash</span><strong id="regSumFromMain">'+regMoney(s.paidFromMain)+'</strong></div>'+
+   '<hr class="reg-sum-div">'+
+   '<div class="reg-sum-row"><span>Remaining Petty Cash</span><strong id="regSumRemPt">'+regMoney(s.remainingPetty)+'</strong></div>'+
+   '<div class="reg-sum-row'+(s.remainingMain<0?' neg':'')+'" id="regRowRemMain"><span>Remaining Main Cash'+mainHint+'</span><strong id="regSumRemMain">'+regMoney(s.remainingMain)+'</strong></div>'+
+   '<hr class="reg-sum-div">'+
+   '<div class="reg-sum-row net'+(s.netBalance<0?' neg':'')+'" id="regRowNet"><span>Net Balance</span><strong id="regSumNet">'+regMoney(s.netBalance)+'</strong></div>'+
+   '<p class="reg-sum-note">Expenses deduct from Petty Cash first; once Petty Cash runs out, the remainder deducts from Main Cash. Total Income never changes.'+(hasOpen?' Opening balances from before this period are included in remaining balances.':'')+'</p>'+
+  '</div>'+
+ '</div>';
 }
 function journal(data,period){
  const accounts=['Cash','Bank','Petty Cash'],balance=[0,0,0];
@@ -3751,15 +4141,15 @@ function journal(data,period){
  rows.push(['','','Closing Balance','',incoming/100,outgoing/100,...snapshot()]);
  return {rows,items,unknown}
 }
-let bookView;
 function daybookRows(mode,period){
+ if(daybookTab==='register')return registerView(mode,period);
  const {rows,items,unknown}=journal(db,period);
  const title='DAYBOOK – '+({daily:'Daily',monthly:'Monthly',yearly:'Yearly'})[mode]+' Transaction Report';
  const headers=['S.N.',mode==='daily'?'Time':'Date / Time','Particulars','Voucher No.','Income','Expenses','Cash','Bank','Petty Cash','Total Balance'];
  const warning=(threeAccounts?'':'सर्भर अपडेट बाँकी छ। अहिले बैंकबाट मात्र पेटी क्यासमा रकम सार्न मिल्छ। ')+(unknown?unknown+' unassigned transactions excluded through this period. Assign accounts in Transactions.':'');
- bookView={period,title,headers,rows,items,warning};
+ bookView={kind:'ledger',period,title,headers,rows,items,warning};
  const css='.journal{width:100%;border-collapse:collapse;font:13px Arial;color:#152b42}.journal :is(th,td){padding:11px 8px;border-bottom:1px solid #dde5ee;text-align:right;white-space:nowrap}.journal :is(th,td):nth-child(3){text-align:left;white-space:normal;min-width:155px;overflow-wrap:anywhere}.journal th{background:#0e4ea8;color:white}.journal tbody tr:first-child{background:#edf4ff;font-weight:bold}.journal tbody tr:last-child{background:#def6e9;font-weight:bold}.journal td:nth-child(5){color:#08763e}.journal td:nth-child(6){color:#b82731}.journal td:last-child{font-weight:bold}.journal tr[tabindex]:hover{background:#eff6ff;cursor:pointer}@page{size:landscape;margin:10mm}@media print{.journal{font-size:9px}.journal :is(th,td){padding:6px 3px}.journal th{color:black}.journal tr{break-inside:avoid}}';
- return '<style>'+css+'</style><h3>'+title+'</h3><p>'+bsPeriod(period)+' &nbsp; NPR &nbsp; Nepal time</p>'+(warning?'<p class="notice">'+warning+'</p>':'')+'<div style="overflow-x:auto"><table class="journal"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr '+(i&&i<rows.length-1?'tabindex="0" onclick="bookDetail('+(i-1)+')" onkeydown="if(event.key===&quot;Enter&quot;)this.click()"':'')+'>'+row.map((v,j)=>'<td>'+esc(j>=4&&typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:2}):v||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div style="display:flex;justify-content:space-between;margin:48px 12px 12px"><span>Prepared By __________</span><span>Checked By __________</span><span>Approved By __________</span></div>'
+ return '<style>'+css+'</style><div style="margin-top:16px"><h3>'+title+'</h3><p>'+bsPeriod(period)+' &nbsp; NPR &nbsp; Nepal time</p>'+(warning?'<p class="notice">'+warning+'</p>':'')+'<div style="overflow-x:auto"><table class="journal"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr '+(i&&i<rows.length-1?'tabindex="0" onclick="bookDetail('+(i-1)+')" onkeydown="if(event.key===&quot;Enter&quot;)this.click()"':'')+'>'+row.map((v,j)=>'<td>'+esc(j>=4&&typeof v==='number'?v.toLocaleString('en-US',{maximumFractionDigits:2}):v||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div style="display:flex;justify-content:space-between;margin:48px 12px 12px"><span>Prepared By __________</span><span>Checked By __________</span><span>Approved By __________</span></div></div>'
 }
 function bookDetail(index){
  const e=bookView.items[index];
@@ -3767,14 +4157,42 @@ function bookDetail(index){
 }
 function exportBook(excel){if(!bookView)return;
  if(!excel){
- const p=window.open('','_blank');if(!p)return alert('Allow pop-ups to print.');
- p.document.write('<!doctype html><title>Daybook</title><h2>Pokhara Technical Training &amp; Study Center</h2>'+$('#daybookResults').innerHTML);
- p.document.close();p.focus();p.print();return
+  const p=window.open('','_blank');if(!p)return alert('Allow pop-ups to print.');
+  const extra=bookView.kind==='register'?'<style>body{font:13px Inter,Arial,sans-serif;margin:16px;color:#0f172a}.reg-card{border:0;padding:0;box-shadow:none}.reg-head h3{margin:0 0 4px}.reg-head p{margin:0 0 12px;color:#475569}.reg-table{width:100%;border-collapse:collapse}.reg-table th,.reg-table td{border:1px solid #94a3b8;padding:7px 9px}.grp-in{background:#16a34a;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.grp-ex{background:#dc2626;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.num{text-align:right}.reg-summary{margin-top:18px;border:1px solid #94a3b8;padding:14px;border-radius:8px}.reg-sum-row{display:flex;justify-content:space-between;padding:4px 0}.reg-sum-div{border:0;border-top:1px solid #cbd5e1;margin:6px 0}.reg-sum-row.net{font-weight:800;font-size:16px}.reg-actions,.reg-subactions,.reg-add-row,.reg-mini-btn{display:none!important}</style>':'';
+  p.document.write('<!doctype html><title>Daybook</title>'+extra+'<h2>Pokhara Technical Training &amp; Study Center</h2>'+$('#daybookResults').innerHTML);
+  p.document.close();p.focus();p.print();return
  }
- const {period,title,headers,warning,rows}=bookView;
- const report={period,rows:[[title,bsPeriod(period),'NPR'],...(warning?[[warning]]:[]),headers,...rows,['Prepared By','','Checked By','','Approved By']]};
- const xml=`<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Report"><Table><Column ss:Width="145" ss:Span="9"/>${report.rows.map(row=>'<Row>'+row.map(v=>`<Cell><Data ss:Type="${typeof v==='number'?'Number':'String'}">${esc(v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'')}</Data></Cell>`).join('')+'</Row>').join('')}</Table></Worksheet></Workbook>`;
- const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([xml],{type:'application/vnd.ms-excel'}));link.download='Daybook-'+nep(period.length===10?bsKey(period):period)+'.xml';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+ let reportRows=[];
+ if(bookView.kind==='register'){
+  const s=bookView.summary;
+  reportRows=[
+   [bookView.title,bsPeriod(bookView.period),'NPR'],
+   ...(bookView.warning?[[bookView.warning]]:[]),
+   ['INCOME','','EXPENSES',''],
+   ['Particulars','Amount','Particulars','Amount']
+  ];
+  const count=Math.max(s.incomeItems.length,s.expenseItems.length);
+  for(let i=0;i<count;i++){
+   const inc=s.incomeItems[i],exp=s.expenseItems[i];
+   reportRows.push([inc?inc.desc||inc.category:'',inc?Number(inc.amount):'',exp?exp.desc||exp.category:'',exp?Number(exp.amount):'']);
+  }
+  reportRows.push(['Total Income',s.totalIncome/100,'Total Expenses',s.totalExpenses/100]);
+  reportRows.push([]);
+  reportRows.push(['Cash Summary','Amount (NPR)']);
+  reportRows.push(['Total Income',s.totalIncome/100]);
+  reportRows.push(['Petty Cash Allocated',s.ptAllocatedPeriod/100]);
+  reportRows.push(['Total Expenses',s.totalExpenses/100]);
+  reportRows.push(['Expenses paid from Petty Cash',s.paidFromPetty/100]);
+  reportRows.push(['Expenses paid from Main Cash',s.paidFromMain/100]);
+  reportRows.push(['Remaining Petty Cash',s.remainingPetty/100]);
+  reportRows.push(['Remaining Main Cash',s.remainingMain/100]);
+  reportRows.push(['Net Balance',s.netBalance/100]);
+ }else{
+  const {period,title,headers,warning,rows}=bookView;
+  reportRows=[[title,bsPeriod(period),'NPR'],...(warning?[[warning]]:[]),headers,...rows,['Prepared By','','Checked By','','Approved By']];
+ }
+ const xml=`<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Report"><Table><Column ss:Width="165" ss:Span="9"/>${reportRows.map(row=>'<Row>'+row.map(v=>`<Cell><Data ss:Type="${typeof v==='number'?'Number':'String'}">${esc(v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'')}</Data></Cell>`).join('')+'</Row>').join('')}</Table></Worksheet></Workbook>`;
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([xml],{type:'application/vnd.ms-excel'}));link.download='Daybook-'+nep(bookView.period.length===10?bsKey(bookView.period):bookView.period)+'.xml';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
 }
 function daybookFee(){const date=daybookSelectedDate();modal('Select student','<div class="form-group"><label>Student</label><select id="daybookStudent">'+db.students.map(s=>'<option value="'+esc(String(s.id))+'">'+esc(s.name)+' · '+money(studentFees(s).balance)+' due</option>').join('')+'</select></div><button type="button" class="btn" id="daybookPay">Continue</button>');$('#daybookPay').onclick=()=>{const student=db.students.find(s=>String(s.id)===$('#daybookStudent').value);if(!student)return;recordFee(student.id);$('#paymentForm [name=date]').value=date}}
 
