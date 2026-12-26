@@ -309,6 +309,7 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 .feeGrid :is(thead,tfoot) tr>*:nth-child(-n+2){z-index:5}
 .feeGrid .sumCell{text-align:right;font-variant-numeric:tabular-nums}.feeGrid .dueCell{color:#a23723;background:#fff8f6;font-weight:600}.feeGrid .paidCell{color:#087545;background:#f1fcf6;font-weight:600}
 .feeGrid tbody tr:hover td{background:#f0f7ff}.feeGrid :is(.sheetName,.sheetPay){border:0;padding:0;background:none;font:inherit;color:#144f92;cursor:pointer;text-align:inherit}.feeGrid .sheetName{font-weight:600}.feeGrid button:hover{text-decoration:underline}
+.feeGrid td.installmentCell{padding:0;min-width:110px;text-align:right}.feeGrid .sheetCellButton{display:block;width:100%;min-height:40px;padding:9px 12px;text-align:right}.feeGrid .emptySlot{background:#fbfdff}.feeGrid .emptySlot .sheetCellButton{color:#476c98;text-align:center}.feeGrid .emptySlot .sheetCellButton:hover,.feeGrid .sheetCellButton:focus-visible{background:#e5f0fe;outline:2px solid #3b82f6;outline-offset:-2px}.feeGrid .emptySlotMark{display:block;text-align:center;padding:9px;color:#a1afbd}.feeGrid .paidSlot{color:#156b45;font-weight:600}.feeGrid .sheetAddRow td{background:#f4f8ff}.feeGrid .sheetAddRow button{padding:5px 0}.feeGrid .sheetAddRow td:nth-child(2){position:static;max-width:none;box-shadow:none}.feeGrid .sheetAddRow td:first-child{background:#f4f8ff}
 @media(max-width:600px){.feeGrid tr>*:nth-child(2){min-width:120px;max-width:135px}.feeGrid :is(th,td){padding:7px 6px}}
 </style><script>
 
@@ -416,7 +417,7 @@ document.addEventListener('DOMContentLoaded',startBS);
 const $=s=>document.querySelector(s), money=n=>'रु. '+Number(n||0).toLocaleString('en-IN');
 const seed={students:[{id:1,name:'Aarati Gurung',phone:'9812345678',email:'aarati@example.com',gender:'Female',address:'Pokhara-8',batch:'Batch 2082-01',status:'Active'},{id:2,name:'Suman Thapa',phone:'9801234567',email:'suman@example.com',gender:'Male',address:'Lakeside, Pokhara',batch:'Batch 2082-01',status:'Active'},{id:3,name:'Nisha Karki',phone:'9860123456',email:'nisha@example.com',gender:'Female',address:'Chipledhunga',batch:'Batch 2081-12',status:'Active'},{id:4,name:'Bikash Adhikari',phone:'9841234567',email:'bikash@example.com',gender:'Male',address:'Bagar, Pokhara',batch:'Batch 2081-12',status:'Graduated'}],batches:[{id:1,name:'Batch 2082-01',period:'Jan 2026 – Apr 2026',status:'Active'},{id:2,name:'Batch 2081-12',period:'Oct 2025 – Jan 2026',status:'Active'},{id:3,name:'Batch 2081-11',period:'Jul 2025 – Oct 2025',status:'Completed'}],transactions:[{id:1,type:'Income',desc:'Batch 2082-01 Fee',category:'Student Fee',amount:25000,date:'2026-12-10'},{id:2,type:'Expense',desc:'Kitchen Supplies',category:'Kitchen',amount:5500,date:'2026-12-09'},{id:3,type:'Expense',desc:'Caregiver Honorarium',category:'Caregiver',amount:12000,date:'2026-12-08'},{id:4,type:'Income',desc:'Training Fee',category:'Training',amount:20000,date:'2026-12-07'},{id:5,type:'Expense',desc:'Electricity Bill',category:'Office',amount:2800,date:'2026-12-05'},{id:6,type:'Expense',desc:'Practical Materials',category:'Practical',amount:4200,date:'2026-12-03'}],attendance:[]};
 let closingSMTP=false,mailEnabled=false;let db={students:[],batches:[],transactions:[],attendance:[]},revision=0,sessionToken='',currentUser=null,ready=false,pending=Promise.resolve(),failed=false,authMode='login',authBusy=false;
-let threeAccounts=false,pettyManualFunding=false,paymentCorrections=false;
+let threeAccounts=false,pettyManualFunding=false,paymentCorrections=false,installmentSlots=false;
 const API='https://caregiver.roomkhoj.com/api';
 async function request(method,body,path='/state',authenticated=true){const res=await fetch(API+path,{method,cache:'no-store',headers:{...(authenticated&&sessionToken?{Authorization:'Bearer '+sessionToken}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});let data;try{data=await res.json()}catch{}if(!res.ok){if(res.status===401&&ready&&authenticated){forgetSession();location.reload()}const e=new Error(data?.error||'API '+res.status);e.status=res.status;throw e;}return data;}
 function restoreMethods(data){
@@ -2636,7 +2637,7 @@ async function resumeLogin(){
 }
 async function enterPortal(restoring){
 if(currentUser.role==='user')return enterFeePortal(restoring);
-if(!isPortalAdmin()&&!tracking){const e=new Error('Team access requires a Caregiver server update.');e.status=403;throw e}const result=await request('GET');if(!result?.data||!Number.isSafeInteger(result.revision)||!['students','batches','transactions','attendance'].every(k=>Array.isArray(result.data[k])))throw Error('Invalid server response');if(!isPortalAdmin()&&!result.limited){const error=new Error('Administrator approval requires the updated Caregiver API.');error.status=403;throw error}threeAccounts=result.daybookVersion===2;pettyManualFunding=result.pettyCashManualFunding===true;paymentCorrections=result.paymentCorrections===true;closingSMTP=!!result.closingMailReady;mailEnabled=!!result.mailEnabled;db=restoreMethods(result.data);revision=result.revision;failed=false;smartStamp=Date.now();smartError=false;
+if(!isPortalAdmin()&&!tracking){const e=new Error('Team access requires a Caregiver server update.');e.status=403;throw e}const result=await request('GET');if(!result?.data||!Number.isSafeInteger(result.revision)||!['students','batches','transactions','attendance'].every(k=>Array.isArray(result.data[k])))throw Error('Invalid server response');if(!isPortalAdmin()&&!result.limited){const error=new Error('Administrator approval requires the updated Caregiver API.');error.status=403;throw error}threeAccounts=result.daybookVersion===2;pettyManualFunding=result.pettyCashManualFunding===true;paymentCorrections=result.paymentCorrections===true;installmentSlots=result.installmentSlots===true;closingSMTP=!!result.closingMailReady;mailEnabled=!!result.mailEnabled;db=restoreMethods(result.data);revision=result.revision;failed=false;smartStamp=Date.now();smartError=false;
 let old;try{old=JSON.parse(localStorage.getItem('caregiver-db'))}catch{}let importFailed=false;
 if(isPortalAdmin()&&revision===0&&old&&['students','transactions','attendance','batches'].every(k=>db[k].length===0)&&confirm('Import existing browser records? Only proceed if these are real institute records, not sample data.')){try{const imported=await request('PUT',{data:{...old,...(db.ledger?{ledger:[],enquiries:[]}:{})},revision});db=imported.data||{...db,...old};revision=imported.revision;}catch(err){importFailed=true;}}
 if(!restoring){try{await persistSession()}catch{toast('Could not remember login on this device.',true)}}
@@ -2820,17 +2821,26 @@ function receipt(id){
  const feeBill=!!t.receipt||t.category==='Student Fee';
  modal('Receipt',(feeBill?pinkBill(t,s,rows):'<div class="receipt"><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60"><h2>Pokhara Technical Training &amp; Study Center</h2><p style="text-align:center">Pokhara, Nepal · '+(t.type==='Income'?'Payment':'Expense')+' receipt</p>'+rows.map(([k,v])=>'<div class="receipt-line"><span>'+k+'</span><b>'+esc(v)+'</b></div>').join('')+'<div class="receipt-line" style="color:#0e4ea8;font-size:18px"><b>'+(t.receipt?'Remaining due':'Transaction amount')+'</b><b>'+(t.receipt?(t.receipt.gross==null?'Not set':money(Math.max(0,Math.round((t.receipt.gross-t.receipt.discount-t.receipt.paid)*100)/100))):money(t.amount))+'</b></div><p style="margin-top:38px">Authorized signature __________________</p></div>')+'<div class="modal-actions">'+(t.receipt?'<span class="muted">Email: '+esc(t.mailStatus||'off')+'</span>':'')+(isPortalAdmin()?btn('View daily report','openEntryReport('+t.id+')','light small')+btn('Correct date','reviewEntryDate('+t.id+')','ghost small')+(s&&t.type==='Income'&&t.category==='Student Fee'?btn('Edit installment','openInstallment('+s.id+','+t.id+')','light small'):''):'')+btn('Print / Save PDF',feeBill?'printFeeBill()':'window.print()')+btn('Close','closeModal()','ghost')+'</div>');
 }
-function openInstallment(studentId,paymentId=null){
+function installmentNumberLabel(n){const end=n%100;return n+((end>=11&&end<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'))+' installment'}
+function paymentSlotMap(payments){
+ const ordered=payments.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
+ const slots=new Map(),unassigned=[];
+ for(const t of ordered){if(Number.isSafeInteger(t.installmentNo)&&t.installmentNo>0&&!slots.has(t.installmentNo))slots.set(t.installmentNo,t);else unassigned.push(t)}
+ let next=1;for(const t of unassigned){while(slots.has(next))next++;slots.set(next++,t)}
+ return new Map([...slots.entries()].sort((a,b)=>a[0]-b[0]));
+}
+function nextInstallmentSlot(slots){let n=1;while(slots.has(n))n++;return n}
+function openInstallment(studentId,paymentId=null,requestedSlot=null){
  const s=db.students.find(x=>x.id===studentId);if(!s)return;
- const f=studentFees(s),payments=f.payments.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
+ const f=studentFees(s),slots=paymentSlotMap(f.payments),payments=[...slots.values()];
  const t=payments.find(x=>x.id===paymentId);
  if(paymentId!=null&&!t){toast('Payment not found. Refresh your records.');return}
- const admin=isPortalAdmin(),ordinal=t?payments.indexOf(t)+1:payments.length+1;
+ const admin=isPortalAdmin(),ordinal=t?[...slots].find(([n,p])=>p.id===t.id)[0]:(requestedSlot??nextInstallmentSlot(slots));
  const amount=t?Number(t.amount):0,limit=Math.max(amount,Math.round((f.total-f.paid+amount)*100)/100);
  const cards=[['Net course fee',money(f.total),'#0e4ea8',''],['Total received',money(f.paid),'#15803d','installmentPaid'],['Remaining due',money(f.balance),'#b42336','installmentDue']].map(([label,value,color,id])=>`<div style="padding:12px;background:#f8fafc;border:1px solid #dce4ed;border-radius:10px;min-width:0"><small style="display:block;color:#526074;margin-bottom:6px">${label}</small><b ${id?'id="'+id+'"':''} style="display:block;color:${color};font-size:clamp(15px,3vw,21px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums">${value}</b></div>`).join('');
- const history=payments.map((p,i)=>`<tr><td><button type="button" class="btn ghost small" onclick="openInstallment(${s.id},${p.id})">${i+1}. Payment${p.id===paymentId?' · selected':''}</button><small style="display:block">${esc(p.date)} · ${esc(paymentLabel(p))}</small></td><td style="text-align:right;white-space:nowrap"><b>${money(p.amount)}</b></td></tr>`).join('');
+ const history=[...slots].map(([n,p])=>`<tr><td><button type="button" class="btn ghost small" onclick="openInstallment(${s.id},${p.id})">${installmentNumberLabel(n)}${p.id===paymentId?' · selected':''}</button><small style="display:block">${esc(p.date)} · ${esc(paymentLabel(p))}</small></td><td style="text-align:right;white-space:nowrap"><b>${money(p.amount)}</b></td></tr>`).join('');
  const form=t&&admin&&paymentCorrections?`<form id="correctInstallment" style="border:1px solid #dce4ed;border-radius:10px;padding:14px;margin-top:14px"><h3 style="margin:0 0 12px">Edit installment ${ordinal}</h3><div class="form-group"><label>Actual amount received (NPR)</label><input name="amount" type="number" min="0" max="${limit}" step="0.01" required value="${amount}"><small class="muted">Enter 0 if no money was received. This voids the payment without erasing its audit history.</small></div><div class="form-group"><label>Reason for correction</label><textarea name="reason" rows="2" maxlength="500" required placeholder="Why is this amount being corrected?"></textarea></div><div class="modal-actions"><button class="btn" type="submit">Save corrected amount</button></div><p id="installmentStatus" role="status" style="margin:0"></p></form>`:t&&admin?'<p class="muted">Editing requires the updated Caregiver backend. Receipt viewing is still available.</p>':'';
- modal(t?'Installment '+ordinal+' · Payment details':'Installment '+ordinal+' · Not recorded',`<h3 style="margin:0 0 4px">${esc(s.name)}</h3><p class="muted" style="margin:0 0 14px">${esc(studentCode(s))} · ${esc(s.batch||'—')}</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px">${cards}</div>${t?`<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #dce4ed"><div><b>Recorded installment ${ordinal}</b><div class="muted">${esc(t.date)} · ${esc(paymentLabel(t))}</div></div><b style="font-size:20px;color:#15803d">${money(amount)}</b></div>`:'<p style="padding:12px;border:1px solid #dce4ed;border-radius:8px">No payment entered for this installment. Unpaid amounts are not counted as income.</p>'}${form}<h3 style="margin:18px 0 8px">All recorded installments</h3>${history?'<table class="due-list"><thead><tr><th>Installment / payment date</th><th style="text-align:right">Amount</th></tr></thead><tbody>'+history+'</tbody></table>':'<p class="muted">No payments recorded yet.</p>'}<div class="modal-actions">${t?btn('View / Print receipt','receipt('+t.id+')','light small'):''}${admin&&f.balance>0?btn('Record actual payment','recordFee('+s.id+')','light small'):''}${btn('Close','closeModal()','ghost')}</div>`);
+ modal(t?'Installment '+ordinal+' · Payment details':'Installment '+ordinal+' · Not recorded',`<h3 style="margin:0 0 4px">${esc(s.name)}</h3><p class="muted" style="margin:0 0 14px">${esc(studentCode(s))} · ${esc(s.batch||'—')}</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px">${cards}</div>${t?`<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #dce4ed"><div><b>Recorded installment ${ordinal}</b><div class="muted">${esc(t.date)} · ${esc(paymentLabel(t))}</div></div><b style="font-size:20px;color:#15803d">${money(amount)}</b></div>`:'<p style="padding:12px;border:1px solid #dce4ed;border-radius:8px">No payment entered for this installment. Unpaid amounts are not counted as income.</p>'}${form}<h3 style="margin:18px 0 8px">All recorded installments</h3>${history?'<table class="due-list"><thead><tr><th>Installment / payment date</th><th style="text-align:right">Amount</th></tr></thead><tbody>'+history+'</tbody></table>':'<p class="muted">No payments recorded yet.</p>'}<div class="modal-actions">${t?btn('View / Print receipt','receipt('+t.id+')','light small'):''}${admin&&f.balance>0?btn('Record actual payment','recordFee('+s.id+','+(t?nextInstallmentSlot(slots):ordinal)+')','light small'):''}${btn('Close','closeModal()','ghost')}</div>`);
  const editor=$('#correctInstallment');if(!editor)return;
  const field=editor.elements.amount,status=$('#installmentStatus');
  field.oninput=()=>{const n=field.valueAsNumber;if(!Number.isFinite(n)||n<0||n>limit)return;const paid=Math.round((f.paid-amount+n)*100)/100;$('#installmentPaid').textContent=money(paid);$('#installmentDue').textContent=money(Math.max(0,Math.round((f.total-paid)*100)/100));};
@@ -2849,7 +2859,7 @@ function openInstallment(studentId,paymentId=null){
    const result=await request('PUT',{amount:value,reason,revision},'/payments/'+t.id+'/correction');submitted=true;
    const fresh=await request('GET');if(!fresh?.data||!Number.isSafeInteger(fresh.revision)||fresh.revision<result.revision)throw Error('Refresh required');
    db=restoreMethods(fresh.data);revision=fresh.revision;smartStamp=Date.now();app.inert=false;body.inert=false;
-   render();openInstallment(s.id,result.voided?null:t.id);toast(result.voided?'Payment voided. Balances updated.':'Installment corrected. Balances updated.');
+   render();openInstallment(s.id,result.voided?null:t.id,ordinal);toast(result.voided?'Payment voided. Balances updated.':'Installment corrected. Balances updated.');
   }catch(err){
    app.inert=false;body.inert=false;
    if(submitted){failed=true;alert('Correction saved on the server. Reload the page before making another change.');return}
@@ -3072,20 +3082,39 @@ return title+batchCards()+'<div class="toolbar">'+(db.batches.length>1?btn('Arra
 function renderWorkspaceSelection(){let roster=$('#workspaceRoster');if(!roster)return;let b=getBatch(),ss=rosterStudents(),total=db.students.filter(s=>b&&s.batch===b.name).length;let maxPage=Math.max(0,Math.ceil(ss.length/pageSize)-1);studentPage=Math.min(maxPage,Math.max(0,studentPage));let shown=ss.slice(studentPage*pageSize,(studentPage+1)*pageSize);if(!shown.some(s=>s.id===selectedStudent)){selectedStudent=shown[0]?.id??null;profileTab='Overview'}let s=shown.find(s=>s.id===selectedStudent);$('#rosterCount').textContent=studentQuery?ss.length+' of '+total+' students':total+' students';roster.innerHTML=shown.length?shown.map(s=>'<button class="student-row '+(s.id===selectedStudent?'selected':'')+'" aria-pressed="'+(s.id===selectedStudent)+'" onclick="selectStudent('+s.id+')">'+portrait(s)+'<div><b class="name">'+esc(s.name)+'</b><span class="sid">'+studentCode(s)+'</span></div><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></button>').join(''):'<div class="empty">'+(studentQuery?'No matching students.':'No students in this batch.')+'</div>';$('#workspaceListFoot').innerHTML='<button '+(studentPage===0?'disabled':'')+' onclick="changeStudentPage('+(studentPage-1)+')" aria-label="Previous page">‹</button><span>Page '+(studentPage+1)+' of '+(maxPage+1)+'</span><button '+(studentPage>=maxPage?'disabled':'')+' onclick="changeStudentPage('+(studentPage+1)+')" aria-label="Next page">›</button><button onclick="addStudent(getBatch()?.name)">＋ Add</button>';$('#workspaceProfile').innerHTML=s?profileContent(s,b):'<div class="empty-profile"><div><h3>No student selected</h3><p>'+(studentQuery?'Try a different search.':'Add a student to view their profile here.')+'</p>'+(b?'<button class="btn" onclick="addStudent(getBatch()?.name)">Add student</button>':'<button class="btn" onclick="openBatch()">Create batch</button>')+'</div></div>'}
 function editNotes(id){let s=db.students.find(x=>x.id===id);modal('Student notes','<form id="noteForm"><div class="form-group"><label>Notes for '+esc(s.name)+'</label><textarea name="notes" rows="5">'+esc(s.notes||'')+'</textarea></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Save notes</button></div></form>');$('#noteForm').onsubmit=e=>{e.preventDefault();s.notes=new FormData(e.target).get('notes');s.notesUpdated=localDate();save();closeModal();renderWorkspaceSelection();toast('Changes saved successfully.')}}
 function editFee(id){let s=db.students.find(x=>x.id===id);modal('Set student fee','<form id="feeForm"><div class="form-group"><label>Total training fee (NPR)</label><input name="total" type="number" min="0" step="1" required value="'+esc(courseFee(s))+'"></div>'+discountInput(s)+'<div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Save fee</button></div></form>');$('#feeForm').onsubmit=e=>{e.preventDefault();let fd=new FormData(e.target);if(+fd.get('discount')>+fd.get('total'))return alert('Discount exceeds fee.');if(db.ledger){s.discount=+fd.get('discount');if(s.feeDue!==fd.get('feeDue'))s.noticeCount=0;s.feeDue=fd.get('feeDue');}s.feeTotal=+fd.get('total');save();closeModal();renderWorkspaceSelection();toast('Changes saved successfully.')}}
-function recordFee(id){let s=db.students.find(x=>x.id===id);const suggested=$('#daybookDate')?.value&&$('#daybookMode')?.value==='daily'?$('#daybookDate').value:localDate();modal('Record fee payment','<form id="paymentForm"><div class="form-grid">'+(db.ledger?accountField():'')+'<div class="form-group"><label>Amount (NPR)</label><input name="amount" type="number" min="0.01" step="0.01" required></div><div class="form-group"><label>Payment date</label><input name="date" type="date" required value="'+suggested+'">'+(s.admissionDate?'<button type="button" class="btn light small" id="useAdmissionDate">Use admission date · '+esc(s.admissionDate)+'</button>':'')+'</div></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Record payment</button></div></form>');if($('#useAdmissionDate'))$('#useAdmissionDate').onclick=()=>{$('#paymentForm [name=date]').value=s.admissionDate};$('#paymentForm').onsubmit=async e=>{
- e.preventDefault();if(failed)return alert('Resolve the save error before entering another payment.');
- return postStudentPayment(s,Object.fromEntries(new FormData(e.target)));
-}}
-async function postStudentPayment(s,d){
- if(failed||!ready)return;
- const f=studentFees(s);
- if(f.set&&+d.amount>f.balance)return alert('Amount exceeds the remaining fee of '+money(f.balance));
- const t={id:Date.now(),account:d.account,method:d.method||null,studentId:s.id,type:'Income',category:'Student Fee',desc:'Student fee · '+s.name,amount:+d.amount,date:d.date};
+function recordFee(id,requestedSlot=null){
+ const s=db.students.find(x=>x.id===id);if(!s||!isPortalAdmin()||failed)return;
+ const f=studentFees(s),slots=paymentSlotMap(f.payments),next=nextInstallmentSlot(slots),slot=requestedSlot??next;
+ if(slots.has(slot))return openInstallment(id,slots.get(slot).id);
+ if(f.balance<=0)return openInstallment(id,null,slot);
+ if(!Number.isSafeInteger(slot)||slot<1||(!installmentSlots&&slot!==next))return alert('Update the backend before recording a skipped installment.');
+ const suggested=$('#daybookDate')?.value&&$('#daybookMode')?.value==='daily'?$('#daybookDate').value:localDate();
+ const summary='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:12px 0">'+[['Net fee',money(f.total),'#0e4ea8'],['Paid',money(f.paid),'#15803d'],['Remaining due',money(f.balance),'#b42336']].map(([label,value,color])=>'<div style="border:1px solid #dce4ed;background:#f8fafc;border-radius:8px;padding:10px"><small style="display:block;color:#526074">'+label+'</small><b style="color:'+color+';font-size:18px">'+value+'</b></div>').join('')+'</div>';
+ modal('Record '+installmentNumberLabel(slot),'<h3 style="margin:0">'+esc(s.name)+'</h3><p class="muted" style="margin:3px 0">'+esc(s.batch||'—')+' · '+esc(studentCode(s))+'</p>'+summary+'<form id="paymentForm"><div class="form-grid">'+(db.ledger?accountField():'')+'<div class="form-group"><label>Actual amount received (NPR)</label><input name="amount" type="number" min="0.01" max="'+f.balance+'" step="0.01" placeholder="0.00" required></div><div class="form-group"><label>Payment date</label><input name="date" type="date" required max="'+localDate()+'" value="'+suggested+'">'+(s.admissionDate&&s.admissionDate<=localDate()?'<button type="button" class="btn light small" id="useAdmissionDate">Use admission date · '+esc(s.admissionDate)+'</button>':'')+'</div></div><div id="paymentPreview" class="muted" role="status" style="padding:10px 0">Remaining after payment: '+money(f.balance)+'</div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" type="submit">Record payment</button></div></form>');
+ const form=$('#paymentForm');if($('#useAdmissionDate'))$('#useAdmissionDate').onclick=()=>{form.elements.date.value=s.admissionDate};
+ form.elements.amount.oninput=()=>{const amount=form.elements.amount.valueAsNumber;$('#paymentPreview').textContent='Remaining after payment: '+money(Math.max(0,Math.round((f.balance-(Number.isFinite(amount)&&amount>0?amount:0))*100)/100))};
+ form.onsubmit=async e=>{
+  e.preventDefault();if(failed||form.dataset.busy)return;
+  form.dataset.busy='1';const button=form.querySelector('button[type=submit]');button.disabled=true;
+  try{await postStudentPayment(s,Object.fromEntries(new FormData(form)),slot)}
+  finally{if(form.isConnected){delete form.dataset.busy;button.disabled=false}}
+ };
+}
+async function postStudentPayment(s,d,requestedSlot=null){
+ if(failed||!ready||!isPortalAdmin())return;
+ const f=studentFees(s),slots=paymentSlotMap(f.payments),slot=requestedSlot??nextInstallmentSlot(slots),amount=Number(d.amount);
+ if(!Number.isFinite(amount)||amount<=0||Math.abs(amount*100-Math.round(amount*100))>0.001)return alert('Enter an actual payment amount.');
+ if(!d.date||d.date>localDate()||!['Cash','Bank'].includes(d.account))return alert('Select a valid payment date and Cash or Bank account.');
+ if(f.set&&amount>f.balance)return alert('Amount exceeds the remaining fee of '+money(f.balance));
+ if(slots.has(slot))return alert('This installment already contains a payment. Open it to edit the amount.');
+ if(!installmentSlots&&slot!==nextInstallmentSlot(slots))return alert('Update the backend before recording a skipped installment.');
+ let id=Date.now();while(db.transactions.some(t=>t.id===id))id++;
+ const t={id,account:d.account,method:d.method||null,studentId:s.id,type:'Income',category:'Student Fee',desc:'Student fee · '+s.name,amount,date:d.date,...(installmentSlots?{installmentNo:slot}:{})};
  t.receipt={name:s.name,batch:s.batch,account:t.account,method:t.method,date:t.date,amount:t.amount,gross:f.gross,discount:f.discount,paid:Math.round((f.paid+t.amount)*100)/100};
  t.mailStatus=mailEnabled?(s.email?'queued':'missing email'):'off';
  t.actor=currentUser.username;db.transactions.push(t);save();closeModal();await pending;
  if(failed){db.transactions=db.transactions.filter(x=>x!==t);return}
- if(ready){render();if(page==='daybook'){$('#daybookDate').value=d.date;updateDaybook()}receipt(t.id)}
+ if(ready){render();if(page==='daybook'){$('#daybookDate').value=d.date;updateDaybook()}if(page==='fees')openInstallment(s.id,t.id);else receipt(t.id);toast('Payment recorded. Balances updated.')}
 }
 
 // Shared interface components and accessible line icons.
@@ -3478,10 +3507,11 @@ function feeStats(){
  const totals=feeBatchStudents().map(s=>studentFees(s)),sum=k=>totals.reduce((a,f)=>a+f[k],0);
  return stat('Net fees',money(sum('total')),'card','Selected batch fees')+stat('Payments received',money(sum('paid')),'check','View payments & installments ↗').replace('<div class="stat">','<div class="stat fee-list-link"><button type="button" aria-label="View received student payments and installments" aria-haspopup="dialog" onclick="showReceivedPayments()"></button>')+stat('Outstanding balance',money(sum('balance')),'wallet','View unpaid balances ↗').replace('<div class="stat">','<div class="stat fee-list-link"><button type="button" aria-label="Outstanding balance · View students with unpaid fees" aria-haspopup="dialog" onclick="showFeeBalances()"></button>')+stat('Students',totals.length,'users','In selected batch');
 }
+function addStudentFromFeeSheet(){if(!isPortalAdmin())return;addStudent(db.batches.find(b=>b.id===feeBatchId)?.name||'')}
 function fees(){
  head('Student Fee Sheet','Installments and balances');
  if(feeBatchId!=null&&!db.batches.some(b=>b.id===feeBatchId))feeBatchId=null;
- return pageHeading('Student Fee Sheet','Select a batch to see student installments and balances.',btn('Create Batch','openBatch()','green','plus'))+
+ return pageHeading('Student Fee Sheet','Select a batch to see student installments and balances.',btn('Create Batch','openBatch()','light','plus')+btn('Add Student','addStudentFromFeeSheet()','green','plus'))+
  '<section class="panel" style="padding:14px;margin-bottom:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><h3 style="margin:0">Select batch</h3><select id="feeBatch" aria-label="Filter by batch" class="field" style="width:180px;max-width:55%" onchange="selectFeeBatch(this.value?Number(this.value):null)"><option value="">All batches</option>'+orderedBatches().map(b=>'<option value="'+b.id+'" '+(b.id===feeBatchId?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></div><div id="feeBatchChoices" style="display:flex;gap:8px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:thin">'+feeBatchCards()+'</div></section>'+
  '<div class="stats" id="feeStats">'+feeStats()+'</div><section class="panel"><div class="toolbar">'+searchInput('feeSearch','Name, ID or phone','filterFees()')+'<select id="feeStatus" class="field" aria-label="Filter payment status" onchange="filterFees()"><option value="">All fee statuses</option><option>Paid</option><option>Partial</option><option>Pending</option><option>Not set</option></select></div><p class="result-count" id="feeCount"></p><div id="feeTable"></div></section>';
 }
@@ -3504,39 +3534,42 @@ function installmentSheet(students,admin){
  const rows=students.map(s=>{
   const payments=byStudent.get(s.id)||[];
   payments.sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.id-b.id);
-  columns=Math.max(columns,payments.length);
-  return {s,f:studentFees(s,payments)}
+  const slotMap=paymentSlotMap(payments),f=studentFees(s,payments);
+  const highest=Math.max(0,...slotMap.keys());
+  columns=Math.max(columns,highest,f.balance>0?nextInstallmentSlot(slotMap):0);
+  return {s,f,slotMap}
  });
  const slots=Array.from({length:columns},(_,i)=>i);
- const headers=['S.N.','Name',...slots.map(i=>(i+1)+(['st','nd','rd'][i]||'th')+' installment'),'Amount Due','Total Income','Contact Number',...(admin?['Parents Name','Parents Contact','Permanent Address','Blood Group','Temporary Address','Date of Birth (वि.सं.)']:[]),'Batch','Net Fee','Due Date','Status',...(admin?['Action']:[])];
+ const headers=['S.N.','Name',...slots.map(i=>installmentNumberLabel(i+1)),'Amount Due','Total Income','Contact Number',...(admin?['Parents Name','Parents Contact','Permanent Address','Blood Group','Temporary Address','Date of Birth (वि.सं.)']:[]),'Batch','Net Fee','Due Date','Status',...(admin?['Action']:[])];
  const fmt=n=>Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
  const cell=v=>'<td>'+esc(v||'—')+'</td>';
  const cash=(v,c='')=>'<td class="sumCell '+c+'">'+(v==null?'':fmt(v))+'</td>';
  const totals=Array(columns).fill(0);
  let paid=0,due=0,net=0;
- const body=rows.map(({s,f},i)=>{
+ const body=rows.map(({s,f,slotMap},i)=>{
   const x=admin?sheetInfo(s):{};
   paid+=f.paid;if(f.set){due+=f.balance;net+=f.total}
   const name=admin?'<button type="button" class="sheetName" onclick="openStudentFees('+Number(s.id)+')">'+esc(s.name)+'</button>':esc(s.name);
   const entries=slots.map(k=>{
-   const t=f.payments[k];if(!t)return '<td>'+(admin&&k===f.payments.length&&f.balance>0?'<button class="sheetPay" type="button" onclick="openInstallment('+Number(s.id)+')" title="No payment recorded">+ Record</button>':'')+'</td>';
+   const slot=k+1,t=slotMap.get(slot),label=installmentNumberLabel(slot);
+   if(!t){const canRecord=admin&&f.balance>0&&(installmentSlots||slot===nextInstallmentSlot(slotMap));return '<td class="installmentCell emptySlot">'+(canRecord?'<button class="sheetPay sheetCellButton" type="button" onclick="recordFee('+Number(s.id)+','+slot+')" aria-label="Record '+esc(label)+' for '+esc(s.name)+'" title="Record actual payment">+ Add</button>':'<span class="emptySlotMark" aria-label="No payment recorded">—</span>')+'</td>'}
    totals[k]+=Number(t.amount);
    const value=fmt(t.amount);
-   return '<td class="sumCell" title="'+esc(bsDate(t.date)+' · '+paymentLabel(t))+'">'+(admin?'<button type="button" class="sheetPay" onclick="openInstallment('+Number(s.id)+','+Number(t.id)+')">'+value+'</button>':value)+'</td>'
+   return '<td class="sumCell installmentCell" title="'+esc(bsDate(t.date)+' · '+paymentLabel(t))+'">'+(admin?'<button type="button" class="sheetPay sheetCellButton paidSlot" onclick="openInstallment('+Number(s.id)+','+Number(t.id)+')" aria-label="View '+esc(label)+' for '+esc(s.name)+'">'+value+'</button>':value)+'</td>'
   }).join('');
   return '<tr>'+cell(i+1)+'<td>'+name+'</td>'+entries+cash(f.set?f.balance:null,'dueCell')+cash(f.paid,'paidCell')+cell(s.phone)+
   (admin?[s.guardian,x.guardianPhone,s.address,x.bloodGroup,x.temporaryAddress,x.birthDate?bsDate(x.birthDate):''].map(cell).join(''):'')+
   cell(s.batch)+cash(f.set?f.total:null)+cell(s.feeDue?bsDate(s.feeDue):'')+cell(f.status)+(admin?'<td>'+btn('Edit','editStudent('+Number(s.id)+')','ghost small')+' '+btn('View fees','openStudentFees('+Number(s.id)+')','light small')+'</td>':'')+'</tr>'
  }).join('');
  const footer='<tr><td></td><td>Total (NPR)</td>'+totals.map(n=>cash(n)).join('')+cash(due,'dueCell')+cash(paid,'paidCell')+'<td colspan="'+(admin?8:2)+'"></td>'+cash(net)+'<td colspan="'+(admin?3:2)+'"></td></tr>';
- return '<div class="feeGrid" tabindex="0" aria-label="Student installments"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+(body||'<tr><td colspan="'+headers.length+'">No matching students</td></tr>')+'</tbody><tfoot>'+footer+'</tfoot></table></div>'
+ return '<div class="feeGrid" tabindex="0" aria-label="Student installments"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+(body||'<tr><td colspan="'+headers.length+'">No matching students</td></tr>')+(admin?'<tr class="sheetAddRow"><td></td><td colspan="'+(headers.length-1)+'"><button type="button" class="sheetName" onclick="addStudentFromFeeSheet()">+ Add student</button></td></tr>':'')+'</tbody><tfoot>'+footer+'</tfoot></table></div>'
 }
 function filterFees(){
  const q=$('#feeSearch').value.trim().toLowerCase(),status=$('#feeStatus').value;
  const batchStudents=feeBatchStudents();
  const ss=batchStudents.filter(s=>(!status||studentFees(s).status===status)&&(s.name+' '+studentCode(s)+' '+s.phone).toLowerCase().includes(q));
  const name=db.batches.find(b=>b.id===feeBatchId)?.name||'All batches';
- $('#feeCount').textContent=name+' · '+ss.length+' of '+batchStudents.length+' students · Click an installment to view or edit';
+ $('#feeCount').textContent=name+' · '+ss.length+' of '+batchStudents.length+' students · Click a cell to record or edit payment'+(!installmentSlots?' · Update backend to unlock skipped columns.':'');
  $('#feeStats').innerHTML=feeStats();
  $('#feeTable').innerHTML=installmentSheet(ss,true);
 }
@@ -4190,7 +4223,7 @@ try{
  let txId=Date.now();
  while(db.transactions.some(t=>t.id===txId))txId++;
  const {amount,account}=initial,date=d.admissionDate;
- payment={id:txId,studentId:id,account,method:initial.method,amount,date,type:'Income',category:'Student Fee',desc:'Student fee · '+d.name,
+ payment={id:txId,studentId:id,account,method:initial.method,amount,date,type:'Income',category:'Student Fee',desc:'Student fee · '+d.name,...(installmentSlots?{installmentNo:1}:{}),
  receipt:{name:d.name,batch:d.batch,account,method:initial.method,date,amount,gross:d.feeTotal,discount:d.discount||0,paid:amount},
  mailStatus:mailEnabled?(d.email?'queued':'missing email'):'off'};
  payment.actor=currentUser.username;db.transactions.push(payment);
@@ -4216,7 +4249,7 @@ try{
  return;
 }finally{form.inert=false;busy=false;submit.textContent='Save student'}
 if(!form.isConnected||!ready)return;
-closeModal();if(page==='batches'){let b=db.batches.find(b=>b.name===d.batch);selectedBatch=b?.id;selectedStudent=id;studentQuery='';studentPage=Math.max(0,Math.floor(rosterStudents().findIndex(x=>x.id===id)/pageSize));profileTab='Overview'}render();toast('Student '+(s.id?'updated':'added')+' successfully.');if(payment)receipt(payment.id)}
+closeModal();if(page==='fees'&&!s.id)feeBatchId=db.batches.find(b=>b.name===d.batch)?.id??null;if(page==='batches'){let b=db.batches.find(b=>b.name===d.batch);selectedBatch=b?.id;selectedStudent=id;studentQuery='';studentPage=Math.max(0,Math.floor(rosterStudents().findIndex(x=>x.id===id)/pageSize));profileTab='Overview'}render();toast('Student '+(s.id?'updated':'added')+' successfully.');if(payment){if(page==='fees')openInstallment(id,payment.id);else receipt(payment.id)}}
 }
 function citizenPreview(s){
  return isPortalAdmin()?'<citizen-preview data-id="'+esc(String(s.id))+'" style="display:block;margin:16px 0"></citizen-preview>':'';
