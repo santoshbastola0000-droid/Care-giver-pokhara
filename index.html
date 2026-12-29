@@ -2633,6 +2633,14 @@ function requestChange(id){
  }
 }
 function approvalText(r){
+ if(r.kind==='Admin accounting'){
+  const before=r.original?.row,after=r.proposal?.row;
+  const labels={amount:'Amount',total:'Total fee',discount:'Discount',fee_due:'Fee due date',date:'Date',account:'Account',destination:'Destination',description:'Description',category:'Category',type:'Type',kind:'Entry type',method:'Payment method',note:'Note'};
+  const fields=Object.keys(labels).filter(k=>before?.[k]!==after?.[k]&&(before?.[k]!=null||after?.[k]!=null));
+  const format=(k,v)=>v==null?'—':['amount','total','discount'].includes(k)?money(Number(v)):esc(String(v));
+  const lines=fields.map(k=>esc(labels[k])+': '+format(k,before?.[k])+' → '+format(k,after?.[k])).join('<br>');
+  return '<b>'+(!before?'New entry':!after?'Deleted entry':'Edited entry')+'</b> · '+(r.status==='Pending'?'Already applied to accounts; rejection reverses this entry only.':r.status==='Rejected'?'Reversed':'Confirmed')+'<br>'+lines;
+ }
  const extra=extraText(r);if(extra)return extra;
  const p=r.proposal,o=r.original;
  if(r.kind==='Payment'){
@@ -2649,7 +2657,7 @@ async function loadApprovals(){
   if(!root.isConnected)return;
   const count=items.filter(r=>r.status==='Pending').length;
   $('#approvalCount').textContent=count||'';
-  root.innerHTML=`<h3>${count} pending</h3>`+items.map(r=>`<div class="faRow"><div><b>${esc(r.name)} · ${esc(r.kind)} · #${esc(r.id)}</b><p>${approvalText(r)}</p>${r.reason?'<p>Reason: '+esc(r.reason)+'</p>':''}${r.hasProof&&isPortalAdmin()?`<button class="btn light small" onclick="viewPaymentProof('${esc(r.id)}')">View screenshot</button><br>`:''}<small>${esc(r.author)} · ${nepalTime(r.created)}</small></div><div><b>${esc(r.status)}</b> ${r.reviewer?esc(r.reviewer)+' · '+nepalTime(r.reviewed):''}
+  root.innerHTML=`<h3>${count} pending</h3>`+items.map(r=>`<div class="faRow"><div><b>${esc(r.name)} · ${esc(r.kind)} · #${esc(r.id)}</b><p>${approvalText(r)}</p>${r.reason?'<p>Reason: '+esc(r.reason)+'</p>':''}${r.hasProof&&isPortalAdmin()?`<button class="btn light small" onclick="viewPaymentProof('${esc(r.id)}')">View screenshot</button><br>`:''}<small>${esc(r.author)} · ${nepalTime(r.created)}</small></div><div><b>${esc(r.kind==='Admin accounting'&&r.status==='Pending'?'Applied · Pending review':r.status)}</b> ${r.reviewer?esc(r.reviewer)+' · '+nepalTime(r.reviewed):''}
   ${r.status==='Pending'&&isPortalAdmin()?`<button class="btn small" onclick="reviewChange(this,'${esc(r.id)}','Approved')">Approve</button><button class="btn small" style="background:#be3442" onclick="reviewChange(this,'${esc(r.id)}','Rejected')">Reject</button>`:''}</div></div>`).join('')
  }catch{root.textContent='Could not load approvals. Verify the server update and refresh.'}
 }
@@ -2662,8 +2670,8 @@ async function reviewChange(button,id,decision){
   await pending;
   if(failed)throw Error('Save failed');
   await request('PUT',{decision,reason},'/approvals/'+id);
-  if(decision==='Approved'){location.reload();return}
-  toast('Request rejected.');await loadApprovals()
+  // Reload canonical accounting state after either decision, including reversal.
+  location.reload();return
  }catch(e){toast(authError(e,'Could not confirm. Refresh before retrying.'),true);await loadApprovals()}
  finally{button.disabled=false}
 }
