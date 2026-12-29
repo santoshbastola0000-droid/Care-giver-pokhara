@@ -287,6 +287,17 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 .student-name-link{background:none;padding:0;text-align:left;color:inherit;cursor:pointer;font-weight:700}.student-name-link:hover{text-decoration:underline}
 .receipt-history-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 @media(max-width:450px){.student-id-card{padding:10px}.student-id-card header{grid-template-columns:minmax(0,1fr) 90px}.student-id-details{gap:9px}.student-id-details b{font-size:12px}#certificateView{padding:10px}.certificate-view-shell{padding:12px;margin:8px auto}}
+</style><style>
+.profile-head{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:start;gap:13px}
+.profile-head .profile-main{min-width:0;align-self:center}
+.profile-qr-col{width:122px;display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-left:auto;min-width:0}
+.profile-qr-box{display:grid;justify-items:center;gap:2px;padding:6px 5px 5px;background:#fff;border:1px solid #d7e4f1;border-radius:11px}
+.profile-qr-preview{width:100%;display:grid;justify-items:center;gap:2px;background:#fff;border:0;padding:0;color:#173553;font-size:11px;font-weight:600;cursor:pointer}
+.profile-qr-preview svg{display:block;width:94px;max-width:100%;height:auto}
+.profile-qr-download{border:none;background:#edf4fd;color:#0e4ea8;font-size:10px;font-weight:700;padding:5px 8px;border-radius:6px;width:100%;cursor:pointer}
+.profile-qr-mount p,.profile-qr-mount small{display:block;margin:0;text-align:center;font-size:11px;color:#52647c}
+.profile-qr-col .fee-chip{width:100%;margin:0;padding:8px 6px;white-space:normal;text-align:center;font-size:12px;overflow-wrap:anywhere}
+@media(max-width:600px){.profile-head{grid-template-columns:46px minmax(0,1fr) auto;gap:8px}.profile-head .student-portrait{width:46px;height:46px;font-size:18px}.profile-head .profile-name h2{font-size:16px}.profile-head .profile-meta{gap:6px}.profile-qr-col{width:96px;gap:6px}.profile-qr-preview svg{width:78px}.profile-qr-download{font-size:10px;padding:5px 3px}.profile-qr-col .fee-chip{font-size:11px;padding:6px 3px}}
 </style></head>
 <body><section id="certificateView" hidden aria-label="Student certificate verification"><div class="certificate-view-shell"><button class="btn light small" onclick="closeCertificateView()">← Back</button><h2>Student verification</h2><div class="certificate-view-body" role="status"></div></div></section><section class="login-screen" id="loginScreen" aria-labelledby="loginTitle"><div class="login-card">
 <div class="login-brand"><div class="logo" id="loginLogo" aria-hidden="true"><img src="./institute-logo.webp" alt="" width="60" height="60"></div><div><b>Pokhara Technical Training &amp; Study Center</b><small>Pokhara, Nepal</small></div></div>
@@ -2052,10 +2063,19 @@ function matrixSVG(matrix,label='Student QR'){
  return `<svg role="img" aria-label="${esc(label)}" viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="white"/><path d="${path}" fill="#0a2347"/></svg>`;
 }
 function certificateDate(c){return c.certificateApprovedAt?new Date(c.certificateApprovedAt).toLocaleDateString('en-CA',{timeZone:'Asia/Kathmandu'}):''}
-function studentCardFields(c){
- return [['Student ID',studentCode(c)],['Batch',c.batch],['Batch period',c.batchPeriod],['Instructor',c.instructor],
- ['Admission date',c.admissionDate],['Completion date',c.completionDate||(c.status==='Graduated'?'Not recorded':'Not completed')],
- ['Gmail / Email',c.email],['Phone',c.phone],['Status',c.status]];
+function academicDate(value){
+ if(!value)return '';
+ const nepali=bsDate(value);
+ return nepali&&nepali!=='—'?nepali+' BS · '+value+' AD':value+' AD';
+}
+function studentCardFields(c,publicView=false){
+ const actual=c.completionDate?academicDate(c.completionDate):(c.status==='Graduated'?'Not recorded':'Not completed');
+ const fields=[['Student ID',studentCode(c)],['Course duration',c.courseDuration||'3 months'],['Batch',c.batch],['Batch period',c.batchPeriod],['Instructor',c.instructor],
+ ['Admission date',academicDate(c.admissionDate)],['Completion date (actual)',actual]];
+ if(!c.completionDate&&c.admissionDate)fields.push(['Expected completion',academicDate(completion(c.admissionDate))]);
+ fields.push(['Status',c.status]);
+ if(!publicView)fields.push(['Gmail / Email',c.email],['Phone',c.phone]);
+ return fields;
 }
 function studentCardHTML(c,admin=false,publicView=false){
  if(!c?.key||!/^[-a-f0-9]{36}$/i.test(c.key))return '<p>Student card unavailable. Refresh after updating the backend.</p>';
@@ -2066,19 +2086,30 @@ function studentCardHTML(c,admin=false,publicView=false){
  <button class="btn light small" onclick="downloadStudentQR('${key}')">Download QR</button>
  ${c.certificateApprovedAt?`<button class="btn small" onclick="downloadStudentCertificate('${key}')">Download Certificate PDF</button>`:''}
  ${admin?`<button class="btn ${c.certificateApprovedAt?'ghost':'small'}" onclick="changeCertificateApproval('${key}',${!c.certificateApprovedAt},this)">${c.certificateApprovedAt?'Revoke certificate':'Approve certificate'}</button>`:''}
- </div><p class="card-warning">Anyone with this QR can see the listed student details, including phone and email. Share only with the student's permission.</p>`;
+ </div><p class="card-warning">Anyone scanning the QR can view academic information. Phone and email remain private to the authorized portal.</p>`;
  return `<section class="student-id-card"><header><div><small>POKHARA TECHNICAL TRAINING &amp; STUDY CENTER</small><h3>${esc(c.name)}</h3><b class="student-id-number">${esc(studentCode(c))}</b></div><div class="student-id-qr">${qr}<b>Student QR</b></div></header>
- <div class="student-id-details">${studentCardFields(c).map(([k,v])=>`<div><span>${esc(k)}</span><b>${display(v)}</b></div>`).join('')}</div>
+ <div class="student-id-details">${studentCardFields(c,publicView).map(([k,v])=>`<div><span>${esc(k)}</span><b>${display(v)}</b></div>`).join('')}</div>
  <div class="certificate-status ${c.certificateApprovedAt?'approved':''}">${c.certificateApprovedAt?'Certificate approved · '+esc(certificateDate(c)):'Certificate not approved'}</div>${actions}</section>`;
 }
-function adminStudentCard(s){return isPortalAdmin()?`<div class="student-card-mount" data-student-id="${Number(s.id)}"><p>Loading student ID…</p></div>`:''}
+function adminStudentCard(s,compact=false){return isPortalAdmin()?`<div class="student-card-mount ${compact?'profile-qr-mount':''}" data-student-id="${Number(s.id)}" data-compact="${compact?'yes':'no'}"><p role="status">Loading student QR…</p></div>`:''}
+function studentQRHeader(c){
+ if(!c?.key||!/^[-a-f0-9]{36}$/i.test(c.key))return '<small>QR unavailable</small>';
+ certificateCards.set(c.key,c);
+ const key=c.key;
+ return `<div class="profile-qr-box"><button type="button" class="profile-qr-preview" aria-label="Open student QR and ID details" onclick="openAdminStudentCard('${key}')">${matrixSVG(qrMatrix(cardURL(key)))}<b>Student QR</b></button><button type="button" class="profile-qr-download" onclick="downloadStudentQR('${key}')">Download QR</button></div>`;
+}
+function openAdminStudentCard(key){
+ if(!isPortalAdmin())return;
+ const c=certificateCards.get(key);if(!c)return;
+ modal('Student QR & ID',`<div class="student-card-mount" data-loading="yes">${studentCardHTML(c,true)}</div>`);
+}
 async function hydrateAdminStudentCards(){
  if(!isPortalAdmin())return;
  for(const el of document.querySelectorAll('.student-card-mount')){
   if(el.dataset.loading)continue;el.dataset.loading='yes';
   const id=el.dataset.studentId,actor=currentUser;
-  try{const {card}=await request('GET',undefined,'/students/'+id+'/card');if(el.isConnected&&actor===currentUser)el.innerHTML=studentCardHTML(card,true)}
-  catch{if(el.isConnected)el.innerHTML='<p>Student ID unavailable. Please refresh or update the backend.</p>'}
+  try{const {card}=await request('GET',undefined,'/students/'+id+'/card');if(el.isConnected&&actor===currentUser)el.innerHTML=el.dataset.compact==='yes'?studentQRHeader(card):studentCardHTML(card,true)}
+  catch{if(el.isConnected)el.innerHTML=el.dataset.compact==='yes'?'<small>QR unavailable.<br>Refresh after API update.</small>':'<p>Student ID unavailable. Please refresh or update the backend.</p>'}
  }
 }
 async function changeCertificateApproval(key,approved,button){
@@ -2151,7 +2182,7 @@ async function downloadStudentCertificate(key){
  ctx.font='33px Arial';ctx.fillText('This certifies that',842,393);
  ctx.fillStyle='#0e4ea8';ctx.font='bold 66px Arial,sans-serif';ctx.fillText(c.name,842,492,1400);
  ctx.fillStyle='#173553';ctx.font='34px Arial';ctx.fillText('has completed the caregiver training program.',842,565,1400);
- const facts=[['Student ID',studentCode(c)],['Batch',c.batch],['Batch period',c.batchPeriod],['Instructor',c.instructor],['Admission',c.admissionDate],['Completion',c.completionDate],['Approved on',certificateDate(c)]];
+ const facts=[['Student ID',studentCode(c)],['Course duration',c.courseDuration||'3 months'],['Batch',c.batch],['Batch period',c.batchPeriod],['Instructor',c.instructor],['Admission',c.admissionDate],['Completion',c.completionDate],['Approved on',certificateDate(c)]];
  ctx.textAlign='left';let y=650;for(const [k,v] of facts){ctx.fillStyle='#52647c';ctx.font='bold 27px Arial';ctx.fillText(k,150,y);ctx.fillStyle='#152e47';ctx.font='30px Arial,sans-serif';ctx.fillText(v||'—',450,y,780);y+=58}
  drawCardQR(ctx,key,1240,792,6);ctx.textAlign='center';ctx.fillStyle='#173553';ctx.font='bold 22px Arial';ctx.fillText('Scan to verify',1387,1114);
  downloadBlob(jpegPDF(canvas.toDataURL('image/jpeg',.96),1684,1190),studentCode(c)+'-Certificate.pdf')
@@ -3247,11 +3278,11 @@ function feeBlock(s){let f=studentFees(s);return block(icon('card')+' Fees',deta
 function information(s,b){return block(icon('layers')+' Academic information',detail([['Batch',s.batch],['Study duration','3 months'],['Admission',s.admissionDate||'—'],['Expected completion',completion(s.admissionDate)||'—'],['Actual completion',s.completionDate||(s.status==='Graduated'?'Not recorded':'Not completed')],['Batch period',b?.period],['Student ID',studentCode(s)],['Instructor',s.instructor]]),'<button class="btn ghost small" onclick="editStudent('+s.id+')">Edit</button>')+block(icon('user')+' Contact information',detail([['Guardian',s.guardian],['Phone',s.phone],['Email',s.email],['Permanent address',s.address],['Guardian contact',sheetInfo(s).guardianPhone],['Temporary address',sheetInfo(s).temporaryAddress],['Blood group',sheetInfo(s).bloodGroup],['Date of birth',sheetInfo(s).birthDate?bsDate(sheetInfo(s).birthDate):'—']]))}
 function notesBlock(s){return block(icon('document')+' Notes','<div class="notes-preview">'+esc(s.notes||'No notes added yet.')+'</div>'+(s.notesUpdated?'<p class="section-sub">Updated '+esc(s.notesUpdated)+'</p>':''),'<button class="btn ghost small" onclick="editNotes('+s.id+')">Edit notes</button>')}
 function profileContent(s,b){let f=studentFees(s),a=studentAttendance(s);let body;
-if(profileTab==='Overview')body=adminStudentCard(s)+'<div class="profile-columns"><div>'+information(s,b)+citizenPreview(s)+docButton(s)+'</div><div>'+attendanceBlock(s)+feeBlock(s)+'</div></div>'+notesBlock(s);
+if(profileTab==='Overview')body='<div class="profile-columns"><div>'+information(s,b)+citizenPreview(s)+docButton(s)+'</div><div>'+attendanceBlock(s)+feeBlock(s)+'</div></div>'+notesBlock(s);
 else if(profileTab==='Attendance')body=attendanceBlock(s)+block('Attendance records',a.records.length?table(['Date','Status'],a.records.map(r=>'<tr><td>'+esc(r.date)+'</td><td><span class="status '+(r.status==='Absent'?'red':r.status==='Late'?'warn':'')+'">'+esc(r.status)+'</span></td></tr>').join('')):'<div class="empty">No attendance recorded for this student.</div>','<button class="btn light small" onclick="go(\'attendance\')">Mark attendance</button>');
 else if(profileTab==='Fees')body=feeBlock(s)+block('Payment history',f.payments.length?table(['Date','Amount','Receipt'],f.payments.slice().reverse().map(t=>'<tr><td>'+esc(t.date)+'</td><td>'+money(t.amount)+'</td><td><button class="btn ghost small" onclick="openInstallment('+s.id+','+t.id+')">View / Edit</button></td></tr>').join('')):'<div class="empty">No student-linked payments recorded.</div>','<div class="profile-actions"><button class="btn ghost small" onclick="editFee('+s.id+')">Set total fee</button><button class="btn small" onclick="recordFee('+s.id+')">+ Payment</button></div>');
 else body=notesBlock(s);
-return '<div class="student-profile"><div class="profile-head">'+portrait(s,true)+'<div class="profile-main"><div class="profile-name"><h2>'+esc(s.name)+'</h2><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></div><div class="sid">'+esc(studentCode(s))+'</div><div class="profile-meta"><span>▤ '+display(s.batch)+'</span><span>♙ '+display(s.gender)+'</span><span>⌖ '+display(s.address)+'</span></div></div><button class="fee-chip '+(f.status==='Paid'?'':f.status==='Not set'?'unset':'pending')+'" onclick="selectTab(\'Fees\')">Fees: '+f.status+' ›<small>'+(f.set?money(f.balance)+' due':'Set student fee')+'</small></button></div><div class="profile-tabs" role="tablist" aria-label="Student information">'+['Overview','Attendance','Fees','Notes'].map((t,i)=>'<button role="tab" aria-selected="'+(profileTab===t)+'" class="'+(profileTab===t?'active':'')+'" onclick="selectTab(\''+t+'\')">'+icon(['layers','calendar','card','document'][i])+' '+t+'</button>').join('')+'</div>'+body+'</div>'}
+return '<div class="student-profile"><div class="profile-head">'+portrait(s,true)+'<div class="profile-main"><div class="profile-name"><h2>'+esc(s.name)+'</h2><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></div><div class="sid">'+esc(studentCode(s))+'</div><div class="profile-meta"><span>▤ '+display(s.batch)+'</span><span>♙ '+display(s.gender)+'</span><span>⌖ '+display(s.address)+'</span></div></div><div class="profile-qr-col">'+adminStudentCard(s,true)+'<button class="fee-chip '+(f.status==='Paid'?'':f.status==='Not set'?'unset':'pending')+'" onclick="selectTab(\'Fees\')">Fees: '+f.status+' ›<small>'+(f.set?money(f.balance)+' due':'Set student fee')+'</small></button></div></div><div class="profile-tabs" role="tablist" aria-label="Student information">'+['Overview','Attendance','Fees','Notes'].map((t,i)=>'<button role="tab" aria-selected="'+(profileTab===t)+'" class="'+(profileTab===t?'active':'')+'" onclick="selectTab(\''+t+'\')">'+icon(['layers','calendar','card','document'][i])+' '+t+'</button>').join('')+'</div>'+body+'</div>'}
 function orderedBatches(){
  const rank=new Map((db.settings?.batchOrder||[]).map((id,i)=>[id,i]));
  return db.batches.slice().sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity));
