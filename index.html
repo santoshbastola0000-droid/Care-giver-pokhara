@@ -267,8 +267,28 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 #myFees .stats{margin:14px 0}#myFees .stats[hidden]{display:none!important}#myFees #feeSubmit{max-width:540px;margin:auto}
 #myFees #personalFilter{width:auto}.faRow small{overflow-wrap:anywhere}
 @media print{#directorFigures .stats{display:grid;grid-template-columns:repeat(3,1fr)}#directorFigures table{min-width:0;width:100%;font-size:10px;table-layout:fixed}#directorFigures td,#directorFigures th{padding:4px;white-space:normal;overflow-wrap:anywhere}}
+</style><style>.student-id-card{border:1px solid #d7e4f1;border-radius:14px;padding:15px;background:#fff;color:#183454;margin:12px 0;min-width:0}
+.student-id-card header{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:center;border-bottom:1px solid #e3ebf5;padding-bottom:12px}
+.student-id-card header small{color:#0e4ea8;font-weight:750;font-size:10px;letter-spacing:.4px}
+.student-id-card header h3{margin:5px 0;font-size:clamp(18px,4.5vw,24px);overflow-wrap:anywhere}
+.student-id-number{font-size:12px;overflow-wrap:anywhere;color:#0e4ea8}
+.student-id-qr{background:#fff;border:1px solid #dbeafe;padding:3px;text-align:center;border-radius:10px;font-size:10px;line-height:1.2;color:#173553}
+.student-id-qr svg{display:block;width:100%;height:auto}
+.student-id-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:14px 0}
+.student-id-details div{min-width:0;display:flex;flex-direction:column;gap:3px}
+.student-id-details span{font-size:11px;color:#52647c}.student-id-details b{font-size:13px;overflow-wrap:anywhere;color:#183454}
+.card-downloads{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.card-downloads .btn{white-space:normal;min-height:38px}
+.certificate-status{font-size:12px;color:#975400;background:#fff7ed;border-radius:7px;padding:8px 10px}.certificate-status.approved{color:#126a3a;background:#e9f8ef}
+.card-warning{font-size:11px;color:#52647c;margin:10px 0 0}
+#certificateView{position:fixed;inset:0;z-index:100000;background:#f1f5f9;overflow:auto;padding:20px;display:flex;align-items:flex-start;justify-content:center}
+#certificateView[hidden]{display:none!important}
+.certificate-view-shell{max-width:640px;width:100%;margin:20px auto;padding:18px;background:#fff;border:1px solid #d7e4f1;border-radius:18px}
+.certificate-view-shell h2{font-size:20px;margin:10px 0}.certificate-view-shell .student-id-card{margin-bottom:0}
+.student-name-link{background:none;padding:0;text-align:left;color:inherit;cursor:pointer;font-weight:700}.student-name-link:hover{text-decoration:underline}
+.receipt-history-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+@media(max-width:450px){.student-id-card{padding:10px}.student-id-card header{grid-template-columns:minmax(0,1fr) 90px}.student-id-details{gap:9px}.student-id-details b{font-size:12px}#certificateView{padding:10px}.certificate-view-shell{padding:12px;margin:8px auto}}
 </style></head>
-<body><section class="login-screen" id="loginScreen" aria-labelledby="loginTitle"><div class="login-card">
+<body><section id="certificateView" hidden aria-label="Student certificate verification"><div class="certificate-view-shell"><button class="btn light small" onclick="closeCertificateView()">← Back</button><h2>Student verification</h2><div class="certificate-view-body" role="status"></div></div></section><section class="login-screen" id="loginScreen" aria-labelledby="loginTitle"><div class="login-card">
 <div class="login-brand"><div class="logo" id="loginLogo" aria-hidden="true"><img src="./institute-logo.webp" alt="" width="60" height="60"></div><div><b>Pokhara Technical Training &amp; Study Center</b><small>Pokhara, Nepal</small></div></div>
 <h1 id="loginTitle">Welcome back</h1><p id="loginDescription">Sign in to access the student management system.</p>
 <form id="loginForm">
@@ -440,6 +460,7 @@ async function supportsReviews(optional=false){
 }
 let analyticsMonths=6,financeLists=[];
 const isPortalAdmin=()=>['admin','super_admin'].includes(currentUser?.role);
+const isSuperAdmin=()=>currentUser?.role==='super_admin';
 const canFinance=()=>isPortalAdmin()||currentUser?.role==='md';
 function financeAnalytics(){
  head('Finance Analytics','Income & expenses');
@@ -478,7 +499,8 @@ function openFinanceList(i){
 }
 function feeLink(button){
  const row=button.closest('.udRow'),id=button.dataset.uid;
- modal('Link student · '+row.dataset.login,`<form id="linkFeeForm"><p>Verify the account owner before sharing fee records.</p><div class="form-group"><label>Student</label><select name="student"><option value="">No linked student</option>${db.students.map(s=>`<option value="${Number(s.id)}" ${String(s.id)===button.dataset.student?'selected':''}>${esc(s.name)} · ${esc(s.batch)} · ${esc(s.phone)} · #${Number(s.id)}</option>`).join('')}</select></div><button class="btn">Save link</button></form>`);
+ modal('Link student · '+row.dataset.login,`<form id="linkFeeForm"><p>Verify the account owner before sharing fee records.</p><div class="form-group"><label>Student</label><select name="student"><option value="">No linked student</option>${db.students.map(s=>`<option value="${Number(s.id)}" ${String(s.id)===button.dataset.student?'selected':''}>${esc(s.name)} · ${esc(s.batch)} · ${esc(s.phone)} · #${Number(s.id)}</option>`).join('')}</select></div><div class="modal-actions"><button class="btn">Save link</button>${!button.dataset.student?'<button type="button" class="btn light" id="linkAddStudent">+ Add Student</button>':''}</div></form>`);
+ if($('#linkAddStudent'))$('#linkAddStudent').onclick=()=>{if(!confirm('Create a student and link this account? Verify the owner first.'))return;openStudent({name:row.dataset.fullName||row.dataset.login},{id,username:row.dataset.login})};
  $('#linkFeeForm').onsubmit=async e=>{
   e.preventDefault();const f=e.target,v=f.elements.student;
   if(!confirm(row.dataset.login+' → '+v.selectedOptions[0].textContent+'? Changing a link rejects pending student submissions for the old link.'))return;
@@ -2020,6 +2042,223 @@ function profileQR(key){
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(matrix.isDark(y,x))path+=`M${x+4} ${y+4}h1v1h-1z`;
  return `<svg role="img" aria-label="Profile QR" viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="white"/><path d="${path}" fill="#0a2347"/></svg>`
 }
+// Student cards use a separate, server-issued, unguessable link, not the account QR.
+const certificateCards=new Map();
+const cardURL=key=>'https://care-giver-pokhara.vercel.app/#student-card='+key;
+function qrMatrix(value){const matrix=new ProfileQRCode(6,0);matrix.addData(value);matrix.make();return matrix}
+function matrixSVG(matrix,label='Student QR'){
+ const n=matrix.getModuleCount();let path='';
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(matrix.isDark(y,x))path+=`M${x+4} ${y+4}h1v1h-1z`;
+ return `<svg role="img" aria-label="${esc(label)}" viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="white"/><path d="${path}" fill="#0a2347"/></svg>`;
+}
+function certificateDate(c){return c.certificateApprovedAt?new Date(c.certificateApprovedAt).toLocaleDateString('en-CA',{timeZone:'Asia/Kathmandu'}):''}
+function studentCardFields(c){
+ return [['Student ID',studentCode(c)],['Batch',c.batch],['Batch period',c.batchPeriod],['Instructor',c.instructor],
+ ['Admission date',c.admissionDate],['Completion date',c.completionDate||(c.status==='Graduated'?'Not recorded':'Not completed')],
+ ['Gmail / Email',c.email],['Phone',c.phone],['Status',c.status]];
+}
+function studentCardHTML(c,admin=false,publicView=false){
+ if(!c?.key||!/^[-a-f0-9]{36}$/i.test(c.key))return '<p>Student card unavailable. Refresh after updating the backend.</p>';
+ if(!publicView)certificateCards.set(c.key,c);
+ const key=c.key,qr=matrixSVG(qrMatrix(cardURL(key)));
+ const actions=publicView?'':`<div class="card-downloads">
+ <button class="btn light small" onclick="downloadStudentCard('${key}')">Download ID</button>
+ <button class="btn light small" onclick="downloadStudentQR('${key}')">Download QR</button>
+ ${c.certificateApprovedAt?`<button class="btn small" onclick="downloadStudentCertificate('${key}')">Download Certificate PDF</button>`:''}
+ ${admin?`<button class="btn ${c.certificateApprovedAt?'ghost':'small'}" onclick="changeCertificateApproval('${key}',${!c.certificateApprovedAt},this)">${c.certificateApprovedAt?'Revoke certificate':'Approve certificate'}</button>`:''}
+ </div><p class="card-warning">Anyone with this QR can see the listed student details, including phone and email. Share only with the student's permission.</p>`;
+ return `<section class="student-id-card"><header><div><small>POKHARA TECHNICAL TRAINING &amp; STUDY CENTER</small><h3>${esc(c.name)}</h3><b class="student-id-number">${esc(studentCode(c))}</b></div><div class="student-id-qr">${qr}<b>Student QR</b></div></header>
+ <div class="student-id-details">${studentCardFields(c).map(([k,v])=>`<div><span>${esc(k)}</span><b>${display(v)}</b></div>`).join('')}</div>
+ <div class="certificate-status ${c.certificateApprovedAt?'approved':''}">${c.certificateApprovedAt?'Certificate approved · '+esc(certificateDate(c)):'Certificate not approved'}</div>${actions}</section>`;
+}
+function adminStudentCard(s){return isPortalAdmin()?`<div class="student-card-mount" data-student-id="${Number(s.id)}"><p>Loading student ID…</p></div>`:''}
+async function hydrateAdminStudentCards(){
+ if(!isPortalAdmin())return;
+ for(const el of document.querySelectorAll('.student-card-mount')){
+  if(el.dataset.loading)continue;el.dataset.loading='yes';
+  const id=el.dataset.studentId,actor=currentUser;
+  try{const {card}=await request('GET',undefined,'/students/'+id+'/card');if(el.isConnected&&actor===currentUser)el.innerHTML=studentCardHTML(card,true)}
+  catch{if(el.isConnected)el.innerHTML='<p>Student ID unavailable. Please refresh or update the backend.</p>'}
+ }
+}
+async function changeCertificateApproval(key,approved,button){
+ const c=certificateCards.get(key);if(!c||!isPortalAdmin())return;
+ if(approved&&(c.status!=='Graduated'||!c.completionDate||!c.admissionDate||!c.instructor||!c.batch||!c.batchPeriod)){alert('Edit the student and record the admission, completion date, batch, period and instructor first.');return}
+ if(!confirm(approved?'Approve this unsigned certificate for student download?':'Revoke the certificate? The QR will no longer show an approved certificate.'))return;
+ button.disabled=true;
+ try{await pending;if(failed)throw Error('Refresh before changing the certificate.');const {card}=await request('POST',{approved},'/students/'+c.id+'/certificate');
+  const el=button.closest('.student-card-mount');if(el?.isConnected)el.innerHTML=studentCardHTML(card,true);toast(approved?'Certificate approved.':'Certificate revoked.')
+ }catch(e){toast(e.message||'Certificate change failed.',true)}finally{if(button.isConnected)button.disabled=false}
+}
+function downloadBlob(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+function canvasPNG(canvas,name){canvas.toBlob(b=>{if(b)downloadBlob(b,name)},'image/png')}
+function drawCardQR(ctx,key,x,y,scale){
+ const matrix=qrMatrix(cardURL(key)),n=matrix.getModuleCount();ctx.fillStyle='#fff';ctx.fillRect(x,y,(n+8)*scale,(n+8)*scale);ctx.fillStyle='#0a2347';
+ for(let row=0;row<n;row++)for(let col=0;col<n;col++)if(matrix.isDark(row,col))ctx.fillRect(x+(col+4)*scale,y+(row+4)*scale,scale,scale)
+}
+function downloadStudentQR(key){
+ if(!certificateCards.has(key))return;const canvas=document.createElement('canvas'),matrix=qrMatrix(cardURL(key)),scale=24;
+ canvas.width=canvas.height=(matrix.getModuleCount()+8)*scale;drawCardQR(canvas.getContext('2d'),key,0,0,scale);canvasPNG(canvas,studentCode(certificateCards.get(key))+'-QR.png')
+}
+function linesFor(ctx,value,max){
+ const out=[];let line='';for(const word of String(value||'Not recorded').split(/\s+/)){
+  if(line&&ctx.measureText(line+' '+word).width>max){out.push(line);line=''}
+  for(const ch of word){if(ctx.measureText(line+ch).width>max&&line){out.push(line);line=''}line+=ch}
+  line+=' ';
+ }if(line.trim())out.push(line.trim());return out.length?out:['Not recorded']
+}
+function downloadStudentCard(key){
+ const c=certificateCards.get(key);if(!c)return;
+ const canvas=document.createElement('canvas');canvas.width=1100;const ctx=canvas.getContext('2d');
+ ctx.font='bold 30px Arial,sans-serif';const name=linesFor(ctx,c.name,690);
+ ctx.font='28px Arial,sans-serif';const rows=studentCardFields(c).map(([k,v])=>[k,linesFor(ctx,v,700)]);const start=Math.max(300,130+name.length*42);
+ canvas.height=start+rows.reduce((n,r)=>n+Math.max(68,r[1].length*38+30),0)+70;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#0e4ea8';ctx.fillRect(0,0,canvas.width,start-20);
+ ctx.fillStyle='#fff';ctx.font='bold 26px Arial,sans-serif';ctx.fillText('POKHARA TECHNICAL TRAINING & STUDY CENTER',40,48,1020);
+ ctx.font='bold 42px Arial,sans-serif';name.forEach((v,i)=>ctx.fillText(v,40,112+i*42,690));ctx.font='bold 29px Arial';ctx.fillText(studentCode(c),40,120+name.length*42);
+ drawCardQR(ctx,key,830,75,4);
+ let y=start+28;for(const [k,vals] of rows){ctx.fillStyle='#52647c';ctx.font='bold 27px Arial';ctx.fillText(k,40,y,300);ctx.fillStyle='#102844';ctx.font='28px Arial,sans-serif';vals.forEach((v,i)=>ctx.fillText(v,350,y+i*38));y+=Math.max(68,vals.length*38+30);ctx.fillStyle='#dbe5f0';ctx.fillRect(40,y-22,1020,2)}
+ ctx.fillStyle='#52647c';ctx.font='24px Arial';ctx.fillText(c.certificateApprovedAt?'Certificate approved: '+certificateDate(c):'Certificate not approved',40,canvas.height-28);
+ canvasPNG(canvas,studentCode(c)+'-ID.png')
+}
+// Create a one-page PDF from the high-resolution certificate canvas (no external generator).
+function jpegPDF(jpeg,w,h){
+ const raw=atob(jpeg.split(',')[1]),bytes=Uint8Array.from(raw,ch=>ch.charCodeAt(0)),enc=new TextEncoder(),parts=[],offsets=[0];let length=0;
+ function put(v){const a=typeof v==='string'?enc.encode(v):v;parts.push(a);length+=a.length}
+ function obj(n,data){offsets[n]=length;put(n+' 0 obj\n');put(data);put('\nendobj\n')}
+ put('%PDF-1.4\n%PTTSC\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+ obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+ offsets[4]=length;put('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.length+' >>\nstream\n');put(bytes);put('\nendstream\nendobj\n');
+ const stream='q\n842 0 0 595 0 0 cm\n/Im0 Do\nQ\n';obj(5,'<< /Length '+enc.encode(stream).length+' >>\nstream\n'+stream+'endstream');
+ const xref=length;put('xref\n0 6\n0000000000 65535 f \n'+offsets.slice(1).map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ return new Blob(parts,{type:'application/pdf'})
+}
+async function downloadStudentCertificate(key){
+ const cached=certificateCards.get(key);if(!cached?.certificateApprovedAt)return;
+ let c;try{
+  // Refresh approval before producing a certificate. Revoked certificates cannot be downloaded again.
+  const data=isPortalAdmin()?await request('GET',undefined,'/students/'+cached.id+'/card'):await request('GET',undefined,'/my-fees');
+  c=isPortalAdmin()?data.card:data.studentCard;
+  if(c?.key!==key||!c.certificateApprovedAt)throw Error('Certificate approval is no longer available.')
+ }catch(e){toast(e.message||'Could not verify certificate approval.',true);return}
+ const canvas=document.createElement('canvas');canvas.width=1684;canvas.height=1190;const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,1684,1190);ctx.strokeStyle='#0e4ea8';ctx.lineWidth=14;ctx.strokeRect(30,30,1624,1130);ctx.strokeStyle='#15924a';ctx.lineWidth=3;ctx.strokeRect(54,54,1576,1082);
+ ctx.textAlign='center';ctx.fillStyle='#0e4ea8';ctx.font='bold 44px Arial,sans-serif';ctx.fillText('POKHARA TECHNICAL TRAINING & STUDY CENTER',842,148,1474);
+ ctx.font='30px Arial';ctx.fillText('Pokhara, Nepal',842,198);
+ ctx.fillStyle='#173553';ctx.font='bold 70px Georgia,serif';ctx.fillText('Certificate of Completion',842,315,1450);
+ ctx.font='33px Arial';ctx.fillText('This certifies that',842,393);
+ ctx.fillStyle='#0e4ea8';ctx.font='bold 66px Arial,sans-serif';ctx.fillText(c.name,842,492,1400);
+ ctx.fillStyle='#173553';ctx.font='34px Arial';ctx.fillText('has completed the caregiver training program.',842,565,1400);
+ const facts=[['Student ID',studentCode(c)],['Batch',c.batch],['Batch period',c.batchPeriod],['Instructor',c.instructor],['Admission',c.admissionDate],['Completion',c.completionDate],['Approved on',certificateDate(c)]];
+ ctx.textAlign='left';let y=650;for(const [k,v] of facts){ctx.fillStyle='#52647c';ctx.font='bold 27px Arial';ctx.fillText(k,150,y);ctx.fillStyle='#152e47';ctx.font='30px Arial,sans-serif';ctx.fillText(v||'—',450,y,780);y+=58}
+ drawCardQR(ctx,key,1240,792,6);ctx.textAlign='center';ctx.fillStyle='#173553';ctx.font='bold 22px Arial';ctx.fillText('Scan to verify',1387,1114);
+ downloadBlob(jpegPDF(canvas.toDataURL('image/jpeg',.96),1684,1190),studentCode(c)+'-Certificate.pdf')
+}
+function certificateLookup(){return /^#student-card=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(location.hash)?.[1]}
+function closeCertificateView(){history.replaceState(null,'',location.pathname+location.search);$('#certificateView').hidden=true}
+async function showCertificateView(){
+ const key=certificateLookup(),root=$('#certificateView');if(!root)return;
+ if(!key){root.hidden=true;return}
+ root.hidden=false;root.querySelector('.certificate-view-body').textContent='Loading student record…';
+ const current=key;
+ try{const {card}=await request('GET',undefined,'/student-cards/'+key,false);
+  if(certificateLookup()===current)root.querySelector('.certificate-view-body').innerHTML=studentCardHTML(card,false,true);
+ }catch(e){if(certificateLookup()===current)root.querySelector('.certificate-view-body').textContent=e.status===404?'Student record not found. Contact the institute.':'Could not load student details. Please try again.'}
+}
+window.addEventListener('hashchange',showCertificateView);
+async function viewMyReceipt(id){
+ try{
+  const {receipt:r}=await request('GET',undefined,'/my-fees/receipts/'+id);if(!ready||currentUser?.role!=='user')return;
+  const p=r.receipt?{...r.receipt,amount:r.amount}:null;
+  const rows=[['Receipt no.','PTTSC-'+r.id],['Student ID',studentCode({id:r.studentId})],['Date',r.date],['Account',p?.method||r.method||p?.account||r.account||'Not recorded'],['Batch',p?.batch||r.batch]];
+  if(p){const net=p.gross==null?null:Math.round((p.gross-p.discount)*100)/100;rows.push(['Previously paid',money(Math.round((p.paid-p.amount)*100)/100)],['Total paid',money(p.paid)],['Remaining due',net===null?'Not set':money(Math.max(0,Math.round((net-p.paid)*100)/100))])}
+  modal('Payment receipt',pinkBill({...r,receipt:p},{...r,id:r.studentId},rows)+`<div class="modal-actions"><button class="btn light" onclick="printFeeBill()">Print</button><button class="btn" onclick="downloadMyReceipt('${r.id}')">Download PDF</button><button class="btn ghost" onclick="closeModal()">Close</button></div>`)
+ }catch(e){toast(e.message||'Receipt unavailable.',true)}
+}
+async function downloadMyReceipt(id){
+ if(!/^[1-9][0-9]{0,17}$/.test(String(id))||currentUser?.role!=='user')return;
+ try{const res=await fetch(API+'/my-fees/receipts/'+id+'/pdf',{cache:'no-store',headers:{Authorization:'Bearer '+sessionToken}});
+  if(!res.ok||!res.headers.get('Content-Type')?.includes('application/pdf'))throw Error('Could not download this receipt.');
+  downloadBlob(await res.blob(),'PTTSC-'+id+'.pdf')
+ }catch(e){toast(e.message||'Receipt download failed.',true)}
+}
+
+let attendanceSending=false,attendanceReviewing=false,attendanceLoading=false;
+function attendanceSelfMount(){return '<article id="studentAttendanceSelf" class="panel"><h3>Today’s attendance</h3><p>Loading…</p></article>'}
+function showOwnAttendance(data){
+ const el=$('#studentAttendanceSelf');if(!el||currentUser?.role!=='user')return;
+ const r=data.request,mark=data.mark,status=mark==='Present'?'Present':r?.status==='Pending'?'Pending approval':r?.status==='Rejected'?'Rejected':mark||'Not marked';
+ el.innerHTML=`<div class="faTop"><h3>Today’s attendance</h3><span class="status ${status==='Present'?'':status==='Rejected'?'red':'warn'}">${esc(status)}</span></div>
+ <p>${esc(data.day||'')}</p>
+ ${r?`<p>Request: ${esc(r.status)} · ${esc(nepalTime(r.submittedAt))}</p><small>Location recorded · accuracy ${Math.round(r.accuracy)} m</small>`:''}
+ ${data.linked&&data.active&&!r&&mark!=='Present'?'<p>Send your current GPS location for review. Attendance is marked Present only after approval.</p><button class="btn" onclick="submitOwnAttendance(this)">Mark Present</button>':!data.linked?'<p>Your student record must be linked first.</p>':!data.active&&!r?'<p>Attendance requires an active enrollment.</p>':''}
+ <p id="attendanceSelfNote" role="status"></p><button class="btn light small" onclick="refreshOwnAttendance()">Refresh</button>`;
+}
+async function refreshOwnAttendance(){
+ const root=$('#studentAttendanceSelf');if(!root||root.hidden||attendanceSending||currentUser?.role!=='user')return;
+ try{const data=await request('GET',undefined,'/my-attendance');if(root.isConnected)showOwnAttendance(data)}
+ catch{if(root.isConnected)root.innerHTML='<h3>Attendance</h3><p>Attendance is unavailable. Please refresh or update the backend.</p>'}
+}
+async function submitOwnAttendance(button){
+ if(attendanceSending||currentUser?.role!=='user')return;
+ if(!navigator.geolocation){toast('GPS location is unavailable on this device.',true);return}
+ if(!confirm('Share your current location with authorized staff for attendance approval?'))return;
+ attendanceSending=true;button.disabled=true;const note=$('#attendanceSelfNote');note.textContent='Getting current location…';
+ try{
+  const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,maximumAge:0,timeout:20000}));
+  const {latitude,longitude,accuracy}=pos.coords;
+  if(currentUser?.role!=='user')return;
+  const result=await request('POST',{lat:latitude,lon:longitude,accuracy},'/my-attendance');showOwnAttendance(result);toast(result.mark==='Present'?'Already marked Present.':'Present request submitted for review.');
+ }catch(e){if(note.isConnected)note.textContent=e.code===1?'Location permission denied. Enable it and try again.':e.code===2||e.code===3?'Could not get a current location. Try again.':e.message||'Attendance request failed.'}
+ finally{attendanceSending=false;if(button.isConnected)button.disabled=false}
+}
+function attendanceReviewMount(){return '<section id="attendanceReviewPanel" class="panel" style="padding:16px;margin:12px 0"><h3>Student Present requests</h3><div id="attendanceRequestRows">Loading…</div></section>'}
+function attendanceHasUnsaved(){
+ const day=$('#attDate')?.value||$('#teamDay')?.value;if(!day)return false;
+ const marks=new Map(db.attendance.filter(a=>a.date===day).map(a=>[a.studentId,a.status]));
+ if(isPortalAdmin())return [...document.querySelectorAll('#attendanceTable input:checked')].some(x=>(marks.get(Number(x.name.slice(3)))||'Unmarked')!==x.value);
+ return [...document.querySelectorAll('#teamMarks [data-mark]')].some(x=>(marks.get(Number(x.dataset.mark))||'')!==x.value)
+}
+async function loadAttendanceRequests(sync=true){
+ const root=$('#attendanceRequestRows'),date=$('#attDate')?.value||$('#teamDay')?.value||localDate(),actor=currentUser;
+ if(!root||attendanceLoading||attendanceReviewing||document.hidden)return;
+ attendanceLoading=true;
+ try{
+  const data=await request('GET',undefined,'/attendance-requests?date='+encodeURIComponent(date));
+  if(!root.isConnected||actor!==currentUser||date!==($('#attDate')?.value||$('#teamDay')?.value||localDate()))return;
+  if(sync&&data.revision!==revision&&!attendanceHasUnsaved()&&!failed){
+   await pending;
+   const result=await request('GET');
+   if(!root.isConnected||actor!==currentUser||attendanceHasUnsaved())return;
+   db=restoreMethods(result.data);revision=result.revision;
+   if(isPortalAdmin())refreshAttendance(false);else teamMarks(false);
+  }
+  const rows=data.requests||[];
+  root.innerHTML=rows.length?rows.map(r=>{
+   const coords=Number(r.lat).toFixed(6)+','+Number(r.lon).toFixed(6),map='https://www.google.com/maps?q='+encodeURIComponent(coords);
+   return `<div class="faRow" style="align-items:flex-start;gap:10px;flex-wrap:wrap;padding:12px 0"><div style="flex:1;min-width:150px"><b>${esc(r.name)}</b> · ${esc(r.batch||'—')}<br><small>${esc(studentCode({id:r.studentId}))} · ${esc(nepalTime(r.submittedAt))}</small><br><a href="${map}" target="_blank" rel="noopener noreferrer">View location</a> · ${esc(coords)} · ±${Math.round(r.accuracy)} m</div>
+   <div><span class="status ${r.status==='Approved'?'':r.status==='Rejected'?'red':'warn'}">${esc(r.status)}</span>
+   ${r.status==='Pending'?`<div class="receipt-history-actions"><button class="btn small" onclick="reviewPresent('${r.id}','Approved',this)">Approve Present</button><button class="btn ghost small" onclick="reviewPresent('${r.id}','Rejected',this)">Reject</button></div>`:`<br><small>${esc(r.reviewer||'')} · ${esc(r.mark||'Unmarked')}</small>`}</div></div>`
+  }).join(''):'<p>No student Present requests for this date.</p>';
+ }catch(e){if(root.isConnected)root.textContent=e.status===403?'Attendance review access not granted.':'Could not load requests. Refresh to try again.'}
+ finally{attendanceLoading=false}
+}
+async function reviewPresent(id,decision,button){
+ if(attendanceReviewing||!['Approved','Rejected'].includes(decision))return;
+ if(attendanceHasUnsaved()){toast('Save or clear your manual attendance changes before reviewing a request.',true);return}
+ if(!confirm(decision==='Approved'?'Approve this request and record Present for the student?':'Reject this attendance request?'))return;
+ attendanceReviewing=true;button.disabled=true;
+ try{await pending;if(failed)throw Error('Refresh before reviewing.');await request('POST',{decision},'/attendance-requests/'+id+'/review');toast(decision==='Approved'?'Approved — Present recorded.':'Request rejected.')}
+ catch(e){toast(e.message||'Unable to review.',true)}finally{attendanceReviewing=false;if(button.isConnected)button.disabled=false;await loadAttendanceRequests()}
+}
+setInterval(()=>{
+ if(!ready||document.hidden)return;
+ if(currentUser?.role==='user'&&page==='overview')refreshOwnAttendance();
+ else if(page==='attendance')loadAttendanceRequests();
+},15000);
+
 function celebrateLogin(){
  const box=document.createElement('div');box.id='loginSuccess';box.setAttribute('role','status');
  box.innerHTML=`<div><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#d3faec"/><circle cx="40" cy="40" r="29" fill="#079867"/><path d="M26 40l10 10 19-21" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><strong>Login successful</strong><span>Welcome, ${esc(currentUser.username)}!</span></div>`;
@@ -2037,8 +2276,9 @@ function personalDashboard(data){
  <div class="studentMeta">${data.linked?esc(s.batch||'Student')+' · '+esc(s.status||'Linked'):'Awaiting student link'} · Joined ${esc(bsDate(new Date(p.joined).toLocaleDateString('en-CA',{timeZone:'Asia/Kathmandu'})))}</div>
  <div class="studentTools"><label>Change photo<input hidden type="file" id="portraitUpload" accept="image/jpeg,image/png,image/webp"></label>${p.photo?'<button id="removePortrait">Remove photo</button>':''}</div><small id="portraitMessage" role="status"></small></article>
  <dialog id="qrDialog"><h3>Profile QR</h3><div>${profileQR(p.key)}</div><b>${esc(p.name)}</b><p>Show this to the institute for account lookup. This QR is not for payments.</p><button class="btn" onclick="this.closest('dialog').close()">Close</button></dialog>
+ ${data.studentCard?`<div id="myStudentID">${studentCardHTML(data.studentCard)}</div>`:""}
  <div class="stats" id="myStats">${stat('Outstanding',s?money(due):'—','wallet')}${stat('Paid',s?money(s.paid):'—','card')}${stat('Attendance',marks.length?present+' / '+marks.length:'—','calendar','Present or late')}</div>
- <div id="studentOverview"><article>${data.linked?`<h3>${due?'Fee summary':'All fees paid'}</h3><p>${money(s.paid)} paid of ${money(Math.max(0,Math.round((s.fee-s.discount)*100)/100))}</p><progress value="${Math.min(s.paid,Math.max(1,s.fee-s.discount))}" max="${Math.max(1,s.fee-s.discount)}"></progress>${data.history.some(h=>h.status==='Pending')?'<p>Payment awaiting approval</p>':''}<button class="btn" data-panel="fees">${due?'View fees & payment':'View payments'}</button>`:'<h3>Student record pending</h3><p>Share your profile QR with the institute to link your student record.</p>'}</article></div>
+ <div id="studentOverview">${attendanceSelfMount()}<article>${data.linked?`<h3>${due?'Fee summary':'All fees paid'}</h3><p>${money(s.paid)} paid of ${money(Math.max(0,Math.round((s.fee-s.discount)*100)/100))}</p><progress value="${Math.min(s.paid,Math.max(1,s.fee-s.discount))}" max="${Math.max(1,s.fee-s.discount)}"></progress>${data.history.some(h=>h.status==='Pending')?'<p>Payment awaiting approval</p>':''}<button class="btn" data-panel="fees">${due?'View fees & payment':'View payments'}</button>`:'<h3>Student record pending</h3><p>Share your profile QR with the institute to link your student record.</p>'}</article></div>
  <article id="personalEvents"><div class="faTop"><h3>Recent activity</h3><button class="btn light small" data-panel="activity">View all</button></div>
  <select aria-label="Filter activity" id="personalFilter"><option value="">All activity</option><option>Payments</option><option>Attendance</option><option>Account</option><option>Views</option></select>
  <div id="personalList"></div><button class="btn light small" id="olderEvents">Show more</button><p>Page views cover the last 30 days. See Login History for sign-ins.</p></article>`
@@ -2068,7 +2308,7 @@ function wireDashboard(data){
  if($('#removePortrait'))$('#removePortrait').onclick=()=>{if(confirm('Remove your profile photo?'))photo(null)};
  const active=page==='myfees'?'fees':page==='myactivity'?'activity':'overview';
  select(active,personalCategory);personalCategory='';
- root.querySelector('.studentCard').hidden=active!=='overview';$('#myStats').hidden=active==='activity';
+ root.querySelector('.studentCard').hidden=active!=='overview';if($('#myStudentID'))$('#myStudentID').hidden=active!=='overview';$('#myStats').hidden=active==='activity';
  trackPersonal({overview:'My profile',fees:'My fees',activity:'My activity'}[active])
 }
 function feeScreen(data){
@@ -2084,7 +2324,7 @@ function feeScreen(data){
  <label>Transaction reference<input required name="reference" minlength="4" maxlength="80" placeholder="Enter bank transaction ID" autocomplete="off"></label>
  ${data.paymentProof?`<label>Payment screenshot (optional)<input id="proofFile" type="file" accept="image/jpeg,image/png,image/webp"></label><small>JPG, PNG or WebP · up to 15 MB. Hide unrelated bank details.</small><p id="proofNote" role="status"></p><img hidden id="proofPreview" alt="Selected payment screenshot"><button id="proofRemove" type="button" class="btn light" hidden>Remove photo</button>`:''}
  <p>Pay in your banking app first. This form sends a request for verification.</p><button type="submit" class="btn">Send for approval</button></form>`}</article>
- <article><h3>Payment history</h3>${history.map(t=>`<div class="faRow"><div><b>${money(t.amount)}</b><br><small>${esc(t.date)}</small></div><b style="color:${t.status==='Approved'?'#07734b':t.status==='Rejected'?'#ad2637':'#975400'}">${esc(t.status)}</b></div>`).join('')||'No payments yet.'}<p>Only approved payments reduce your balance.</p></article>`
+ <article><h3>Payment history</h3>${history.map(t=>`<div class="faRow"><div><b>${money(t.amount)}</b><br><small>${esc(t.date)}</small></div><div><b style="color:${t.status==='Approved'?'#07734b':t.status==='Rejected'?'#ad2637':'#975400'}">${esc(t.status)}</b>${t.status==='Approved'&&/^[1-9][0-9]{0,17}$/.test(t.receiptId||'')?`<div class="receipt-history-actions"><button type="button" class="btn light small" onclick="viewMyReceipt('${t.receiptId}')">View / Print</button><button type="button" class="btn small" onclick="downloadMyReceipt('${t.receiptId}')">PDF</button></div>`:''}</div></div>`).join('')||'No payments yet.'}<p>Only approved payments reduce your balance.</p></article>`
 }
 function attachProof(form){
  const picker=form.querySelector('#proofFile'),preview=form.querySelector('#proofPreview'),remove=form.querySelector('#proofRemove'),submit=form.querySelector('[type=submit]'),note=form.querySelector('#proofNote');
@@ -2130,7 +2370,7 @@ async function showFees(data){
  data=data||await request('GET',undefined,'/my-fees');
  if(!ready||currentUser?.role!=='user'||!root?.isConnected)return;
  root.innerHTML=data.profile?personalDashboard(data)+'<div id="studentFeesPane" hidden>'+feeScreen(data)+'</div>':feeScreen(data);
- if(data.profile)wireDashboard(data);
+ if(data.profile){wireDashboard(data);if(page==='overview')refreshOwnAttendance()}
  root.querySelectorAll('article').forEach(el=>el.classList.add('panel'));
  const f=$('#feeSubmit');if(!f)return;
  const getProof=data.paymentProof?attachProof(f):()=>null;
@@ -2161,10 +2401,10 @@ function renderPersonal(){
  const data=initialPersonal;initialPersonal=null;showFees(data)
 }
 function userAccessRow(u){
- const self=String(currentUser.id)===String(u.id),elevated=currentUser.role==='super_admin',locked=self||(!elevated&&['super_admin','admin'].includes(u.role));
- const allowed=['user','staff','teacher','md',...(elevated?['admin','super_admin']:[])];
+ const self=String(currentUser.id)===String(u.id),elevated=currentUser.role==='super_admin',locked=self||(!elevated&&u.role==='super_admin');
+ const allowed=['user','staff','teacher','md','admin',...(elevated?['super_admin']:[])];
  const state=u.role==='user'?(u.studentId?'Active':'Pending'):u.enabled?'Active':'Disabled';
- return `<div class="udRow" data-login="${esc(u.username)}" data-person="${esc((u.name||'')+' '+(u.loginId||''))}" data-role="${esc(u.role)}" data-state="${state}">
+ return `<div class="udRow" data-login="${esc(u.username)}" data-full-name="${esc(u.name||"")}" data-person="${esc((u.name||'')+' '+(u.loginId||''))}" data-role="${esc(u.role)}" data-state="${state}">
  <div class="udIdentity"><b>${esc(u.username.slice(0,2).toUpperCase())}</b><div><strong>${u.name?esc(u.name)+' · ':''}${esc(u.username)}${self?' (you)':''}</strong><br><small>${u.loginId?'ID: '+esc(u.loginId)+' · ':''}${u.codeVerified?'Institute code verified · ':''}${roles[u.role]} · <span class="ud${state}">${state}</span></small>${u.role==='staff'&&u.permissions?'<br><button class="btn light small" data-uid="'+esc(u.id)+'" data-rules="'+esc(JSON.stringify(u.permissions))+'" onclick="customPermissions(this)">Permissions</button>':''}${u.role==='user'?'<br><button class="btn light small" data-uid="'+esc(u.id)+'" data-student="'+esc(u.studentId||'')+'" onclick="feeLink(this)">'+(u.studentId?'Linked student #'+esc(u.studentId):'Link student')+'</button>':''}</div></div>
  ${locked?`<small>${self?'Your account':'Super Admin manages this account'}</small>`:
  `<select aria-label="Role for ${esc(u.username)}" onchange="updateAllow(this)">${allowed.map(r=>`<option value="${r}" ${r===u.role?'selected':''}>${roles[r]}</option>`).join('')}</select>
@@ -2248,7 +2488,7 @@ function requestChange(id){
   if(body.kind==='Payment')body.amount=Number(body.amount);
   if(body.kind==='Fee')body.fee=Number(body.fee);
   const submit=f.querySelector('[type=submit]');submit.disabled=true;
-  try{await request('POST',body,'/approvals');closeModal();go('approvals');toast('Pending administrator approval.')}
+  try{await request('POST',body,'/approvals');closeModal();if(page==='entries')loadApprovals();toast('Pending Super Admin approval.')}
   catch(err){toast(authError(err,'Could not submit request.'),true)}finally{submit.disabled=false}
  }
 }
@@ -2289,7 +2529,7 @@ async function reviewChange(button,id,decision){
 }
 function refreshRequestCount(){
  const u=currentUser;
- if(!reviewEnabled||!ready||document.hidden||(!isPortalAdmin()&&u?.role!=='staff'))return;
+ if(!reviewEnabled||!ready||document.hidden||!isSuperAdmin())return;
  request('GET',undefined,'/approvals?count=1').then(({count})=>{if(currentUser===u)$('#approvalCount').textContent=count||''}).catch(()=>{})
 }
 setInterval(refreshRequestCount,60000);
@@ -2327,11 +2567,10 @@ function startPage(){
 function rolePages(){
  const pages=['students','attendance','logins'];
  if(currentUser.role==='user')return ['overview','myfees','myactivity','logins'];
- if(currentUser.role==='md')pages.push('batches','analytics','fees','transactions',...(db.teamPermissions?['daybook','stock','reports','teamhistory','approvals']:[]));
+ if(currentUser.role==='md')pages.push('batches','analytics','fees','transactions',...(db.teamPermissions?['daybook','stock','reports']:[]));
  if(currentUser.role==='staff'){
   if(db.teamPermissions&&!canStaff('Attendance'))pages.splice(pages.indexOf('attendance'),1);
-  pages.push('batches','approvals');
-  if(db.teamPermissions)pages.push('teamhistory');
+  pages.push('batches');
   if(canStaff('Income')||canStaff('Expense'))pages.push('entries');
   if(canStaff('Stock'))pages.push('stock')
  }
@@ -2343,7 +2582,7 @@ function setupRole(){
  for(const el of document.querySelectorAll('#nav [data-page]')){
   const p=el.dataset.page;
   const visible=admin?!['overview','myfees','myactivity','entries'].includes(p):allowed.includes(p);
-  el.style.display=visible&&(p!=='approvals'||reviewEnabled)?'':'none'
+  el.style.display=visible&&(!['approvals','teamhistory'].includes(p)||isSuperAdmin())&&(p!=='approvals'||reviewEnabled)?'':'none'
  }
  for(const label of document.querySelectorAll('#nav .nav-label')){
   let el=label.nextElementSibling,visible=false;
@@ -2383,7 +2622,7 @@ function requestExtra(kind,index){
   if(kind==='Stock')body.item=index;
   if(kind==='Attendance')body.student=index;
   const button=f.querySelector('[type=submit]')||f.querySelector('button');button.disabled=true;
-  try{await request('POST',body,'/approvals');closeModal();go('approvals');toast('Pending administrator approval.')}
+  try{await request('POST',body,'/approvals');closeModal();if(page==='entries')loadApprovals();toast('Pending Super Admin approval.')}
   catch(err){toast(authError(err,'Could not submit request.'),true)}finally{button.disabled=false}
  }
 }
@@ -2478,16 +2717,16 @@ function teamView(){
  const sum=type=>db.transactions.reduce((a,t)=>a+(t.type===type?Number(t.amount):0),0);
  html+='<h3>Income '+money(sum('Income'))+' · Expenses '+money(sum('Expense'))+'</h3>'+table(['Date','Type','Category','Amount'],db.transactions.map(t=>'<tr><td>'+esc(t.date)+'</td><td>'+esc(t.type)+'</td><td>'+esc(t.category)+'</td><td>'+money(t.amount)+'</td></tr>').join(''));
  }
- if(page==='attendance')html+='<div class="toolbar"><label>Date<input type="date" id="teamDay" value="'+localDate()+'" onchange="teamMarks()"></label><label>Batch<select id="teamBatch" onchange="teamMarks()"><option value="">All batches</option>'+db.batches.map(b=>'<option>'+esc(b.name)+'</option>').join('')+'</select></label></div><div id="teamMarks"></div>';
+ if(page==='attendance')html+=attendanceReviewMount()+'<div class="toolbar"><label>Date<input type="date" id="teamDay" value="'+localDate()+'" onchange="teamMarks()"></label><label>Batch<select id="teamBatch" onchange="teamMarks()"><option value="">All batches</option>'+db.batches.map(b=>'<option>'+esc(b.name)+'</option>').join('')+'</select></label></div><div id="teamMarks"></div>';
  return html+'</section>';
 }
-function teamMarks(){
+function teamMarks(sync=true){
  const day=$('#teamDay').value,batch=$('#teamBatch').value,teacher=currentUser.role==='teacher',staff=canStaff('Attendance');
  const marks=new Map(db.attendance.filter(a=>a.date===day).map(a=>[a.studentId,a.status]));
  $('#teamMarks').innerHTML=table(['Student','Batch','Attendance'],db.students.filter(s=>!batch||s.batch===batch).map(s=>{
  const status=marks.get(s.id)||'';
  return '<tr><td>'+esc(s.name)+'</td><td>'+esc(s.batch)+'</td><td>'+(staff&&status?esc(status)+' '+btn('Correct',"requestExtra('Attendance',"+s.id+")",'light small'):teacher||staff?'<select aria-label="Attendance for '+esc(s.name)+'" data-mark="'+Number(s.id)+'"><option value="">Unmarked</option>'+['Present','Absent','Late'].map(x=>'<option '+(x===status?'selected':'')+'>'+x+'</option>').join('')+'</select>':esc(status||'Unmarked'))+'</td></tr>';
- }).join(''))+(teacher||staff?btn('Save attendance','saveTeamMarks(this)'):'');
+ }).join(''))+(teacher||staff?btn('Save attendance','saveTeamMarks(this)'):'');if(sync)loadAttendanceRequests();
 }
 async function saveTeamMarks(button){
  const date=$('#teamDay').value,marks=Array.from(document.querySelectorAll('[data-mark]')).filter(x=>x.value).map(x=>({studentId:Number(x.dataset.mark),status:x.value}));
@@ -2659,8 +2898,8 @@ const expenseCats=['Caregiver','Kitchen','Practical','Office','Salary','Rent','U
 $('#nav').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)go(b.dataset.page)});$('#menu').onclick=()=>$('#sidebar').classList.toggle('open');$('#today').textContent=bsDate(new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kathmandu'}));
 function head(title,sub){$('#pageTitle').textContent=title;$('#pageSub').textContent=sub}
 function transactionTable(list){return table(['Date','Type','Description','Category','Account','Amount','Action'],list.map(t=>'<tr><td>'+esc(t.date)+'</td><td><span class="status '+(t.type==='Income'?'':'red')+'">'+esc(t.type)+'</span></td><td><b>'+esc(t.desc)+'</b></td><td>'+esc(t.category)+'</td><td>'+(db.ledger?(t.account==='Petty Cash'&&t.category==='Petty Cash Funding'?esc(paymentLabel(t)):btn(esc(paymentLabel(t)),'assignAccount('+t.id+')','light small')):'—')+'</td><td style="font-weight:700;color:'+(t.type==='Income'?'#166534':'#c84444')+'">'+(t.type==='Income'?'+ ':'− ')+money(t.amount)+'</td><td><button class="btn ghost small" onclick="openInstallment('+s.id+','+t.id+')">View / Edit</button>'+(t.type==='Expense'&&isPortalAdmin()?btn(t.studentId?'Change student':'Link student','linkExpense('+Number(t.id)+')','light small'):'')+'</td></tr>').join(''))}
-function editStudent(id){openStudent(db.students.find(s=>s.id===id))}function viewStudent(id){let s=db.students.find(x=>x.id===id);modal('Student Profile','<div class="receipt"><h2><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60">Pokhara Technical Training &amp; Study Center</h2><h3>'+esc(s.name)+'</h3><p><span class="status">'+esc(s.status)+'</span>　STU-'+String(s.id).padStart(4,'0')+'</p>'+[['Phone',s.phone],['Email',s.email],['Gender',s.gender],['Address',s.address],['Batch',s.batch],['Study duration','3 months']].map(x=>'<div class="receipt-line"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div><div class="modal-actions"><button class="btn light" onclick="editStudent('+id+')">Edit Profile</button><button class="btn" onclick="closeModal()">Close</button></div>')}
-function openBatch(b={}){modal(b.id?'Edit Batch':'Create Batch','<form id="batchForm"><div class="form-grid"><div class="form-group full"><label>Batch Name *</label><input name="name" required value="' +esc(b.name||'')+'" placeholder="Batch 2082-02"></div><div class="form-group full"><label>Period *</label><input name="period" required value="' +esc(b.period||'')+'" placeholder="May 2026 – Aug 2026"></div><div class="form-group"><label>Status</label><select name="status"><option>Active</option><option '+(b.status==='Upcoming'?'selected':'')+'>Upcoming</option><option '+(b.status==='Completed'?'selected':'')+'>Completed</option></select></div></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn green">Save Batch</button></div></form>');$('#batchForm').onsubmit=async e=>{e.preventDefault();if(failed||e.target.dataset.busy)return;let d=Object.fromEntries(new FormData(e.target));d.name=d.name.trim();d.period=d.period.trim();if(!d.name||!d.period){alert('Enter a batch name and period.');return}if(db.batches.some(x=>x.name.trim().toLowerCase()===d.name.toLowerCase()&&x.id!==b.id)){alert('A batch with this name already exists.');return}if(b.id){let oldName=b.name;db.students.filter(x=>x.batch===oldName).forEach(x=>x.batch=d.name);Object.assign(db.batches.find(x=>x.id===b.id),d)}else{let id=Date.now();db.batches.push({id,...d});selectedBatch=id;selectedStudent=null;studentQuery='';if(page==='fees')feeBatchId=id}e.target.dataset.busy='1';e.target.querySelector('button[type=submit],button:not([type])').disabled=true;save();await pending;if(failed)return;closeModal();render();toast('Changes saved successfully.')}}
+function editStudent(id){openStudent(db.students.find(s=>s.id===id))}function viewStudent(id){let s=db.students.find(x=>x.id===id);modal('Student Profile','<div class="receipt"><h2><img class="receipt-logo" src="./institute-logo.webp" alt="" width="60" height="60">Pokhara Technical Training &amp; Study Center</h2>'+adminStudentCard(s)+'<h3>'+esc(s.name)+'</h3><p><span class="status">'+esc(s.status)+'</span>　STU-'+String(s.id).padStart(4,'0')+'</p>'+[['Phone',s.phone],['Email',s.email],['Gender',s.gender],['Address',s.address],['Batch',s.batch],['Study duration','3 months']].map(x=>'<div class="receipt-line"><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div><div class="modal-actions"><button class="btn light" onclick="editStudent('+id+')">Edit Profile</button><button class="btn" onclick="closeModal()">Close</button></div>');hydrateAdminStudentCards()}
+function openBatch(b={},afterSave=null){modal(b.id?'Edit Batch':'Create Batch','<form id="batchForm"><div class="form-grid"><div class="form-group full"><label>Batch Name *</label><input name="name" required value="' +esc(b.name||'')+'" placeholder="Batch 2082-02"></div><div class="form-group full"><label>Period *</label><input name="period" required value="' +esc(b.period||'')+'" placeholder="May 2026 – Aug 2026"></div><div class="form-group"><label>Status</label><select name="status"><option>Active</option><option '+(b.status==='Upcoming'?'selected':'')+'>Upcoming</option><option '+(b.status==='Completed'?'selected':'')+'>Completed</option></select></div></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn green">Save Batch</button></div></form>');$('#batchForm').onsubmit=async e=>{e.preventDefault();if(failed||e.target.dataset.busy)return;let d=Object.fromEntries(new FormData(e.target));d.name=d.name.trim();d.period=d.period.trim();if(!d.name||!d.period){alert('Enter a batch name and period.');return}if(db.batches.some(x=>x.name.trim().toLowerCase()===d.name.toLowerCase()&&x.id!==b.id)){alert('A batch with this name already exists.');return}if(b.id){let oldName=b.name;db.students.filter(x=>x.batch===oldName).forEach(x=>x.batch=d.name);Object.assign(db.batches.find(x=>x.id===b.id),d)}else{let id=Date.now();db.batches.push({id,...d});selectedBatch=id;selectedStudent=null;studentQuery='';if(page==='fees')feeBatchId=id}e.target.dataset.busy='1';e.target.querySelector('button[type=submit],button:not([type])').disabled=true;save();await pending;if(failed)return;closeModal();render();toast('Changes saved successfully.');if(afterSave)afterSave()}}
 function editBatch(id){openBatch(db.batches.find(b=>b.id===id))}function showBatch(id){let b=db.batches.find(x=>x.id===id),ss=db.students.filter(s=>s.batch===b.name);modal(b.name+' · Students',ss.length?studentRows(ss):'<div class="empty">No students enrolled in this batch yet.</div>')}
 function openTransaction(){modal('Add Transaction','<form id="txForm"><div class="tabs" style="margin-bottom:15px"><button type="button" class="active" id="incomeTab" onclick="setTxType(\'Income\')">↗ Income</button><button type="button" id="expenseTab" onclick="setTxType(\'Expense\')">↘ Expense</button></div><input type="hidden" name="type" id="txType" value="Income"><div class="form-grid">'+(db.ledger?accountField():'')+'<div class="form-group full"><label>Description *</label><input name="desc" maxlength="250" required placeholder="Enter a clear description"></div><div class="form-group"><label>Amount (रु.) *</label><input name="amount" type="number" min="0.01" max="999999999999.99" step="0.01" required placeholder="0.00"></div><div class="form-group"><label>Date *</label><input name="date" type="date" required value="'+localDate()+'"></div><div class="form-group full"><label>Select Category *</label><select name="category" id="txCategory" onchange="syncFeeChoice()"><option>Student Fee</option><option>Training</option></select></div></div><div id="txStudentBox" class="form-group"><label for="txStudent">Student *</label><select id="txStudent"><option value="">Choose student</option>'+db.students.map(s=>'<option value="'+Number(s.id)+'">'+esc(s.name)+' · '+esc(s.batch)+' · '+money(studentFees(s).balance)+' due</option>').join('')+'</select></div><div class="notice" id="txNotice">This amount will be added to institute income.</div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn green" id="txSubmit">Add Income</button></div></form>');syncFeeChoice();const form=$('#txForm');form.addEventListener('input',updateExpenseForm);form.addEventListener('change',updateExpenseForm)}
 function syncFeeChoice(){
@@ -2976,7 +3215,7 @@ function assignAccount(id){
 }
 function courseInputs(s){
  if(!db.ledger)return '';
- return '<div class="form-group"><label>Admission date</label><input type="date" name="admissionDate" value="'+esc(s.id?s.admissionDate||'':localDate())+'" oninput="document.getElementById(\'courseEnd\').value=completion(this.value)"></div><div class="form-group"><label>Course completion</label><input readonly id="courseEnd" value="'+completion(s.id?s.admissionDate:localDate())+'"></div>'+discountInput(s);
+ return '<div class="form-group"><label>Admission date</label><input type="date" name="admissionDate" value="'+esc(s.id?s.admissionDate||'':localDate())+'" oninput="document.getElementById(\'courseEnd\').value=completion(this.value)"></div><div class="form-group"><label>Expected course completion</label><input readonly id="courseEnd" value="'+completion(s.id?s.admissionDate:localDate())+'"></div><div class="form-group"><label>Actual completion date (Graduated only)</label><input type="date" name="completionDate" max="'+localDate()+'" value="'+esc(s.completionDate||'')+'"></div>'+discountInput(s);
 }
 function discountInput(s){return db.ledger?'<div class="form-group"><label>Fee due date</label><input type="date" name="feeDue" value="'+esc(s.feeDue||'')+'"></div><div class="form-group"><label>Discount (NPR)</label><input type="number" min="0" step="0.01" name="discount" value="'+esc(s.discount??0)+'" required></div>':''}
 
@@ -3005,10 +3244,10 @@ function detail(rows){return '<div class="detail-lines">'+rows.map(([k,v])=>'<di
 function block(title,content,action=''){return '<section class="profile-block"><div class="block-top"><h3>'+title+'</h3>'+action+'</div>'+content+'</section>'}
 function attendanceBlock(s){let a=studentAttendance(s),pct=a.percentage,ring=pct===null?'#E5E7EB':'conic-gradient(#16A34A '+pct+'%, #E5E7EB 0)';return block(icon('clock')+' Attendance history','<div class="attendance-summary"><div class="ring" style="background:'+ring+'"><div><strong>'+(pct===null?'—':pct+'%')+'</strong><small>Attendance</small></div></div><div class="attendance-key">'+[['#16A34A','Present',a.present],['#dfa43a','Late',a.late],['#e16a6a','Absent',a.absent]].map(([c,l,v])=>'<div><i style="background:'+c+'"></i>'+l+'<b>'+v+' days</b></div>').join('')+'</div></div><p class="section-sub">'+(a.records.length?a.records.length+' recorded days · All time':'No attendance recorded yet.')+'</p>','<button class="btn ghost small" onclick="selectTab(\'Attendance\')">History</button>')}
 function feeBlock(s){let f=studentFees(s);return block(icon('card')+' Fees',detail([['Status',f.status],['Gross fee',f.set?money(f.gross):'Not set'],['Discount',money(f.discount)],['Net fee',f.set?money(f.total):'Not set'],['Paid',money(f.paid)],['Due',f.set?money(f.balance):'Not set'],['Due date',s.feeDue||'Not set'],['Fee reminders',!f.balance?'Off · Paid in full':!s.email?'On · Email missing':!mailEnabled?'On · SMTP pending':'On · Every 5 days'],['Course notice',!s.email?'Email missing':!mailEnabled?'On · SMTP pending':s.status==='Graduated'?'On · Graduated':s.status==='Active'&&s.admissionDate?'On · '+completion(s.admissionDate):'On · Awaiting graduation'],['Notices sent',String(s.noticeCount||0)]]),'<button class="btn ghost small" onclick="selectTab(\'Fees\')">View details</button>')}
-function information(s,b){return block(icon('layers')+' Academic information',detail([['Batch',s.batch],['Study duration','3 months'],['Admission',s.admissionDate||'—'],['Completion',completion(s.admissionDate)||'—'],['Batch period',b?.period],['Student ID',studentCode(s)],['Instructor',s.instructor]]),'<button class="btn ghost small" onclick="editStudent('+s.id+')">Edit</button>')+block(icon('user')+' Contact information',detail([['Guardian',s.guardian],['Phone',s.phone],['Email',s.email],['Permanent address',s.address],['Guardian contact',sheetInfo(s).guardianPhone],['Temporary address',sheetInfo(s).temporaryAddress],['Blood group',sheetInfo(s).bloodGroup],['Date of birth',sheetInfo(s).birthDate?bsDate(sheetInfo(s).birthDate):'—']]))}
+function information(s,b){return block(icon('layers')+' Academic information',detail([['Batch',s.batch],['Study duration','3 months'],['Admission',s.admissionDate||'—'],['Expected completion',completion(s.admissionDate)||'—'],['Actual completion',s.completionDate||(s.status==='Graduated'?'Not recorded':'Not completed')],['Batch period',b?.period],['Student ID',studentCode(s)],['Instructor',s.instructor]]),'<button class="btn ghost small" onclick="editStudent('+s.id+')">Edit</button>')+block(icon('user')+' Contact information',detail([['Guardian',s.guardian],['Phone',s.phone],['Email',s.email],['Permanent address',s.address],['Guardian contact',sheetInfo(s).guardianPhone],['Temporary address',sheetInfo(s).temporaryAddress],['Blood group',sheetInfo(s).bloodGroup],['Date of birth',sheetInfo(s).birthDate?bsDate(sheetInfo(s).birthDate):'—']]))}
 function notesBlock(s){return block(icon('document')+' Notes','<div class="notes-preview">'+esc(s.notes||'No notes added yet.')+'</div>'+(s.notesUpdated?'<p class="section-sub">Updated '+esc(s.notesUpdated)+'</p>':''),'<button class="btn ghost small" onclick="editNotes('+s.id+')">Edit notes</button>')}
 function profileContent(s,b){let f=studentFees(s),a=studentAttendance(s);let body;
-if(profileTab==='Overview')body='<div class="profile-columns"><div>'+information(s,b)+citizenPreview(s)+docButton(s)+'</div><div>'+attendanceBlock(s)+feeBlock(s)+'</div></div>'+notesBlock(s);
+if(profileTab==='Overview')body=adminStudentCard(s)+'<div class="profile-columns"><div>'+information(s,b)+citizenPreview(s)+docButton(s)+'</div><div>'+attendanceBlock(s)+feeBlock(s)+'</div></div>'+notesBlock(s);
 else if(profileTab==='Attendance')body=attendanceBlock(s)+block('Attendance records',a.records.length?table(['Date','Status'],a.records.map(r=>'<tr><td>'+esc(r.date)+'</td><td><span class="status '+(r.status==='Absent'?'red':r.status==='Late'?'warn':'')+'">'+esc(r.status)+'</span></td></tr>').join('')):'<div class="empty">No attendance recorded for this student.</div>','<button class="btn light small" onclick="go(\'attendance\')">Mark attendance</button>');
 else if(profileTab==='Fees')body=feeBlock(s)+block('Payment history',f.payments.length?table(['Date','Amount','Receipt'],f.payments.slice().reverse().map(t=>'<tr><td>'+esc(t.date)+'</td><td>'+money(t.amount)+'</td><td><button class="btn ghost small" onclick="openInstallment('+s.id+','+t.id+')">View / Edit</button></td></tr>').join('')):'<div class="empty">No student-linked payments recorded.</div>','<div class="profile-actions"><button class="btn ghost small" onclick="editFee('+s.id+')">Set total fee</button><button class="btn small" onclick="recordFee('+s.id+')">+ Payment</button></div>');
 else body=notesBlock(s);
@@ -3079,7 +3318,7 @@ function batches(){head('Batches','Create, manage, and view students by batch.')
 const title=pageHeading('Batches','',btn('Create Batch','openBatch()','light small','plus')+(b?btn('Add Student','addStudent(getBatch().name)','small','plus'):''));
 if(!b)return title+emptyState('No batches yet','Create a batch to add students.');
 return title+batchCards()+'<div class="toolbar">'+(db.batches.length>1?btn('Arrange batches','arrangeBatches()','ghost small'):'')+'</div><div class="workspace-tools"><div><h2>'+(b?'Students in '+esc(b.name):'Students')+'</h2><span class="muted" id="rosterCount">'+n+' students</span></div><div class="workspace-filters"><label>Search students<div class="search-wrap">'+icon('search')+'<input id="workspaceSearch" value="'+esc(studentQuery)+'" placeholder="Name, ID or phone..." oninput="setStudentQuery(this.value)"></div></label><label>Select batch<select class="field" onchange="selectBatch(Number(this.value))">'+orderedBatches().map(x=>'<option value="'+x.id+'" '+(x.id===selectedBatch?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label>'+(b?'<button class="btn ghost small" onclick="editBatch('+b.id+')">Edit batch</button>':'')+'</div></div><div class="workspace-grid"><section class="workspace-panel"><div class="list-heading">Students <button title="Sort by name" aria-label="Sort by name" onclick="sortStudents()">'+icon('sort')+'</button></div><div id="workspaceRoster" class="roster"></div><div class="list-foot" id="workspaceListFoot"></div></section><section class="workspace-panel" id="workspaceProfile"></section></div>'}
-function renderWorkspaceSelection(){let roster=$('#workspaceRoster');if(!roster)return;let b=getBatch(),ss=rosterStudents(),total=db.students.filter(s=>b&&s.batch===b.name).length;let maxPage=Math.max(0,Math.ceil(ss.length/pageSize)-1);studentPage=Math.min(maxPage,Math.max(0,studentPage));let shown=ss.slice(studentPage*pageSize,(studentPage+1)*pageSize);if(!shown.some(s=>s.id===selectedStudent)){selectedStudent=shown[0]?.id??null;profileTab='Overview'}let s=shown.find(s=>s.id===selectedStudent);$('#rosterCount').textContent=studentQuery?ss.length+' of '+total+' students':total+' students';roster.innerHTML=shown.length?shown.map(s=>'<button class="student-row '+(s.id===selectedStudent?'selected':'')+'" aria-pressed="'+(s.id===selectedStudent)+'" onclick="selectStudent('+s.id+')">'+portrait(s)+'<div><b class="name">'+esc(s.name)+'</b><span class="sid">'+studentCode(s)+'</span></div><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></button>').join(''):'<div class="empty">'+(studentQuery?'No matching students.':'No students in this batch.')+'</div>';$('#workspaceListFoot').innerHTML='<button '+(studentPage===0?'disabled':'')+' onclick="changeStudentPage('+(studentPage-1)+')" aria-label="Previous page">‹</button><span>Page '+(studentPage+1)+' of '+(maxPage+1)+'</span><button '+(studentPage>=maxPage?'disabled':'')+' onclick="changeStudentPage('+(studentPage+1)+')" aria-label="Next page">›</button><button onclick="addStudent(getBatch()?.name)">＋ Add</button>';$('#workspaceProfile').innerHTML=s?profileContent(s,b):'<div class="empty-profile"><div><h3>No student selected</h3><p>'+(studentQuery?'Try a different search.':'Add a student to view their profile here.')+'</p>'+(b?'<button class="btn" onclick="addStudent(getBatch()?.name)">Add student</button>':'<button class="btn" onclick="openBatch()">Create batch</button>')+'</div></div>'}
+function renderWorkspaceSelection(){let roster=$('#workspaceRoster');if(!roster)return;let b=getBatch(),ss=rosterStudents(),total=db.students.filter(s=>b&&s.batch===b.name).length;let maxPage=Math.max(0,Math.ceil(ss.length/pageSize)-1);studentPage=Math.min(maxPage,Math.max(0,studentPage));let shown=ss.slice(studentPage*pageSize,(studentPage+1)*pageSize);if(!shown.some(s=>s.id===selectedStudent)){selectedStudent=shown[0]?.id??null;profileTab='Overview'}let s=shown.find(s=>s.id===selectedStudent);$('#rosterCount').textContent=studentQuery?ss.length+' of '+total+' students':total+' students';roster.innerHTML=shown.length?shown.map(s=>'<button class="student-row '+(s.id===selectedStudent?'selected':'')+'" aria-pressed="'+(s.id===selectedStudent)+'" onclick="selectStudent('+s.id+')">'+portrait(s)+'<div><b class="name">'+esc(s.name)+'</b><span class="sid">'+studentCode(s)+'</span></div><span class="status '+stain(s.status)+'">'+esc(s.status)+'</span></button>').join(''):'<div class="empty">'+(studentQuery?'No matching students.':'No students in this batch.')+'</div>';$('#workspaceListFoot').innerHTML='<button '+(studentPage===0?'disabled':'')+' onclick="changeStudentPage('+(studentPage-1)+')" aria-label="Previous page">‹</button><span>Page '+(studentPage+1)+' of '+(maxPage+1)+'</span><button '+(studentPage>=maxPage?'disabled':'')+' onclick="changeStudentPage('+(studentPage+1)+')" aria-label="Next page">›</button><button onclick="addStudent(getBatch()?.name)">＋ Add</button>';$('#workspaceProfile').innerHTML=s?profileContent(s,b):'<div class="empty-profile"><div><h3>No student selected</h3><p>'+(studentQuery?'Try a different search.':'Add a student to view their profile here.')+'</p>'+(b?'<button class="btn" onclick="addStudent(getBatch()?.name)">Add student</button>':'<button class="btn" onclick="openBatch()">Create batch</button>')+'</div></div>';hydrateAdminStudentCards()}
 function editNotes(id){let s=db.students.find(x=>x.id===id);modal('Student notes','<form id="noteForm"><div class="form-group"><label>Notes for '+esc(s.name)+'</label><textarea name="notes" rows="5">'+esc(s.notes||'')+'</textarea></div><div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Save notes</button></div></form>');$('#noteForm').onsubmit=e=>{e.preventDefault();s.notes=new FormData(e.target).get('notes');s.notesUpdated=localDate();save();closeModal();renderWorkspaceSelection();toast('Changes saved successfully.')}}
 function editFee(id){let s=db.students.find(x=>x.id===id);modal('Set student fee','<form id="feeForm"><div class="form-group"><label>Total training fee (NPR)</label><input name="total" type="number" min="0" step="1" required value="'+esc(courseFee(s))+'"></div>'+discountInput(s)+'<div class="modal-actions"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Save fee</button></div></form>');$('#feeForm').onsubmit=e=>{e.preventDefault();let fd=new FormData(e.target);if(+fd.get('discount')>+fd.get('total'))return alert('Discount exceeds fee.');if(db.ledger){s.discount=+fd.get('discount');if(s.feeDue!==fd.get('feeDue'))s.noticeCount=0;s.feeDue=fd.get('feeDue');}s.feeTotal=+fd.get('total');save();closeModal();renderWorkspaceSelection();toast('Changes saved successfully.')}}
 function recordFee(id,requestedSlot=null){
@@ -3128,7 +3367,7 @@ function stat(label,value,glyph,hint=''){let map={'♙':'users','▦':'layers','
 function table(headers,rows){return '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+(rows||'<tr><td colspan="'+headers.length+'">'+emptyState('No records found','Try a different filter or add a record.')+'</td></tr>')+'</tbody></table></div>'}
 function safePhoto(s){return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(s.photo||'')?s.photo:''}
 function portrait(s,large=false){let cls=large?'student-portrait':'student-thumb',src=safePhoto(s);return '<span class="'+cls+'" data-tone="'+(Number(s.id||0)%4)+'" aria-label="'+esc(s.name||'Student')+'">'+(src?'<img src="'+esc(src)+'" alt="" loading="lazy">':initials({name:s.name||'Student'}))+'</span>'}
-function tableStudent(s){return '<div class="table-student">'+portrait(s)+'<div><b>'+esc(s.name)+'</b><small>'+esc(studentCode(s))+'</small></div></div>'}
+function tableStudent(s){return '<div class="table-student">'+portrait(s)+'<div>'+(isPortalAdmin()?'<button class="student-name-link" onclick="openStudentProfile('+Number(s.id)+')">'+esc(s.name)+'</button>':'<b>'+esc(s.name)+'</b>')+'<small>'+esc(studentCode(s))+'</small></div></div>'}
 function batchOptions(placeholder='All batches'){return '<option value="">'+placeholder+'</option>'+db.batches.map(b=>'<option value="'+esc(b.name)+'">'+esc(b.name)+'</option>').join('')}
 function transactionTotals(list=db.transactions){return {income:list.filter(t=>t.type==='Income').reduce((a,t)=>a+Number(t.amount||0),0),expense:list.filter(t=>t.type==='Expense').reduce((a,t)=>a+Number(t.amount||0),0)}}
 function newest(list){return list.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.id)-Number(a.id))}
@@ -3296,9 +3535,9 @@ function filterStudents(){let q=($('#studentSearch')?.value||'').trim().toLowerC
 function openStudentProfile(id,tab='Overview'){let s=db.students.find(x=>x.id===id),b=db.batches.find(x=>x.name===s?.batch);if(!b){viewStudent(id);return}selectedBatch=b.id;studentQuery='';studentSort=false;selectedStudent=id;studentPage=Math.max(0,Math.floor(rosterStudents().findIndex(x=>x.id===id)/pageSize));profileTab=tab;go('batches')}
 function openStudentFees(id){openStudentProfile(id,'Fees')}
 let filterDate=localDate(),filterBatch='';
-function attendance(){head('Attendance','Daily attendance');return pageHeading('Attendance','Mark present, absent or late for each student.')+'<section class="panel"><div class="toolbar"><label>Attendance date<input class="field" type="date" id="attDate" value="'+esc(filterDate)+'"></label><label>Batch<select class="field" id="attBatch">'+batchOptions()+'</select></label><div class="spacer"></div>'+btn('Mark all present','markAllPresent()','ghost','check')+btn('Save attendance','saveAttendance()','green','check')+'</div><div id="attendanceSummary" class="attendance-summary-bar"></div><div id="attendanceTable" class="attendance-table"></div></section>'}
+function attendance(){head('Attendance','Daily attendance');return pageHeading('Attendance','Mark present, absent or late for each student.')+attendanceReviewMount()+'<section class="panel"><div class="toolbar"><label>Attendance date<input class="field" type="date" id="attDate" value="'+esc(filterDate)+'"></label><label>Batch<select class="field" id="attBatch">'+batchOptions()+'</select></label><div class="spacer"></div>'+btn('Mark all present','markAllPresent()','ghost','check')+btn('Save attendance','saveAttendance()','green','check')+'</div><div id="attendanceSummary" class="attendance-summary-bar"></div><div id="attendanceTable" class="attendance-table"></div></section>'}
 function attendanceRows(){let batch=$('#attBatch')?.value||'',date=$('#attDate')?.value||localDate();return table(['Student','Batch','Present','Absent','Late','Unmarked'],db.students.filter(s=>!batch||s.batch===batch).map(s=>{let current=db.attendance.find(a=>a.studentId===s.id&&a.date===date)?.status;return '<tr><td>'+tableStudent(s)+'</td><td>'+display(s.batch)+'</td>'+['Present','Absent','Late','Unmarked'].map(v=>'<td><input aria-label="'+esc(s.name)+' '+v+'" type="radio" name="att'+s.id+'" value="'+v+'" '+(current===v?'checked':'')+' onchange="updateAttendanceSummary()"></td>').join('')+'</tr>'}).join(''))}
-function refreshAttendance(){filterDate=$('#attDate').value;filterBatch=$('#attBatch').value;$('#attendanceTable').innerHTML=attendanceRows();updateAttendanceSummary()}
+function refreshAttendance(sync=true){filterDate=$('#attDate').value;filterBatch=$('#attBatch').value;$('#attendanceTable').innerHTML=attendanceRows();updateAttendanceSummary();if(sync!==false)loadAttendanceRequests()}
 function updateAttendanceSummary(){let counts={Present:0,Absent:0,Late:0};let visible=db.students.filter(s=>!filterBatch||s.batch===filterBatch);visible.forEach(s=>{let v=document.querySelector('input[name="att'+s.id+'"]:checked');if(v?.value in counts)counts[v.value]++});$('#attendanceSummary').innerHTML=['Present','Absent','Late'].map(k=>'<span>'+k+' <b>'+counts[k]+'</b></span>').join('')+'<span>Unmarked <b>'+Math.max(0,visible.length-counts.Present-counts.Absent-counts.Late)+'</b></span>'}
 function markAllPresent(){document.querySelectorAll('#attendanceTable input[value="Present"]').forEach(x=>x.checked=true);updateAttendanceSummary()}
 async function saveAttendance(){
@@ -4102,7 +4341,7 @@ function closeModal(){if($('#studentForm')?.inert||$('#modalBody')?.inert)return
 function openGlobalSearch(){if(!isPortalAdmin())return;modal('Search students',searchInput('globalQuery','Name, student ID, phone or batch','globalResults()')+'<div class="search-results" id="globalResults"></div>');globalResults()}
 function globalResults(){let q=($('#globalQuery').value||'').trim().toLowerCase(),rows=db.students.filter(s=>[s.name,s.phone,s.batch,studentCode(s)].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,12);$('#globalResults').innerHTML=rows.length?rows.map(s=>'<button class="search-result" onclick="closeModal();openStudentProfile('+s.id+')">'+portrait(s)+'<div><b>'+esc(s.name)+'</b><small>'+esc(studentCode(s))+' · '+display(s.batch)+'</small></div>'+icon('arrow')+'</button>').join(''):emptyState('No matching students','Try a different name or phone number.')}
 function closeMenu(){$('#sidebar').classList.remove('open');$('#mobileShade').classList.remove('show');$('#menu').setAttribute('aria-expanded','false')}
-function go(p,keepDate=false){if(!ready)return;if(p==='attendance'&&!keepDate)filterDate=localDate();if((p==='approvals'&&!reviewEnabled)||['dashboard','closing','enquiries'].includes(p)||(!isPortalAdmin()&&!rolePages().includes(p)))p=currentUser.role==='user'?'overview':'students';page=p;sendActivity(p);document.querySelectorAll('.nav button[data-page]').forEach(b=>{let active=b.dataset.page===p;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});closeMenu();render();window.scrollTo({top:0,behavior:'instant'})}
+function go(p,keepDate=false){if(!ready)return;if(p==='attendance'&&!keepDate)filterDate=localDate();if((['approvals','teamhistory'].includes(p)&&!isSuperAdmin())||(p==='approvals'&&!reviewEnabled)||['dashboard','closing','enquiries'].includes(p)||(!isPortalAdmin()&&!rolePages().includes(p)))p=currentUser.role==='user'?'overview':'students';page=p;sendActivity(p);document.querySelectorAll('.nav button[data-page]').forEach(b=>{let active=b.dataset.page===p;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});closeMenu();render();window.scrollTo({top:0,behavior:'instant'})}
 function render(){if(!ready)return;completeBatches();
  if(page!=='analytics')financeLists=[];
  const view=$('#view');
@@ -4126,7 +4365,7 @@ function render(){if(!ready)return;completeBatches();
  head(page==='reports'?'Reports':'Day Book','Financial records');view.innerHTML=directorReport();drawReport();return
  }
  if(page==='analytics'&&canFinance()){$('#view').innerHTML=financeAnalytics();return}
- if(reviewEnabled&&page==='approvals'&&(isPortalAdmin()||['md','staff'].includes(currentUser.role))){
+ if(reviewEnabled&&page==='approvals'&&isSuperAdmin()){
   head('Approvals','Student changes');
   $('#view').innerHTML=pageHeading('Approvals',isPortalAdmin()?'Review staff and student requests. Verify bank references before approval.':currentUser.role==='md'?'Decision history · Read only':'Your requests and decisions',btn('Refresh','loadApprovals()','light'))+'<section class="panel" id="approvalList">Loading…</section>';
   loadApprovals();return
@@ -4202,10 +4441,10 @@ function admissionPreview(form){
  $('#admHint').textContent=net<0?'Discount exceeds fee.':remaining<0?'Payment exceeds net fee.':value>0?'Student Fee income date: '+(form.elements.admissionDate?.value||localDate()):'Leave at zero if nothing was paid.';
  return {amount:value/100,...paymentParts(account.value),remaining};
 }
-function openStudent(s={}){if(!db.batches.length){toast('Create a batch before adding a student.',true);openBatch();return}let photo=safePhoto(s),busy=false,opts=db.batches.map(b=>'<option value="'+esc(b.name)+'" '+(s.batch===b.name?'selected':'')+'>'+esc(b.name)+'</option>').join('');modal(s.id?'Edit student':'Add student','<form id="studentForm"><div class="form-grid"><div class="form-group"><label>Full name *</label><input name="name" required value="'+esc(s.name||'')+'" placeholder="Enter full name"></div><div class="form-group"><label>Phone *</label><input name="phone" type="tel" required value="'+esc(s.phone||'')+'" placeholder="98XXXXXXXX"></div><div class="form-group"><label>Email</label><input name="email" type="email" value="'+esc(s.email||'')+'" placeholder="name@example.com"></div><div class="form-group"><label>Gender</label><select name="gender">'+['Female','Male','Other'].map(x=>'<option '+(s.gender===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="form-group"><label>Permanent address</label><input name="address" value="'+esc(s.address||'')+'" placeholder="City / Address"></div><div class="form-group"><label>Batch *</label><select name="batch" required>'+opts+'</select></div>'+courseInputs(s)+'<div class="form-group"><label>Study duration</label><input value="3 months" readonly></div><div class="form-group"><label>Total fee (NPR)</label><input type="number" min="0" max="999999999999" step="0.01" name="feeTotal" value="'+esc(courseFee(s))+'"></div>'+(s.id?'':admissionFields())+'<div class="form-group"><label>Guardian / contact person</label><input name="guardian" value="'+esc(s.guardian||'')+'"></div>'+sheetFields(s)+'<div class="form-group"><label>Instructor</label><input name="instructor" value="'+esc(s.instructor||'')+'"></div><div class="form-group"><label>Status</label><select name="status">'+['Active','Graduated','Inactive'].map(x=>'<option '+(s.status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div></div><div class="photo-editor" style="margin-top:18px"><div id="studentPhotoPreview">'+portrait(s,true)+'</div><div class="photo-info"><b>Student photo</b><p>JPG, PNG or WEBP · up to 15 MB</p><div class="photo-actions"><label class="btn ghost small photo-upload">'+icon('camera')+'<span>Choose photo</span><input type="file" id="studentPhotoFile" accept="image/jpeg,image/png,image/webp" aria-label="Upload student photo"></label><button type="button" class="btn ghost small" id="removePhoto">Remove</button></div><span id="photoMessage" class="form-help" role="status"></span></div></div>'+enrolmentDocs()+'<div class="modal-actions">'+btn('Cancel','closeModal()','ghost')+'<button class="btn" id="studentSave">Save student</button></div></form>');
+function openStudent(s={},linkAccount=null){if(!db.batches.length){toast('Create a batch before adding a student.',true);openBatch({},linkAccount?()=>openStudent(s,linkAccount):null);return}let photo=safePhoto(s),busy=false,opts=db.batches.map(b=>'<option value="'+esc(b.name)+'" '+(s.batch===b.name?'selected':'')+'>'+esc(b.name)+'</option>').join('');modal(s.id?'Edit student':linkAccount?'Add student · Link '+linkAccount.username:'Add student','<form id="studentForm"><div class="form-grid"><div class="form-group"><label>Full name *</label><input name="name" required value="'+esc(s.name||'')+'" placeholder="Enter full name"></div><div class="form-group"><label>Phone *</label><input name="phone" type="tel" required value="'+esc(s.phone||'')+'" placeholder="98XXXXXXXX"></div><div class="form-group"><label>Email</label><input name="email" type="email" value="'+esc(s.email||'')+'" placeholder="name@example.com"></div><div class="form-group"><label>Gender</label><select name="gender">'+['Female','Male','Other'].map(x=>'<option '+(s.gender===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="form-group"><label>Permanent address</label><input name="address" value="'+esc(s.address||'')+'" placeholder="City / Address"></div><div class="form-group"><label>Batch *</label><select name="batch" required>'+opts+'</select></div>'+courseInputs(s)+'<div class="form-group"><label>Study duration</label><input value="3 months" readonly></div><div class="form-group"><label>Total fee (NPR)</label><input type="number" min="0" max="999999999999" step="0.01" name="feeTotal" value="'+esc(courseFee(s))+'"></div>'+(s.id?'':admissionFields())+'<div class="form-group"><label>Guardian / contact person</label><input name="guardian" value="'+esc(s.guardian||'')+'"></div>'+sheetFields(s)+'<div class="form-group"><label>Instructor</label><input name="instructor" value="'+esc(s.instructor||'')+'"></div><div class="form-group"><label>Status</label><select name="status">'+['Active','Graduated','Inactive'].map(x=>'<option '+(s.status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></div></div><div class="photo-editor" style="margin-top:18px"><div id="studentPhotoPreview">'+portrait(s,true)+'</div><div class="photo-info"><b>Student photo</b><p>JPG, PNG or WEBP · up to 15 MB</p><div class="photo-actions"><label class="btn ghost small photo-upload">'+icon('camera')+'<span>Choose photo</span><input type="file" id="studentPhotoFile" accept="image/jpeg,image/png,image/webp" aria-label="Upload student photo"></label><button type="button" class="btn ghost small" id="removePhoto">Remove</button></div><span id="photoMessage" class="form-help" role="status"></span></div></div>'+enrolmentDocs()+'<div class="modal-actions">'+btn('Cancel','closeModal()','ghost')+'<button class="btn" id="studentSave">Save student</button></div></form>');
 let form=$('#studentForm'),preview=()=>{let el=$('#studentPhotoPreview');if(!el||!form.isConnected)return;el.innerHTML=portrait({...s,name:form.elements.name.value||s.name||'Student',photo},true);$('#removePhoto').disabled=!photo};preview();$('#studentPhotoFile').onchange=async e=>{if(!e.target.files[0])return;busy=true;$('#studentSave').disabled=true;$('#removePhoto').disabled=true;$('#photoMessage').textContent='Preparing photo…';try{let data=await resizePhoto(e.target.files[0]);if(!form.isConnected)return;photo=data;$('#photoMessage').textContent='Photo ready.';preview()}catch(err){if(form.isConnected)$('#photoMessage').textContent=err.message}finally{busy=false;if(form.isConnected){$('#studentSave').disabled=false;$('#removePhoto').disabled=!photo;e.target.value=''}}};$('#removePhoto').onclick=()=>{if(busy)return;photo='';$('#studentPhotoFile').value='';$('#photoMessage').textContent='';preview()};initDocFields(form,s.id);let savedId=s.id;
 if(!savedId){form.addEventListener('input',()=>admissionPreview(form));admissionPreview(form)}
-form.onsubmit=async e=>{e.preventDefault();if(busy)return;let d=Object.fromEntries(new FormData(form));if(db.ledger){if(d.feeDue!==s.feeDue)d.noticeCount=0;d.discount=Number(d.discount);if(d.discount>courseFee(d))return alert('Discount exceeds fee.')}d.feeTotal=courseFee(d);delete d.photo;d.photo=photo;const files=[...form.querySelectorAll('[data-kind]')].filter(i=>i.files.length);
+form.onsubmit=async e=>{e.preventDefault();if(busy)return;let d=Object.fromEntries(new FormData(form));if(d.status!=='Graduated')d.completionDate='';else if((s.status!=='Graduated'&&!d.completionDate)||(d.completionDate&&(d.completionDate>localDate()||d.admissionDate&&d.completionDate<d.admissionDate)))return alert('Enter the actual completion date (on or after admission and no later than today).');if(db.ledger){if(d.feeDue!==s.feeDue)d.noticeCount=0;d.discount=Number(d.discount);if(d.discount>courseFee(d))return alert('Discount exceeds fee.')}d.feeTotal=courseFee(d);delete d.photo;d.photo=photo;const files=[...form.querySelectorAll('[data-kind]')].filter(i=>i.files.length);
 if(files.some(i=>i.dataset.saved)&&!confirm('Replace the selected saved documents?'))return;
 const initial=savedId?null:admissionPreview(form);
 if(initial&&(initial.remaining<0||initial.amount<0||!Number.isFinite(initial.amount)))return alert('Check the payment amount.');
@@ -4249,6 +4488,12 @@ try{
  return;
 }finally{form.inert=false;busy=false;submit.textContent='Save student'}
 if(!form.isConnected||!ready)return;
+if(linkAccount){
+ try{
+  await request('PUT',{student:Number(id),onlyUnlinked:true},'/fee-links/'+linkAccount.id);
+  closeModal();go('access');await loadAccounts(linkAccount.username);toast('Student created and linked to the user account.');return;
+ }catch(e){closeModal();go('access');await loadAccounts(linkAccount.username);alert('Student saved, but account linking was not confirmed. Use Link student to select the saved record. '+(e.message||''));return}
+}
 closeModal();if(page==='fees'&&!s.id)feeBatchId=db.batches.find(b=>b.name===d.batch)?.id??null;if(page==='batches'){let b=db.batches.find(b=>b.name===d.batch);selectedBatch=b?.id;selectedStudent=id;studentQuery='';studentPage=Math.max(0,Math.floor(rosterStudents().findIndex(x=>x.id===id)/pageSize));profileTab='Overview'}render();toast('Student '+(s.id?'updated':'added')+' successfully.');if(payment){if(page==='fees')openInstallment(id,payment.id);else receipt(payment.id)}}
 }
 function citizenPreview(s){
@@ -4331,5 +4576,5 @@ setupUI();$('#loginForm').addEventListener('submit',connectBackend);$('#signupFo
 if(new URLSearchParams(location.search).get('view')==='fees'){
  $('#loginDescription').textContent='Student Fee Sheet खोल्न Admin वा MD खाताबाट लगइन गर्नुहोस्।';
 }
-resumeLogin();
+showCertificateView();resumeLogin();
 </script></body></html>
