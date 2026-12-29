@@ -298,7 +298,18 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 .profile-qr-mount p,.profile-qr-mount small{display:block;margin:0;text-align:center;font-size:11px;color:#52647c}
 .profile-qr-col .fee-chip{width:100%;margin:0;padding:8px 6px;white-space:normal;text-align:center;font-size:12px;overflow-wrap:anywhere}
 @media(max-width:600px){.profile-head{grid-template-columns:46px minmax(0,1fr) auto;gap:8px}.profile-head .student-portrait{width:46px;height:46px;font-size:18px}.profile-head .profile-name h2{font-size:16px}.profile-head .profile-meta{gap:6px}.profile-qr-col{width:96px;gap:6px}.profile-qr-preview svg{width:78px}.profile-qr-download{font-size:10px;padding:5px 3px}.profile-qr-col .fee-chip{font-size:11px;padding:6px 3px}}
-</style></head>
+</style><style>
+.linkStudentResults{display:grid;gap:8px;max-height:240px;overflow:auto;margin:10px 0}
+.linkStudentChoice,.linkStudentPreview{display:grid;gap:4px;text-align:left;border:1px solid #d4e0ed;border-radius:10px;padding:12px;background:#fff;min-width:0;overflow-wrap:anywhere;color:#152743}
+.linkStudentChoice{font:inherit;cursor:pointer;width:100%}
+.linkStudentChoice[aria-pressed="true"]{border-color:#0e4ea8;background:#eaf2ff;box-shadow:inset 0 0 0 1px #0e4ea8}
+.linkStudentChoice:focus-visible{outline:2px solid #0e4ea8;outline-offset:2px}
+.linkStudentMeta{font-size:12px;color:#53657c}
+.linkStudentPreview{background:#eff6ff;border-color:#b9d3f6;margin:12px 0}
+.linkStudentPreview[hidden]{display:none}
+#linkSave:disabled{opacity:.5;cursor:not-allowed}
+</style>
+</head>
 <body><section id="certificateView" hidden aria-label="Student certificate verification"><div class="certificate-view-shell"><button class="btn light small" onclick="closeCertificateView()">← Back</button><h2>Student verification</h2><div class="certificate-view-body" role="status"></div></div></section><section class="login-screen" id="loginScreen" aria-labelledby="loginTitle"><div class="login-card">
 <div class="login-brand"><div class="logo" id="loginLogo" aria-hidden="true"><img src="./institute-logo.webp" alt="" width="60" height="60"></div><div><b>Pokhara Technical Training &amp; Study Center</b><small>Pokhara, Nepal</small></div></div>
 <h1 id="loginTitle">Welcome back</h1><p id="loginDescription">Sign in to access the student management system.</p>
@@ -508,17 +519,62 @@ function openFinanceList(i){
  const list=financeLists[i],{income,expense}=transactionTotals(list);
  modal('Transactions',`<p>Income ${money(income)} · Expenses ${money(expense)}</p>${financeRows(list)}`)
 }
+// Normalize Nepali mobile numbers without guessing incomplete country codes.
+function linkPhone(value){
+ const digits=String(value??'').replace(/\D/g,'');
+ return /^(?:00977|977)\d{10}$/.test(digits)?digits.slice(-10):digits
+}
+function phoneLinkMatches(students,value){
+ const q=linkPhone(value);
+ const matches=q.length<3?[]:students.filter(s=>linkPhone(s.phone).includes(q));
+ const exact=matches.filter(s=>linkPhone(s.phone)===q);
+ return {matches:[...exact,...matches.filter(s=>linkPhone(s.phone)!==q)],exact}
+}
 function feeLink(button){
- const row=button.closest('.udRow'),id=button.dataset.uid;
- modal('Link student · '+row.dataset.login,`<form id="linkFeeForm"><p>Verify the account owner before sharing fee records.</p><div class="form-group"><label>Student</label><select name="student"><option value="">No linked student</option>${db.students.map(s=>`<option value="${Number(s.id)}" ${String(s.id)===button.dataset.student?'selected':''}>${esc(s.name)} · ${esc(s.batch)} · ${esc(s.phone)} · #${Number(s.id)}</option>`).join('')}</select></div><div class="modal-actions"><button class="btn">Save link</button>${!button.dataset.student?'<button type="button" class="btn light" id="linkAddStudent">+ Add Student</button>':''}</div></form>`);
- if($('#linkAddStudent'))$('#linkAddStudent').onclick=()=>{if(!confirm('Create a student and link this account? Verify the owner first.'))return;openStudent({name:row.dataset.fullName||row.dataset.login},{id,username:row.dataset.login})};
- $('#linkFeeForm').onsubmit=async e=>{
-  e.preventDefault();const f=e.target,v=f.elements.student;
-  if(!confirm(row.dataset.login+' → '+v.selectedOptions[0].textContent+'? Changing a link rejects pending student submissions for the old link.'))return;
-  f.querySelector('button').disabled=true;
-  try{await request('PUT',{student:v.value?Number(v.value):null},'/fee-links/'+id);closeModal();toast('Link saved.');await loadAccounts()}
-  catch(err){toast(authError(err,'Could not save link.'),true)}finally{f.querySelector('button').disabled=false}
- }
+ if(!isPortalAdmin())return;
+ const row=button.closest('.udRow'),id=button.dataset.uid,linkedId=button.dataset.student||'';
+ const students=db.students.filter(s=>Number.isSafeInteger(Number(s.id))&&Number(s.id)>0);
+ let chosen=students.find(s=>String(s.id)===linkedId)||null,busy=false;
+ const details=s=>`<strong>${esc(s.name)}</strong><span class="linkStudentMeta">${esc(studentCode(s))} · ${esc(s.batch||'No batch')} · ${esc(s.status||'Status unavailable')}</span><span class="linkStudentMeta">Phone: ${esc(s.phone||'Not recorded')}${s.email?' · '+esc(s.email):''}</span>`;
+ modal('Link student · '+row.dataset.login,`<form id="linkFeeForm"><div class="form-group"><label for="linkStudentPhone">Student phone number</label><input id="linkStudentPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="98XXXXXXXX or +977…" value="${esc(chosen?.phone||'')}"></div><small id="linkStudentNotice" role="status" aria-live="polite"></small><div id="linkStudentResults" class="linkStudentResults"></div><section id="linkStudentPreview" class="linkStudentPreview" aria-live="polite"></section><div class="modal-actions"><button class="btn" id="linkSave">Save link</button>${linkedId?'<button type="button" class="btn light" id="linkRemoveStudent">Unlink student</button>':'<button type="button" class="btn light" id="linkAddStudent">+ Add Student</button>'}</div></form>`);
+ const form=$('#linkFeeForm');if(!form)return;
+ const phone=$('#linkStudentPhone'),results=$('#linkStudentResults'),notice=$('#linkStudentNotice'),preview=$('#linkStudentPreview'),save=$('#linkSave');
+ const updatePreview=()=>{
+  preview.hidden=!chosen;
+  preview.innerHTML=chosen?`<small>Selected student</small>${details(chosen)}`:'';
+  save.disabled=busy||!chosen;
+  results.querySelectorAll('[data-link-student]').forEach(el=>el.setAttribute('aria-pressed',String(!!chosen&&el.dataset.linkStudent===String(chosen.id))));
+ };
+ const search=(initial=false)=>{
+  const q=linkPhone(phone.value),found=phoneLinkMatches(students,phone.value),matches=found.matches;
+  if(!initial)chosen=found.exact.length===1&&q.length===10?found.exact[0]:null;
+  notice.textContent=!q?'Enter the student’s phone number.':q.length<3?'Enter at least 3 digits.':!matches.length?'No matching student. Check the phone number or add a new student.':found.exact.length>1?'Multiple students have this phone. Select the correct student ID.':matches.length+' matching student'+(matches.length===1?'':'s')+(matches.length>30?' · Showing first 30; enter more digits.':'');
+  results.innerHTML=matches.slice(0,30).map(s=>`<button type="button" class="linkStudentChoice" data-link-student="${Number(s.id)}" aria-pressed="false">${details(s)}</button>`).join('');
+  updatePreview();
+ };
+ phone.addEventListener('input',()=>search());
+ results.addEventListener('click',e=>{
+  const option=e.target.closest('[data-link-student]');if(!option||busy)return;
+  chosen=students.find(s=>String(s.id)===option.dataset.linkStudent)||null;
+  updatePreview();
+ });
+ const saveLink=async student=>{
+  if(busy)return;
+  const label=student?student.name+' · '+studentCode(student)+' · '+(student.phone||'No phone'):'No linked student';
+  if(!confirm(row.dataset.login+' → '+label+'? Verify the account owner. Changing a link rejects pending student submissions for the old link.'))return;
+  busy=true;form.querySelectorAll('button,input').forEach(el=>el.disabled=true);
+  try{
+   await request('PUT',{student:student?Number(student.id):null,expectedStudent:linkedId?Number(linkedId):null},'/fee-links/'+id);
+   if(form.isConnected)closeModal();toast(student?'Student link saved.':'Student unlinked.');await loadAccounts()
+  }catch(err){toast(authError(err,'Could not save link.'),true)}
+  finally{busy=false;form.querySelectorAll('button,input').forEach(el=>el.disabled=false);updatePreview()}
+ };
+ form.onsubmit=e=>{e.preventDefault();if(chosen)saveLink(chosen)};
+ if($('#linkRemoveStudent'))$('#linkRemoveStudent').onclick=()=>saveLink(null);
+ if($('#linkAddStudent'))$('#linkAddStudent').onclick=()=>{
+  if(!busy&&confirm('Create a student and link this account? Verify the owner first.'))openStudent({name:row.dataset.fullName||row.dataset.login,phone:linkPhone(phone.value).length===10?linkPhone(phone.value):''},{id,username:row.dataset.login})
+ };
+ search(true);
 }
 async function manageFeeQR(){
  try{
@@ -2305,13 +2361,13 @@ function personalDashboard(data){
  <div><small>MY PROFILE</small><h2>${esc(p.name)}</h2><span>@${esc(p.username)}</span></div>
  <button class="tinyQR" id="expandProfileQR" type="button" aria-label="Enlarge profile QR">${profileQR(p.key)}<b>Profile QR</b></button></div>
  <div class="studentMeta">${data.linked?esc(s.batch||'Student')+' · '+esc(s.status||'Linked'):'Awaiting student link'} · Joined ${esc(bsDate(new Date(p.joined).toLocaleDateString('en-CA',{timeZone:'Asia/Kathmandu'})))}</div>
- <div class="studentTools"><label>Change photo<input hidden type="file" id="portraitUpload" accept="image/jpeg,image/png,image/webp"></label>${p.photo?'<button id="removePortrait">Remove photo</button>':''}</div><small id="portraitMessage" role="status"></small></article>
+ <div class="studentTools">${p.officialPhoto?'<small>Student photo · Managed by the institute</small>':`<label>Change photo<input hidden type="file" id="portraitUpload" accept="image/jpeg,image/png,image/webp"></label>${p.photo?'<button id="removePortrait">Remove photo</button>':''}`}</div><small id="portraitMessage" role="status"></small></article>
  <dialog id="qrDialog"><h3>Profile QR</h3><div>${profileQR(p.key)}</div><b>${esc(p.name)}</b><p>Show this to the institute for account lookup. This QR is not for payments.</p><button class="btn" onclick="this.closest('dialog').close()">Close</button></dialog>
  ${data.studentCard?`<div id="myStudentID">${studentCardHTML(data.studentCard)}</div>`:""}
  <div class="stats" id="myStats">${stat('Outstanding',s?money(due):'—','wallet')}${stat('Paid',s?money(s.paid):'—','card')}${stat('Attendance',marks.length?present+' / '+marks.length:'—','calendar','Present or late')}</div>
  <div id="studentOverview">${attendanceSelfMount()}<article>${data.linked?`<h3>${due?'Fee summary':'All fees paid'}</h3><p>${money(s.paid)} paid of ${money(Math.max(0,Math.round((s.fee-s.discount)*100)/100))}</p><progress value="${Math.min(s.paid,Math.max(1,s.fee-s.discount))}" max="${Math.max(1,s.fee-s.discount)}"></progress>${data.history.some(h=>h.status==='Pending')?'<p>Payment awaiting approval</p>':''}<button class="btn" data-panel="fees">${due?'View fees & payment':'View payments'}</button>`:'<h3>Student record pending</h3><p>Share your profile QR with the institute to link your student record.</p>'}</article></div>
  <article id="personalEvents"><div class="faTop"><h3>Recent activity</h3><button class="btn light small" data-panel="activity">View all</button></div>
- <select aria-label="Filter activity" id="personalFilter"><option value="">All activity</option><option>Payments</option><option>Attendance</option><option>Account</option><option>Views</option></select>
+ <select aria-label="Filter activity" id="personalFilter"><option value="">All activity</option><option>Academic</option><option>Payments</option><option>Attendance</option><option>Account</option><option>Views</option></select>
  <div id="personalList"></div><button class="btn light small" id="olderEvents">Show more</button><p>Page views cover the last 30 days. See Login History for sign-ins.</p></article>`
 }
 function wireDashboard(data){
@@ -2335,7 +2391,7 @@ function wireDashboard(data){
  try{const photo=file?await resizePhoto(file):null;await request('PUT',{photo},'/my-profile/photo');await showFees()}
  catch{msg.textContent='Photo could not be saved. Try a JPG, PNG or WebP up to 15 MB.'}
  }
- $('#portraitUpload').onchange=e=>{if(e.target.files.length)photo(e.target.files[0])};
+ if($('#portraitUpload'))$('#portraitUpload').onchange=e=>{if(e.target.files.length)photo(e.target.files[0])};
  if($('#removePortrait'))$('#removePortrait').onclick=()=>{if(confirm('Remove your profile photo?'))photo(null)};
  const active=page==='myfees'?'fees':page==='myactivity'?'activity':'overview';
  select(active,personalCategory);personalCategory='';
@@ -2401,7 +2457,7 @@ async function showFees(data){
  data=data||await request('GET',undefined,'/my-fees');
  if(!ready||currentUser?.role!=='user'||!root?.isConnected)return;
  root.innerHTML=data.profile?personalDashboard(data)+'<div id="studentFeesPane" hidden>'+feeScreen(data)+'</div>':feeScreen(data);
- if(data.profile){wireDashboard(data);if(page==='overview')refreshOwnAttendance()}
+ if(data.profile){applyUser(data.profile.name);const subtitle=$('#view .welcome .muted');if(subtitle)subtitle.textContent=data.profile.name+' · @'+data.profile.username;wireDashboard(data);if(page==='overview')refreshOwnAttendance()}
  root.querySelectorAll('article').forEach(el=>el.classList.add('panel'));
  const f=$('#feeSubmit');if(!f)return;
  const getProof=data.paymentProof?attachProof(f):()=>null;
@@ -2436,7 +2492,7 @@ function userAccessRow(u){
  const allowed=['user','staff','teacher','md','admin',...(elevated?['super_admin']:[])];
  const state=u.role==='user'?(u.studentId?'Active':'Pending'):u.enabled?'Active':'Disabled';
  return `<div class="udRow" data-login="${esc(u.username)}" data-full-name="${esc(u.name||"")}" data-person="${esc((u.name||'')+' '+(u.loginId||''))}" data-role="${esc(u.role)}" data-state="${state}">
- <div class="udIdentity"><b>${esc(u.username.slice(0,2).toUpperCase())}</b><div><strong>${u.name?esc(u.name)+' · ':''}${esc(u.username)}${self?' (you)':''}</strong><br><small>${u.loginId?'ID: '+esc(u.loginId)+' · ':''}${u.codeVerified?'Institute code verified · ':''}${roles[u.role]} · <span class="ud${state}">${state}</span></small>${u.role==='staff'&&u.permissions?'<br><button class="btn light small" data-uid="'+esc(u.id)+'" data-rules="'+esc(JSON.stringify(u.permissions))+'" onclick="customPermissions(this)">Permissions</button>':''}${u.role==='user'?'<br><button class="btn light small" data-uid="'+esc(u.id)+'" data-student="'+esc(u.studentId||'')+'" onclick="feeLink(this)">'+(u.studentId?'Linked student #'+esc(u.studentId):'Link student')+'</button>':''}</div></div>
+ <div class="udIdentity"><b>${esc((u.name||u.username).slice(0,2).toUpperCase())}</b><div><strong>${u.name?esc(u.name)+' · ':''}${esc(u.username)}${self?' (you)':''}</strong><br><small>${u.loginId?'ID: '+esc(u.loginId)+' · ':''}${u.codeVerified?'Institute code verified · ':''}${roles[u.role]} · <span class="ud${state}">${state}</span></small>${u.role==='staff'&&u.permissions?'<br><button class="btn light small" data-uid="'+esc(u.id)+'" data-rules="'+esc(JSON.stringify(u.permissions))+'" onclick="customPermissions(this)">Permissions</button>':''}${u.role==='user'?'<br><button class="btn light small" data-uid="'+esc(u.id)+'" data-student="'+esc(u.studentId||'')+'" onclick="feeLink(this)">'+(u.studentId?'Linked '+esc(studentCode({id:u.studentId})):'Link student')+'</button>':''}</div></div>
  ${locked?`<small>${self?'Your account':'Super Admin manages this account'}</small>`:
  `<select aria-label="Role for ${esc(u.username)}" onchange="updateAllow(this)">${allowed.map(r=>`<option value="${r}" ${r===u.role?'selected':''}>${roles[r]}</option>`).join('')}</select>
  <label><input type="checkbox" ${u.enabled?'checked':''} ${['user','admin','super_admin'].includes(u.role)?'disabled':''}> Team login</label>
@@ -2826,7 +2882,7 @@ async function loadAccess(offset=0){
  }catch{if(root.isConnected)root.textContent='Access service unavailable. Check the Caregiver API version and admin session.'}
 }
 
-function applyUser(){const name=currentUser?.username||'Account',role=roles[currentUser?.role]||'Account';for(const id of ['#profileName','#topName'])$(id).textContent=name;for(const id of ['#profileRole','#topRole'])$(id).textContent=role;for(const id of ['#profileAvatar','#topAvatar'])$(id).textContent=name.slice(0,2).toUpperCase();}
+function applyUser(displayName){const name=displayName||currentUser?.username||'Account',role=roles[currentUser?.role]||'Account';for(const id of ['#profileName','#topName'])$(id).textContent=name;for(const id of ['#profileRole','#topRole'])$(id).textContent=role;for(const id of ['#profileAvatar','#topAvatar'])$(id).textContent=name.slice(0,2).toUpperCase();}
 function authError(err,fallback){if(err.status===429)return 'Too many attempts. Please wait and try again.';if([400,401,403,409].includes(err.status))return err.message;return fallback;}
 async function createAccount(e){e.preventDefault();if(authBusy)return;const username=$('#signupId').value.trim(),password=$('#signupPassword').value,name=$('#signupName').value.trim(),confirmPassword=$('#confirmPassword').value;if(!name)return authMessage('Enter your full name.');
 if(password!==$('#confirmPassword').value){authMessage('Passwords do not match.');return;}
