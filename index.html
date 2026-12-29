@@ -296,7 +296,7 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 <div class="nav-label">SYSTEM</div><button data-page="approvals"><span class="ico">✓</span>Approvals <b id="approvalCount"></b></button><button data-page="access"><span class="ico">⚙</span>Users</button><button data-page="teamhistory"><span class="ico"></span>Staff activity</button><button data-page="logins"><span class="ico"></span>Login History</button><button data-page="settings"><span class="ico">⚙</span>Settings</button></nav>
 <div class="sidebar-bottom"><b id="instituteName">Pokhara Technical Training &amp; Study Center</b><small id="instituteLocation">Pokhara, Nepal</small></div><div class="profile"><div class="avatar" id="profileAvatar">A</div><div class="profile-text"><b id="profileName">Account</b><small id="profileRole">Staff</small></div></div><div class="sidebar-actions"><button type="button" class="btn ghost small" id="recoveryButton">Export recovery data</button><button type="button" class="btn ghost small" id="logoutButton">Log out</button></div></aside>
 <button class="mobile-shade" id="mobileShade" aria-label="Close navigation"></button>
-<main class="main"><header class="topbar"><div class="topbar-left"><button class="mobile-menu" id="menu" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"></button><div class="topbar-title"><div class="system-title">Pokhara Technical Training &amp; Study Center</div><h2 id="pageTitle">Students</h2><p id="pageSub"></p></div></div><div class="topright"><button class="global-search" id="globalSearch" onclick="openGlobalSearch()" aria-label="Search students"></button><span class="pill"><span id="dateIcon"></span><span id="today"></span></span><div class="top-admin"><div class="avatar" id="topAvatar">A</div><span><b id="topName">Account</b><small id="topRole">Staff</small></span></div></div></header><section class="content" id="view"></section></main></div>
+<main class="main"><header class="topbar"><div class="topbar-left"><button class="mobile-menu" id="menu" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"></button><div class="topbar-title"><div class="system-title">Pokhara Technical Training &amp; Study Center</div><h2 id="pageTitle">Students</h2><p id="pageSub"></p></div></div><div class="topright"><button class="global-search" id="globalSearch" onclick="openGlobalSearch()" aria-label="Search students"></button><span class="pill"><span id="dateIcon"></span><span id="today"></span></span><div class="top-admin"><div class="avatar" id="topAvatar">A</div><span><b id="topName">Account</b><small id="topRole">Staff</small></span></div></div></header><div id="approvalBanner" role="status" hidden style="margin:12px 20px 0;padding:12px 15px;border:1px solid #f5cf80;border-radius:10px;background:#fff5db;color:#854d0e;font-weight:600"></div><section class="content" id="view"></section></main></div>
 <div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h3 id="modalTitle">Add record</h3><button class="btn ghost small close-icon" id="closeModal" aria-label="Close dialog"></button></div><div id="modalBody"></div></div></div><div class="toast" id="toast" role="status" hidden></div>
 <style>.bsPicker{display:inline-flex;gap:3px;align-items:center;flex-wrap:wrap;max-width:100%}.bsPicker select{font:inherit;font-size:14px;min-width:0!important;width:auto!important;padding:6px 3px!important;min-height:36px;border:1px solid #c9d7e7;border-radius:7px;color:#123f74;background:white}.crPicker label{flex-wrap:wrap;justify-content:center}@media print{.bsPicker{display:none}}</style><style>
 .feeGrid{overflow:auto;max-height:65vh;max-width:100%;border:1px solid #ccd7df;border-radius:8px;background:white;isolation:isolate}
@@ -428,10 +428,13 @@ function restoreMethods(data){
  }
  return data
 }
-function save(){if(!ready||failed)throw Error('Backend unavailable');completeBatches();db.settings??={};db.settings.paymentMethods=Object.fromEntries(db.transactions.filter(t=>t.method&&t.account==='Bank').map(t=>[String(t.id),t.method]));const snapshot=JSON.parse(JSON.stringify(db));pending=pending.then(async()=>{if(failed)return;try{const result=await request('PUT',{data:snapshot,revision});revision=result.revision;smartStamp=Date.now();}catch(e){failed=true;alert('Server save failed. Changes are not confirmed. Keep this tab open and export recovery data using the button at the top.');}});}
+function save(){if(!ready||failed)throw Error('Backend unavailable');completeBatches();db.settings??={};db.settings.paymentMethods=Object.fromEntries(db.transactions.filter(t=>t.method&&t.account==='Bank').map(t=>[String(t.id),t.method]));const snapshot=JSON.parse(JSON.stringify(db));pending=pending.then(async()=>{if(failed)return;try{const result=await request('PUT',{data:snapshot,revision});revision=result.revision;smartStamp=Date.now();if(currentUser?.role==='admin'){setDraftInfo(result);refreshRequestCount();}}catch(e){failed=true;alert('Save failed: '+e.message+' Keep this tab open and export recovery data using the button at the top.');}});}
 function authMessage(message,error=true){const el=$('#loginMessage');el.textContent=message;el.hidden=!message;el.classList.toggle('error',error);}
 function setAuthMode(mode){if(authBusy)return;authMode=mode;const signup=mode==='signup';$('#loginForm').hidden=signup;$('#signupForm').hidden=!signup;$('#loginTitle').textContent=signup?'Create your account':'Welcome back';$('#loginDescription').textContent=signup?'Create a student account to view your fees.':'Sign in to access the student management system.';$('#switchPrompt').textContent=signup?'Already have an account?':"Don't have an account?";$('#switchAuth').textContent=signup?'Sign in':'Create account';authMessage('');$('#loginPassword').value='';$('#signupPassword').value='';$('#confirmPassword').value='';$('#signupCode').value='';$('#signupAlias').value='';$('#signupForm details').open=false;(signup?$('#signupName'):$('#loginId')).focus();}
-let reviewEnabled=false;
+let reviewEnabled=false,adminWorkflowEnabled=false,pendingDraft=false,draftStale=false;
+function showDraftBanner(){const el=$('#approvalBanner');el.hidden=currentUser?.role!=='admin'||!pendingDraft;el.textContent=draftStale?'Pending draft: approved records changed. Ask Super Admin to reject this draft and submit again.':'Pending Super Admin approval · Your balances include provisional changes. Official balances and receipts update only after approval.';}
+function setDraftInfo(result){pendingDraft=result.pendingDraft===true;draftStale=result.draftStale===true;showDraftBanner();}
+function pendingToast(result,message){toast(result?.pendingApproval?'Submitted to Super Admin for approval.':message);refreshRequestCount();}
 async function supportsReviews(optional=false){
  try{
  const response=await fetch(new URL('/health',API),{cache:'no-store',signal:AbortSignal.timeout(5000)});
@@ -483,7 +486,7 @@ function feeLink(button){
   e.preventDefault();const f=e.target,v=f.elements.student;
   if(!confirm(row.dataset.login+' → '+v.selectedOptions[0].textContent+'? Changing a link rejects pending student submissions for the old link.'))return;
   f.querySelector('button').disabled=true;
-  try{await request('PUT',{student:v.value?Number(v.value):null},'/fee-links/'+id);closeModal();toast('Link saved.');await loadAccounts()}
+  try{const result=await request('PUT',{student:v.value?Number(v.value):null},'/fee-links/'+id);closeModal();pendingToast(result,'Link saved.');await loadAccounts()}
   catch(err){toast(authError(err,'Could not save link.'),true)}finally{f.querySelector('button').disabled=false}
  }
 }
@@ -496,7 +499,7 @@ async function manageFeeQR(){
  <button class="btn">Save QR</button> ${qr?'<button type="button" id="qrRemove" class="btn light">Remove QR</button>':''}</form>`);
  const saveQR=async body=>{
   if(!confirm(body.image?'Publish this verified payment QR to linked students?':'Remove the payment QR?'))return;
-  try{await request('PUT',body,'/fee-qr');closeModal();toast('QR updated.')}catch{toast('QR update failed.',true)}
+  try{const result=await request('PUT',body,'/fee-qr');closeModal();pendingToast(result,'QR updated.')}catch{toast('QR update failed.',true)}
  };
  if(qr)$('#qrRemove').onclick=()=>saveQR({image:null});
  $('#qrManage').onsubmit=async e=>{
@@ -2028,6 +2031,13 @@ function celebrateLogin(){
 function trackPersonal(page){
  if(currentUser?.role==='user')request('POST',{page},'/my-profile/activity').catch(()=>{})
 }
+function linkedIdentityCard(data){
+ if(!data.linked||!data.identity)return '';
+ const s=data.identity,joined=s.admissionDate?bsDate(s.admissionDate):'Not recorded';
+ const photo=s.photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(s.photo)?s.photo:null;
+ const fields=[['Student ID',studentCode(s)],['Batch',s.batch],['Admission date',joined],['Status',s.status],['Phone',s.phone],['Email',s.email],['Address',s.address],['Guardian',s.guardian],['Gender',s.gender]];
+ return '<article class="officialStudentID"><div style="background:#0b3474;color:white;border-radius:12px 12px 0 0;padding:16px;display:flex;gap:12px;align-items:center"><img src="./institute-logo.webp" width="46" height="46" style="object-fit:contain;background:white;border-radius:8px" alt="Institute logo"><div><b style="font-size:14px">Pokhara Technical Training &amp; Study Center</b><br><small>STUDENT IDENTITY CARD</small></div></div><div style="padding:17px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="width:86px;height:103px;display:grid;place-items:center;background:#dce9f6;border-radius:8px;overflow:hidden;color:#0b3474;font-size:26px;font-weight:bold">'+(photo?'<img alt="Official student photo" src="'+esc(photo)+'" style="width:100%;height:100%;object-fit:cover">':esc(s.name.slice(0,2).toUpperCase()))+'</div><div style="min-width:140px;flex:1"><h2 style="margin:0 0 6px;color:#0b3474">'+esc(s.name)+'</h2><b style="color:#0e4ea8">'+esc(studentCode(s))+'</b><br><span class="status">'+esc(s.status||'Student')+'</span></div></div><div style="padding:0 17px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px">'+fields.map(([k,v])=>'<div style="min-width:0"><small class="muted">'+esc(k)+'</small><br><b style="overflow-wrap:anywhere">'+esc(v||'Not recorded')+'</b></div>').join('')+'</div><div style="background:#e8f3ee;border-radius:0 0 12px 12px;padding:11px 16px;color:#146b42;font-weight:600">Institute record · Verified linked student</div></article>';
+}
 function personalDashboard(data){
  const p=data.profile,events=p.activity,marks=events.filter(e=>e.kind==='Attendance'),present=marks.filter(e=>e.title!=='Absent').length;
  const s=data.student,due=s?Math.max(0,Math.round((s.fee-s.discount-s.paid)*100)/100):0;
@@ -2037,6 +2047,7 @@ function personalDashboard(data){
  <div class="studentMeta">${data.linked?esc(s.batch||'Student')+' · '+esc(s.status||'Linked'):'Awaiting student link'} · Joined ${esc(bsDate(new Date(p.joined).toLocaleDateString('en-CA',{timeZone:'Asia/Kathmandu'})))}</div>
  <div class="studentTools"><label>Change photo<input hidden type="file" id="portraitUpload" accept="image/jpeg,image/png,image/webp"></label>${p.photo?'<button id="removePortrait">Remove photo</button>':''}</div><small id="portraitMessage" role="status"></small></article>
  <dialog id="qrDialog"><h3>Profile QR</h3><div>${profileQR(p.key)}</div><b>${esc(p.name)}</b><p>Show this to the institute for account lookup. This QR is not for payments.</p><button class="btn" onclick="this.closest('dialog').close()">Close</button></dialog>
+ ${linkedIdentityCard(data)}
  <div class="stats" id="myStats">${stat('Outstanding',s?money(due):'—','wallet')}${stat('Paid',s?money(s.paid):'—','card')}${stat('Attendance',marks.length?present+' / '+marks.length:'—','calendar','Present or late')}</div>
  <div id="studentOverview"><article>${data.linked?`<h3>${due?'Fee summary':'All fees paid'}</h3><p>${money(s.paid)} paid of ${money(Math.max(0,Math.round((s.fee-s.discount)*100)/100))}</p><progress value="${Math.min(s.paid,Math.max(1,s.fee-s.discount))}" max="${Math.max(1,s.fee-s.discount)}"></progress>${data.history.some(h=>h.status==='Pending')?'<p>Payment awaiting approval</p>':''}<button class="btn" data-panel="fees">${due?'View fees & payment':'View payments'}</button>`:'<h3>Student record pending</h3><p>Share your profile QR with the institute to link your student record.</p>'}</article></div>
  <article id="personalEvents"><div class="faTop"><h3>Recent activity</h3><button class="btn light small" data-panel="activity">View all</button></div>
@@ -2068,7 +2079,7 @@ function wireDashboard(data){
  if($('#removePortrait'))$('#removePortrait').onclick=()=>{if(confirm('Remove your profile photo?'))photo(null)};
  const active=page==='myfees'?'fees':page==='myactivity'?'activity':'overview';
  select(active,personalCategory);personalCategory='';
- root.querySelector('.studentCard').hidden=active!=='overview';$('#myStats').hidden=active==='activity';
+ root.querySelector('.studentCard').hidden=active!=='overview';const identity=root.querySelector('.officialStudentID');if(identity)identity.hidden=active!=='overview';$('#myStats').hidden=active==='activity';
  trackPersonal({overview:'My profile',fees:'My fees',activity:'My activity'}[active])
 }
 function feeScreen(data){
@@ -2161,14 +2172,14 @@ function renderPersonal(){
  const data=initialPersonal;initialPersonal=null;showFees(data)
 }
 function userAccessRow(u){
- const self=String(currentUser.id)===String(u.id),elevated=currentUser.role==='super_admin',locked=self||(!elevated&&['super_admin','admin'].includes(u.role));
- const allowed=['user','staff','teacher','md',...(elevated?['admin','super_admin']:[])];
- const state=u.role==='user'?(u.studentId?'Active':'Pending'):u.enabled?'Active':'Disabled';
- return `<div class="udRow" data-login="${esc(u.username)}" data-person="${esc((u.name||'')+' '+(u.loginId||''))}" data-role="${esc(u.role)}" data-state="${state}">
+ const self=String(currentUser.id)===String(u.id),elevated=currentUser.role==='super_admin',locked=self||!elevated||u.role==='super_admin';
+ const allowed=['user','staff','teacher','md','admin'];
+ const state=u.role==='user'?(u.accountActive===false?'Disabled':'Active'):u.enabled?'Active':'Disabled';
+ return `<div class="udRow" data-login="${esc(u.username)}" data-person="${esc((u.name||'')+' '+(u.loginId||''))}" data-role="${esc(u.role)}" data-state="${state}" data-unlinked="${u.role==='user'&&!u.studentId?'yes':'no'}">
  <div class="udIdentity"><b>${esc(u.username.slice(0,2).toUpperCase())}</b><div><strong>${u.name?esc(u.name)+' · ':''}${esc(u.username)}${self?' (you)':''}</strong><br><small>${u.loginId?'ID: '+esc(u.loginId)+' · ':''}${u.codeVerified?'Institute code verified · ':''}${roles[u.role]} · <span class="ud${state}">${state}</span></small>${u.role==='staff'&&u.permissions?'<br><button class="btn light small" data-uid="'+esc(u.id)+'" data-rules="'+esc(JSON.stringify(u.permissions))+'" onclick="customPermissions(this)">Permissions</button>':''}${u.role==='user'?'<br><button class="btn light small" data-uid="'+esc(u.id)+'" data-student="'+esc(u.studentId||'')+'" onclick="feeLink(this)">'+(u.studentId?'Linked student #'+esc(u.studentId):'Link student')+'</button>':''}</div></div>
- ${locked?`<small>${self?'Your account':'Super Admin manages this account'}</small>`:
- `<select aria-label="Role for ${esc(u.username)}" onchange="updateAllow(this)">${allowed.map(r=>`<option value="${r}" ${r===u.role?'selected':''}>${roles[r]}</option>`).join('')}</select>
- <label><input type="checkbox" ${u.enabled?'checked':''} ${['user','admin','super_admin'].includes(u.role)?'disabled':''}> Team login</label>
+ ${locked?`<small>${u.role==='super_admin'?'Protected Super Admin':self?'Your account':'Super Admin manages roles'}</small>`:
+ `<select aria-label="Role for ${esc(u.username)}">${allowed.map(r=>`<option value="${r}" ${r===u.role?'selected':''}>${roles[r]}</option>`).join('')}</select>
+ 
  <button class="btn small" data-uid="${esc(u.id)}" onclick="saveAccess(this)">Save role</button>`}</div>`
 }
 function filterAccounts(){
@@ -2176,7 +2187,7 @@ function filterAccounts(){
  let count=0;
  document.querySelectorAll('#roleList .udRow').forEach(el=>{
  const d=el.dataset;
- el.hidden=!!((role&&d.role!==role)||(state==='Admins'?!['super_admin','admin'].includes(d.role):state&&state!==d.state)||!(d.login+' '+d.person).toLowerCase().includes(q));
+ el.hidden=!!((role&&d.role!==role)||(state==='Admins'?!['super_admin','admin'].includes(d.role):state==='Unlinked'?d.unlinked!=='yes':state&&state!==d.state)||!(d.login+' '+d.person).toLowerCase().includes(q));
  if(!el.hidden)count++
  });
  $('#udShown').textContent=count?count+' accounts shown':'No matching accounts';
@@ -2196,7 +2207,7 @@ async function loadAccounts(name=''){
  const {users,accessVersion}=await request('GET',undefined,'/users');
  if(!root.isConnected||root.dataset.seq!==seq)return;
  if(accessVersion!==3)throw Error();
- const counts=[['All users','',users.length],['Admins','Admins',users.filter(u=>['admin','super_admin'].includes(u.role)).length],['Active','Active',users.filter(u=>u.enabled||u.studentId).length],['Pending','Pending',users.filter(u=>u.role==='user'&&!u.studentId).length]];
+ const counts=[['All users','',users.length],['Admins','Admins',users.filter(u=>['admin','super_admin'].includes(u.role)).length],['Active','Active',users.filter(u=>u.enabled||u.role==='user'&&u.accountActive!==false).length],['Unlinked students','Unlinked',users.filter(u=>u.role==='user'&&!u.studentId).length]];
  $('#udCounts').innerHTML=counts.map(([label,state,total])=>'<button data-filter="'+state+'" onclick="selectAccounts(this.dataset.filter)">'+label+' <b>'+total+'</b></button>').join('');
  root.innerHTML=users.map(userAccessRow).join('');
  const key=profileLookup();
@@ -2218,7 +2229,7 @@ function accountPanel(){
 
  <div class="udTools"><input id="udSearch" type="search" aria-label="Search name or username" placeholder="Search name or username" oninput="filterAccounts()">
  <select id="udRole" aria-label="Filter role" onchange="filterAccounts()"><option value="">All roles</option>${Object.entries(roles).map(([v,label])=>`<option value="${v}">${label}</option>`).join('')}</select>
- <select id="udState" aria-label="Filter status" onchange="filterAccounts()"><option value="">All statuses</option><option value="Admins">All admins</option><option>Active</option><option>Pending</option><option>Disabled</option></select>
+ <select id="udState" aria-label="Filter status" onchange="filterAccounts()"><option value="">All statuses</option><option value="Admins">All admins</option><option>Active</option><option value="Unlinked">Unlinked students</option><option>Disabled</option></select>
  ${btn('Reset','selectAccounts()','light small')}</div><small id="udShown" aria-live="polite"></small><div id="roleList">Loading…</div></section>`
 }
 function updateAllow(sel){
@@ -2262,15 +2273,40 @@ function approvalText(r){
  const key=r.kind.toLowerCase(),show=x=>key==='fee'?money(x):esc(x);
  return (o?show(o[key])+' → ':'')+show(p[key])
 }
+
+function adminSummary(details){
+ const value=(x,k)=>x==null?'—':typeof x==='object'?JSON.stringify(x):k==='amount'||k==='feeTotal'||k==='discount'?money(x):String(x);
+ return details.map(d=>{
+  const before=d.before||{},after=d.after||{};
+  const rows=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(k=>before[k]!==after[k]).map(k=>'<div style="overflow-wrap:anywhere"><b>'+esc(k)+':</b> '+esc(value(before[k],k))+' → '+esc(value(after[k],k))+'</div>').join('');
+  return '<div style="padding:8px 0;border-bottom:1px solid #e2e8f0"><b>'+esc(d.section)+' · '+esc(d.action)+' · '+esc(d.id||'')+'</b>'+rows+'</div>';
+ }).join('')||'<p>No differences from approved records.</p>';
+}
+function renderAdminApprovals(root,result){
+ root.innerHTML='<div class="panel-head"><div><h3>Super Admin approvals</h3><p>'+result.count+' pending · Accounting draft changes are reviewed together.</p></div></div>'+
+ (result.items.map(r=>'<div class="faRow" style="align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>'+esc(r.kind==='State'?'Accounting & institute changes':r.kind)+' #'+esc(r.id)+'</b><p>'+esc(r.author)+' · '+esc(nepalTime(r.updated))+'</p><details '+(r.status==='Pending'?'open':'')+'><summary>'+r.summary.length+' change(s)</summary>'+adminSummary(r.summary)+'</details>'+(r.dependency?'<p>Related draft #'+esc(r.dependency)+'</p>':'')+(r.reason?'<p>Reason: '+esc(r.reason)+'</p>':'')+'</div><div style="display:grid;gap:8px"><b class="status">'+esc(r.status)+'</b>'+(r.reviewer?'<small>'+esc(r.reviewer)+'</small>':'')+(currentUser.role==='super_admin'&&r.status==='Pending'?'<button class="btn small" data-id="'+esc(r.id)+'" data-version="'+esc(r.version)+'" onclick="decideAdminChange(this,true)">Approve</button><button class="btn small" style="background:#be3442" data-id="'+esc(r.id)+'" data-version="'+esc(r.version)+'" onclick="decideAdminChange(this,false)">Reject</button>':'')+'</div></div>').join('')||'<p>No Admin change requests.</p>');
+}
+async function decideAdminChange(button,approve){
+ if(currentUser?.role!=='super_admin')return;
+ const reason=approve?'':prompt('Reason for rejection')?.trim();
+ if(!approve&&!reason)return;
+ if(!confirm(approve?'Apply these changes to the official institute records?':'Reject these changes?'))return;
+ button.disabled=true;
+ try{await request('PUT',{decision:approve?'Approved':'Rejected',reason,version:button.dataset.version},'/admin-changes/'+button.dataset.id);toast(approve?'Approved. Official records updated.':'Rejected. Official records unchanged.');location.reload();}
+ catch(e){toast(e.message,true);await loadApprovals();}
+ finally{button.disabled=false;}
+}
+
 async function loadApprovals(){
  const root=$('#approvalList');
  try{
-  const {items}=await request('GET',undefined,'/approvals');
+  const [{items},adminChanges]=await Promise.all([request('GET',undefined,'/approvals'),adminWorkflowEnabled&&isPortalAdmin()?request('GET',undefined,'/admin-changes'):Promise.resolve({items:[],count:0})]);
   if(!root.isConnected)return;
+  const adminRoot=$('#adminApprovalList');if(adminRoot)renderAdminApprovals(adminRoot,adminChanges);
   const count=items.filter(r=>r.status==='Pending').length;
-  $('#approvalCount').textContent=count||'';
+  $('#approvalCount').textContent=(count+adminChanges.count)||'';
   root.innerHTML=`<h3>${count} pending</h3>`+items.map(r=>`<div class="faRow"><div><b>${esc(r.name)} · ${esc(r.kind)} · #${esc(r.id)}</b><p>${approvalText(r)}</p>${r.reason?'<p>Reason: '+esc(r.reason)+'</p>':''}${r.hasProof&&isPortalAdmin()?`<button class="btn light small" onclick="viewPaymentProof('${esc(r.id)}')">View screenshot</button><br>`:''}<small>${esc(r.author)} · ${nepalTime(r.created)}</small></div><div><b>${esc(r.status)}</b> ${r.reviewer?esc(r.reviewer)+' · '+nepalTime(r.reviewed):''}
-  ${r.status==='Pending'&&isPortalAdmin()?`<button class="btn small" onclick="reviewChange(this,'${esc(r.id)}','Approved')">Approve</button><button class="btn small" style="background:#be3442" onclick="reviewChange(this,'${esc(r.id)}','Rejected')">Reject</button>`:''}</div></div>`).join('')
+  ${r.status==='Pending'&&isPortalAdmin()?`<button class="btn small" onclick="reviewChange(this,'${esc(r.id)}','Approved')">${currentUser.role==='admin'?'Request approval':'Approve'}</button><button class="btn small" style="background:#be3442" onclick="reviewChange(this,'${esc(r.id)}','Rejected')">${currentUser.role==='admin'?'Request rejection':'Reject'}</button>`:''}</div></div>`).join('')
  }catch{root.textContent='Could not load approvals. Verify the server update and refresh.'}
 }
 async function reviewChange(button,id,decision){
@@ -2281,7 +2317,8 @@ async function reviewChange(button,id,decision){
  try{
   await pending;
   if(failed)throw Error('Save failed');
-  await request('PUT',{decision,reason},'/approvals/'+id);
+  const result=await request('PUT',{decision,reason},'/approvals/'+id);
+  if(result.pendingApproval){pendingToast(result,'');await loadApprovals();return;}
   if(decision==='Approved'){location.reload();return}
   toast('Request rejected.');await loadApprovals()
  }catch(e){toast(authError(e,'Could not confirm. Refresh before retrying.'),true);await loadApprovals()}
@@ -2290,7 +2327,7 @@ async function reviewChange(button,id,decision){
 function refreshRequestCount(){
  const u=currentUser;
  if(!reviewEnabled||!ready||document.hidden||(!isPortalAdmin()&&u?.role!=='staff'))return;
- request('GET',undefined,'/approvals?count=1').then(({count})=>{if(currentUser===u)$('#approvalCount').textContent=count||''}).catch(()=>{})
+ Promise.all([request('GET',undefined,'/approvals?count=1'),adminWorkflowEnabled&&isPortalAdmin()?request('GET',undefined,'/admin-changes?count=1'):Promise.resolve({count:0})]).then(([staff,admin])=>{if(currentUser===u)$('#approvalCount').textContent=(staff.count+admin.count)||''}).catch(()=>{})
 }
 setInterval(refreshRequestCount,60000);
 
@@ -2359,7 +2396,7 @@ function customPermissions(button){
  $('#permissionForm').onsubmit=async e=>{
   e.preventDefault();const f=e.target;f.querySelector('button').disabled=true;
   const permissions=Object.fromEntries(Object.keys(labels).map(k=>[k,f.elements.namedItem(k).checked]));
-  try{await request('PUT',{permissions},'/users/'+button.dataset.uid+'/permissions');closeModal();toast('Permissions saved.');await loadAccounts()}
+  try{const result=await request('PUT',{permissions},'/users/'+button.dataset.uid+'/permissions');closeModal();pendingToast(result,'Permissions saved.');await loadAccounts()}
   catch{toast('Could not save permissions. Refresh and try again.',true)}finally{f.querySelector('button').disabled=false}
  }
 }
@@ -2533,13 +2570,13 @@ function networkInfo(s){
 }
 function accessView(){
  head('Users','Account management');
- return pageHeading('Users','Accounts & roles',btn('Payment QR','manageFeeQR()','light')+btn('Create account','createTeamUser()')+btn('Refresh','loadAccounts()','light'))+accountPanel()
+ return pageHeading('Users','Accounts & roles',btn('Payment QR','manageFeeQR()','light')+(currentUser.role==='super_admin'?btn('Create account','createTeamUser()'):'')+btn('Refresh','loadAccounts()','light'))+accountPanel()
 }
 async function saveAccess(button){
- const row=button.closest('.udRow'),role=row.querySelector('select').value,enabled=row.querySelector('input').checked;
- if(!confirm('Set '+row.dataset.login+' to '+roles[role]+' with team login '+(enabled?'enabled':'disabled')+'? This signs the account out.'))return;
+ if(currentUser?.role!=='super_admin')return;
+ const row=button.closest('.udRow'),role=row.querySelector('select').value,enabled=role!=='user';
  button.disabled=true;
- try{await request('PUT',{role,enabled},'/users/'+button.dataset.uid);toast('Access updated.');selectAccounts();await loadAccounts()}
+ try{await request('PUT',{role,enabled},'/users/'+button.dataset.uid);toast('Role updated. The account can sign in with its new permissions.');selectAccounts();await loadAccounts()}
  catch{toast('Unable to update access.',true)}finally{button.disabled=false}
 }
 async function loadAccess(offset=0){
@@ -2637,9 +2674,9 @@ async function resumeLogin(){
 }
 async function enterPortal(restoring){
 if(currentUser.role==='user')return enterFeePortal(restoring);
-if(!isPortalAdmin()&&!tracking){const e=new Error('Team access requires a Caregiver server update.');e.status=403;throw e}const result=await request('GET');if(!result?.data||!Number.isSafeInteger(result.revision)||!['students','batches','transactions','attendance'].every(k=>Array.isArray(result.data[k])))throw Error('Invalid server response');if(!isPortalAdmin()&&!result.limited){const error=new Error('Administrator approval requires the updated Caregiver API.');error.status=403;throw error}threeAccounts=result.daybookVersion===2;pettyManualFunding=result.pettyCashManualFunding===true;paymentCorrections=result.paymentCorrections===true;installmentSlots=result.installmentSlots===true;closingSMTP=!!result.closingMailReady;mailEnabled=!!result.mailEnabled;db=restoreMethods(result.data);revision=result.revision;failed=false;smartStamp=Date.now();smartError=false;
+if(!isPortalAdmin()&&!tracking){const e=new Error('Team access requires a Caregiver server update.');e.status=403;throw e}const result=await request('GET');if(!result?.data||!Number.isSafeInteger(result.revision)||!['students','batches','transactions','attendance'].every(k=>Array.isArray(result.data[k])))throw Error('Invalid server response');if(!isPortalAdmin()&&!result.limited){const error=new Error('Administrator approval requires the updated Caregiver API.');error.status=403;throw error}adminWorkflowEnabled=result.adminApprovalVersion===1;if(currentUser.role==='admin'&&!adminWorkflowEnabled)throw Error('Admin approval requires the updated backend.');setDraftInfo(result);threeAccounts=result.daybookVersion===2;pettyManualFunding=result.pettyCashManualFunding===true;paymentCorrections=result.paymentCorrections===true;installmentSlots=result.installmentSlots===true;closingSMTP=!!result.closingMailReady;mailEnabled=!!result.mailEnabled;db=restoreMethods(result.data);revision=result.revision;failed=false;smartStamp=Date.now();smartError=false;
 let old;try{old=JSON.parse(localStorage.getItem('caregiver-db'))}catch{}let importFailed=false;
-if(isPortalAdmin()&&revision===0&&old&&['students','transactions','attendance','batches'].every(k=>db[k].length===0)&&confirm('Import existing browser records? Only proceed if these are real institute records, not sample data.')){try{const imported=await request('PUT',{data:{...old,...(db.ledger?{ledger:[],enquiries:[]}:{})},revision});db=imported.data||{...db,...old};revision=imported.revision;}catch(err){importFailed=true;}}
+if(isPortalAdmin()&&revision===0&&old&&['students','transactions','attendance','batches'].every(k=>db[k].length===0)&&confirm('Import existing browser records? Only proceed if these are real institute records, not sample data.')){try{const imported=await request('PUT',{data:{...old,...(db.ledger?{ledger:[],enquiries:[]}:{})},revision});db=imported.data||{...db,...old};revision=imported.revision;setDraftInfo(imported);}catch(err){importFailed=true;}}
 if(!restoring){try{await persistSession()}catch{toast('Could not remember login on this device.',true)}}
 reviewEnabled=await supportsReviews();ready=true;checkExpiry();if(!ready)return;setupRole();if(!restoring)startActivity();else sendActivity('opened',{active:false});applyUser();applyInstitute();go(startPage());$('#app').hidden=false;$('#app').inert=false;$('#loginScreen').hidden=true;document.title='Pokhara Technical Training & Study Center · Dashboard';if(importFailed)toast('Import failed. Existing browser records have not been deleted.',true);
 }
@@ -2809,8 +2846,9 @@ function pinkBill(t,s,details=[]){
  <footer>Signature</footer></main>`;
  return '<iframe id="feeBill" title="Fee receipt" style="border:none;width:100%;aspect-ratio:148/210" srcdoc="'+esc(doc)+'"></iframe>';
 }
-function printFeeBill(){document.getElementById('feeBill').contentWindow.print()}
+function printFeeBill(){if(currentUser?.role==='admin'&&pendingDraft)return toast('Official receipts require Super Admin approval.',true);document.getElementById('feeBill').contentWindow.print()}
 function receipt(id){
+ if(currentUser?.role==='admin'&&pendingDraft)return toast('Pending Super Admin approval. Official receipts are available after approval.',true);
  const t=db.transactions.find(x=>x.id===id);if(!t)return;const s=db.students.find(x=>x.id===t.studentId);
  const rows=[['Receipt no.','PTTSC-'+id],['Date',t.date],...(s?[['Student',s.name],['Student ID',studentCode(s)],['Batch',s.batch]]:[]),['Account',paymentLabel(t)],['Category',t.category],['Description',t.desc]];
  if(t.receipt){
@@ -2856,7 +2894,7 @@ function openInstallment(studentId,paymentId=null,requestedSlot=null){
   let submitted=false;
   try{
    await pending;if(failed||revision!==version)throw Error('Records changed. Refresh before correcting.');
-   const result=await request('PUT',{amount:value,reason,revision},'/payments/'+t.id+'/correction');submitted=true;
+   const result=await request('PUT',{amount:value,reason,revision},'/payments/'+t.id+'/correction');if(result.pendingApproval){app.inert=false;body.inert=false;closeModal();pendingToast(result,'');go('approvals');return;}submitted=true;
    const fresh=await request('GET');if(!fresh?.data||!Number.isSafeInteger(fresh.revision)||fresh.revision<result.revision)throw Error('Refresh required');
    db=restoreMethods(fresh.data);revision=fresh.revision;smartStamp=Date.now();app.inert=false;body.inert=false;
    render();openInstallment(s.id,result.voided?null:t.id,ordinal);toast(result.voided?'Payment voided. Balances updated.':'Installment corrected. Balances updated.');
@@ -3186,7 +3224,7 @@ async function smartRefresh(manual=false){
  if(!allowed()||token!==sessionToken)return;
  const before=pending,rev=revision,latest=await request('GET');
  if(!allowed()||token!==sessionToken||before!==pending||revision!==rev)return;
- if(!latest.data||latest.limited||latest.revision<rev)throw Error();
+ if(!latest.data||latest.limited||(!pendingDraft&&latest.revision<rev))throw Error();setDraftInfo(latest);
  const change=latest.revision!==rev;
  smartStamp=Date.now();smartError=false;
  if(change){db=restoreMethods(latest.data);revision=latest.revision;applyInstitute()}
@@ -3270,6 +3308,7 @@ function deleteStudentDialog(id){
  await pending;
  if(failed||version!==revision)throw Error('Records changed. Reload before deleting.');
  const result=await request('POST',{revision:version,confirmId:id},'/students/'+id+'/delete');
+ if(result.pendingApproval){app.inert=false;closeModal();pendingToast(result,'');go('approvals');return;}
  if(result?.deleted!==id)throw Error('Deletion unconfirmed. Reload and check.');
  location.reload();
  }catch(e){
@@ -4128,7 +4167,7 @@ function render(){if(!ready)return;completeBatches();
  if(page==='analytics'&&canFinance()){$('#view').innerHTML=financeAnalytics();return}
  if(reviewEnabled&&page==='approvals'&&(isPortalAdmin()||['md','staff'].includes(currentUser.role))){
   head('Approvals','Student changes');
-  $('#view').innerHTML=pageHeading('Approvals',isPortalAdmin()?'Review staff and student requests. Verify bank references before approval.':currentUser.role==='md'?'Decision history · Read only':'Your requests and decisions',btn('Refresh','loadApprovals()','light'))+'<section class="panel" id="approvalList">Loading…</section>';
+  $('#view').innerHTML=pageHeading('Approvals',isPortalAdmin()?(currentUser.role==='super_admin'?'Review Admin changes and staff/student requests. Verify the details before approving.':'Review staff requests and send decisions to Super Admin.'):currentUser.role==='md'?'Decision history · Read only':'Your requests and decisions',btn('Refresh','loadApprovals()','light'))+(isPortalAdmin()&&adminWorkflowEnabled?'<section class="panel" id="adminApprovalList">Loading admin changes…</section>':'')+'<section class="panel" id="approvalList">Loading…</section>';
   loadApprovals();return
  }
  if(!isPortalAdmin()&&page==='students'){
@@ -4238,7 +4277,7 @@ try{
   submit.textContent='Uploading documents…';
   const kind=input.dataset.kind;
   const result=await request('PUT',{kind,photo:jpeg},'/students/'+id+'/documents?revision='+revision);
-  if(result?.[kind]!==jpeg)throw Error('unconfirmed');
+  if(!result.pendingApproval&&result?.[kind]!==jpeg)throw Error('unconfirmed');
   input.nextElementSibling.nextElementSibling.onclick();input.dataset.saved='yes';
  }
 }catch(err){
@@ -4307,6 +4346,7 @@ async function openDocs(id){
    status.textContent=kind?'Saving…':'Loading…';
    const docs=await request(kind?'PUT':'GET',kind?{kind,photo}:undefined,'/students/'+id+'/documents?revision='+revision);
    if(!panel.isConnected)return;
+   if(docs.pendingApproval){status.textContent='Document awaiting Super Admin approval.';pendingToast(docs,'');return;}
    if(kind)document.querySelectorAll('citizen-preview').forEach(el=>{if(el.dataset.id===String(id))el.showPhotos(docs)});
    list.replaceChildren();
    for(const [key,label] of [['citizenship_front','Citizenship · Front'],['citizenship_back','Citizenship · Back'],['other_document','Other document']]){
