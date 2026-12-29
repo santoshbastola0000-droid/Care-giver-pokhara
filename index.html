@@ -309,6 +309,25 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 .linkStudentPreview[hidden]{display:none}
 #linkSave:disabled{opacity:.5;cursor:not-allowed}
 </style>
+<style>
+.payment-request-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,180px);gap:12px;margin-bottom:16px}
+.payment-request-filters input,.payment-request-filters select{min-width:0;width:100%}
+.payment-request-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,140px) auto;gap:14px;border-top:1px solid #dbe4ee;padding:16px 0;align-items:center}
+.payment-request-details,.payment-request-price,.payment-request-actions{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere}
+.payment-request-details small,.payment-request-actions small{color:#64748b}
+.payment-request-price strong,.payment-review-amount{font-size:20px;color:#183458}
+.payment-status{border-radius:6px;padding:4px 8px;display:inline-block;width:max-content;max-width:100%;font-size:12px;font-weight:700}
+.payment-pending{background:#fff4dc;color:#955300}.payment-approved{background:#dcfce7;color:#166534}.payment-rejected{background:#fee2e2;color:#991b1b}
+.payment-reason{color:#a12727!important;font-size:12px}
+.payment-review{display:grid;grid-template-columns:1fr 1.2fr;gap:18px}
+.payment-review-details,.payment-review-proof{min-width:0;overflow-wrap:anywhere}
+.payment-review-proof{background:#f5f7fa;padding:12px;border-radius:10px}
+.payment-review-verify{display:grid;gap:10px;margin-top:14px}
+.payment-review-verify label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:8px}
+.payment-review-verify input[type=checkbox]{width:18px;height:18px;flex:none;margin-top:3px}
+.payment-review-verify small{color:#64748b}
+@media(max-width:620px){.payment-request-row{grid-template-columns:minmax(0,1fr) minmax(0,100px);gap:10px}.payment-request-actions{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.payment-review{grid-template-columns:minmax(0,1fr)}.payment-request-filters{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body><section id="certificateView" hidden aria-label="Student certificate verification"><div class="certificate-view-shell"><button class="btn light small" onclick="closeCertificateView()">← Back</button><h2>Student verification</h2><div class="certificate-view-body" role="status"></div></div></section><section class="login-screen" id="loginScreen" aria-labelledby="loginTitle"><div class="login-card">
 <div class="login-brand"><div class="logo" id="loginLogo" aria-hidden="true"><img src="./institute-logo.webp" alt="" width="60" height="60"></div><div><b>Pokhara Technical Training &amp; Study Center</b><small>Pokhara, Nepal</small></div></div>
@@ -334,7 +353,7 @@ table.due-list{width:100%;min-width:0;table-layout:fixed}
 <button data-page="overview"><span class="ico"></span>My profile</button><button data-page="myfees"><span class="ico"></span>My fees</button><button data-page="myactivity"><span class="ico"></span>My activity</button>
 
 <button data-page="batches"><span class="ico">▤</span>Batches</button><button class="active" data-page="students"><span class="ico">♙</span>Students</button><button data-page="attendance"><span class="ico">✓</span>Attendance</button>
-<div class="nav-label">FINANCE</div><button data-page="entries"><span class="ico"></span>Income &amp; Expenses</button><button data-page="daybook"><span class="ico">▣</span>Day Book</button><button data-page="stock"><span class="ico">▣</span>Stock</button><button data-page="fees"><span class="ico">▣</span>Student Fee Sheet</button><button data-page="analytics"><span class="ico">▥</span>Finance Analytics</button><button data-page="finance"><span class="ico">रु</span>Income & Expenses</button><button data-page="transactions"><span class="ico">⇄</span>Transactions</button><button data-page="reports"><span class="ico">▥</span>Reports</button>
+<div class="nav-label">FINANCE</div><button data-page="entries"><span class="ico"></span>Income &amp; Expenses</button><button data-page="daybook"><span class="ico">▣</span>Day Book</button><button data-page="stock"><span class="ico">▣</span>Stock</button><button data-page="fees"><span class="ico">▣</span>Student Fee Sheet</button><button data-page="paymentrequests"><span class="ico"></span>Payments <b id="paymentRequestCount"></b></button><button data-page="analytics"><span class="ico">▥</span>Finance Analytics</button><button data-page="finance"><span class="ico">रु</span>Income & Expenses</button><button data-page="transactions"><span class="ico">⇄</span>Transactions</button><button data-page="reports"><span class="ico">▥</span>Reports</button>
 <div class="nav-label">SYSTEM</div><button data-page="approvals"><span class="ico">✓</span>Approvals <b id="approvalCount"></b></button><button data-page="access"><span class="ico">⚙</span>Users</button><button data-page="teamhistory"><span class="ico"></span>Staff activity</button><button data-page="logins"><span class="ico"></span>Login History</button><button data-page="settings"><span class="ico">⚙</span>Settings</button></nav>
 <div class="sidebar-bottom"><b id="instituteName">Pokhara Technical Training &amp; Study Center</b><small id="instituteLocation">Pokhara, Nepal</small></div><div class="profile"><div class="avatar" id="profileAvatar">A</div><div class="profile-text"><b id="profileName">Account</b><small id="profileRole">Staff</small></div></div><div class="sidebar-actions"><button type="button" class="btn ghost small" id="recoveryButton">Export recovery data</button><button type="button" class="btn ghost small" id="logoutButton">Log out</button></div></aside>
 <button class="mobile-shade" id="mobileShade" aria-label="Close navigation"></button>
@@ -2405,21 +2424,22 @@ function feeScreen(data){
  return `<p>${esc(s.name)} · ${esc(s.batch||'')}</p>
 
  <article>${!due?'<h3>Fees paid in full</h3>':waiting?`<h3>Pending approval · ${money(waiting.amount)}</h3><p>Do not pay again. Your balance will update after verification.</p>`:!qr?'<h3>Payment QR not available yet</h3><p>Please contact the institute.</p>':`<h3>Pay by QR</h3><p>Check the recipient in your banking app before paying.</p>
- <img src="${esc(qr.image)}" alt="Institute bank payment QR"><center><b>${esc(qr.recipient)}</b></center>
- <form id="feeSubmit"><label>Amount paid (NPR)<input name="amount" type="number" step="0.01" min="0.01" max="${due}" required></label>
+ <img src="${esc(qr.image)}" alt="Institute bank payment QR"><center><b>${esc(qr.recipient)}</b><br><a class="btn light small" download="Institute-payment-QR" href="${esc(qr.image)}">Save payment QR</a></center>
+ <form id="feeSubmit"><label>Payment screenshot *<input id="proofFile" type="file" accept="image/jpeg,image/png,image/webp" required></label><small>After paying, upload the bank payment screenshot. JPG, PNG or WebP up to 15 MB.</small><p id="proofNote" role="status"></p><img hidden id="proofPreview" alt="Selected payment screenshot"><button id="proofRemove" type="button" class="btn light" hidden>Remove photo</button>
+ <label>Amount paid (NPR)<input name="amount" type="number" step="0.01" min="0.01" max="${due}" required></label>
  <label>Payment date<input type="date" name="date" value="${localDate()}" max="${localDate()}" required></label>
  <label>Transaction reference<input required name="reference" minlength="4" maxlength="80" placeholder="Enter bank transaction ID" autocomplete="off"></label>
- ${data.paymentProof?`<label>Payment screenshot (optional)<input id="proofFile" type="file" accept="image/jpeg,image/png,image/webp"></label><small>JPG, PNG or WebP · up to 15 MB. Hide unrelated bank details.</small><p id="proofNote" role="status"></p><img hidden id="proofPreview" alt="Selected payment screenshot"><button id="proofRemove" type="button" class="btn light" hidden>Remove photo</button>`:''}
- <p>Pay in your banking app first. This form sends a request for verification.</p><button type="submit" class="btn">Send for approval</button></form>`}</article>
- <article><h3>Payment history</h3>${history.map(t=>`<div class="faRow"><div><b>${money(t.amount)}</b><br><small>${esc(t.date)}</small></div><div><b style="color:${t.status==='Approved'?'#07734b':t.status==='Rejected'?'#ad2637':'#975400'}">${esc(t.status)}</b>${t.status==='Approved'&&/^[1-9][0-9]{0,17}$/.test(t.receiptId||'')?`<div class="receipt-history-actions"><button type="button" class="btn light small" onclick="viewMyReceipt('${t.receiptId}')">View / Print</button><button type="button" class="btn small" onclick="downloadMyReceipt('${t.receiptId}')">PDF</button></div>`:''}</div></div>`).join('')||'No payments yet.'}<p>Only approved payments reduce your balance.</p></article>`
+ <p>Hide unrelated bank details. Only submit after paying in your banking app.</p><button type="submit" class="btn" disabled>Send payment request</button></form>`}</article>
+ <article><h3>Payment history</h3>${history.map(t=>`<div class="faRow"><div><b>${money(t.amount)}</b><br><small>${esc(t.date)}</small>${t.reason?'<p class="payment-reason">Reason: '+esc(t.reason)+'</p>':''}</div><div><b style="color:${t.status==='Approved'?'#07734b':t.status==='Rejected'?'#ad2637':'#975400'}">${esc(t.status)}</b>${t.status==='Approved'&&/^[1-9][0-9]{0,17}$/.test(t.receiptId||'')?`<div class="receipt-history-actions"><button type="button" class="btn light small" onclick="viewMyReceipt('${t.receiptId}')">View / Print</button><button type="button" class="btn small" onclick="downloadMyReceipt('${t.receiptId}')">PDF</button></div>`:''}</div></div>`).join('')||'No payments yet.'}<p>Only approved payments reduce your balance.</p></article>`
 }
 function attachProof(form){
  const picker=form.querySelector('#proofFile'),preview=form.querySelector('#proofPreview'),remove=form.querySelector('#proofRemove'),submit=form.querySelector('[type=submit]'),note=form.querySelector('#proofNote');
  let version=0,image=null;
- const reset=()=>{version++;image=null;preview.removeAttribute('src');preview.hidden=true;remove.hidden=true;submit.disabled=false;note.textContent='';picker.value=''};
- remove.onclick=reset;
+ const reset=(clear=true)=>{version++;image=null;preview.removeAttribute('src');preview.hidden=true;remove.hidden=true;submit.disabled=true;note.textContent='';if(clear)picker.value=''};
+ submit.disabled=true;
+ remove.onclick=()=>reset();
  picker.onchange=async()=>{
-  const file=picker.files[0];reset();
+  const file=picker.files[0];reset(false);
   if(!file)return;
   const seq=version;
   submit.disabled=true;note.textContent='Preparing photo…';
@@ -2437,7 +2457,7 @@ function attachProof(form){
    }
    if(!image)throw Error();
    preview.src=image;preview.hidden=false;remove.hidden=false;submit.disabled=false;note.textContent='Photo attached. Check that the reference is readable.'
-  }catch{if(seq===version){note.textContent='Choose a readable JPG, PNG or WebP up to 15 MB, or remove the photo.';remove.hidden=false}}
+  }catch{if(seq===version){note.textContent='Choose a readable JPG, PNG or WebP up to 15 MB.';picker.value='';remove.hidden=false;submit.disabled=true}}
   finally{URL.revokeObjectURL(url)}
  };
  return ()=>image;
@@ -2460,11 +2480,11 @@ async function showFees(data){
  if(data.profile){applyUser(data.profile.name);const subtitle=$('#view .welcome .muted');if(subtitle)subtitle.textContent=data.profile.name+' · @'+data.profile.username;wireDashboard(data);if(page==='overview')refreshOwnAttendance()}
  root.querySelectorAll('article').forEach(el=>el.classList.add('panel'));
  const f=$('#feeSubmit');if(!f)return;
- const getProof=data.paymentProof?attachProof(f):()=>null;
+ const getProof=attachProof(f);
  f.onsubmit=async e=>{
   e.preventDefault();const body=Object.fromEntries(new FormData(f));body.amount=Number(body.amount);body.reference=body.reference.trim();body.studentId=data.studentId;
   const button=f.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;
-  if(getProof())body.screenshot=getProof();
+  if(!getProof()){toast('Attach your payment screenshot first.',true);return}body.screenshot=getProof();
   const controls=f.querySelectorAll('#proofFile,#proofRemove');controls.forEach(el=>el.disabled=true);
   try{await request('POST',body,'/my-fees');root.innerHTML='Submitted for approval.';await showFees()}
   catch(err){alert(authError(err,'Could not confirm submission. Refresh to check payment history.'));controls.forEach(el=>el.disabled=false);button.disabled=false}
@@ -2614,10 +2634,80 @@ async function reviewChange(button,id,decision){
  }catch(e){toast(authError(e,'Could not confirm. Refresh before retrying.'),true);await loadApprovals()}
  finally{button.disabled=false}
 }
+let studentPaymentItems=[];
+function paymentRequestsPage(){
+ head('Payments','Student payment requests');
+ return pageHeading('Payments','Review payments submitted from student portals',btn('Payment QR','manageFeeQR()','light')+btn('Refresh','loadStudentPayments()','light'))+
+ '<div class="stats" id="studentPaymentStats"></div><section class="panel"><div class="payment-request-filters"><input id="studentPaymentSearch" type="search" aria-label="Search student, ID or reference" placeholder="Name, student ID, reference"><select id="studentPaymentStatus" aria-label="Payment status"><option value="">All requests</option><option value="Pending" selected>Pending</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select></div><div id="studentPaymentList">Loading…</div></section>'
+}
+async function loadStudentPayments(){
+ const root=$('#studentPaymentList');if(!root||!isPortalAdmin())return;
+ const token=sessionToken,seq=root.dataset.seq=String(Number(root.dataset.seq||0)+1);
+ try{
+  const {items}=await request('GET',undefined,'/student-payment-requests');
+  if(!root.isConnected||sessionToken!==token||root.dataset.seq!==seq)return;
+  studentPaymentItems=items;
+  const pending=items.filter(r=>r.status==='Pending'),approved=items.filter(r=>r.status==='Approved'),rejected=items.filter(r=>r.status==='Rejected');
+  $('#paymentRequestCount').textContent=pending.length||'';
+  $('#studentPaymentStats').innerHTML=stat('Pending',pending.length,'clock',money(pending.reduce((sum,r)=>sum+Number(r.amount||0),0)))+stat('Approved',approved.length,'check',money(approved.reduce((sum,r)=>sum+Number(r.amount||0),0)))+stat('Rejected',rejected.length,'document');
+  $('#studentPaymentSearch').oninput=filterStudentPayments;$('#studentPaymentStatus').onchange=filterStudentPayments;
+  filterStudentPayments();
+ }catch{if(root.isConnected&&root.dataset.seq===seq){root.textContent='Payment requests unavailable. Refresh or contact the administrator if the backend update is pending.';$('#studentPaymentStats').innerHTML=''}}
+}
+function filterStudentPayments(){
+ const root=$('#studentPaymentList');if(!root||!isPortalAdmin())return;
+ const q=$('#studentPaymentSearch').value.trim().toLowerCase(),status=$('#studentPaymentStatus').value;
+ const rows=studentPaymentItems.filter(r=>(!status||r.status===status)&&(!q||[r.name,r.submittedName,r.batch,r.author,r.reference,r.student,r.student?studentCode({id:r.student}):''].some(v=>String(v??'').toLowerCase().includes(q))));
+ root.innerHTML=rows.length?rows.map(r=>`<div class="payment-request-row"><div class="payment-request-details"><b>${esc(r.name||'Student record unavailable')}</b><small>${r.student?esc(studentCode({id:r.student})):'—'} · ${esc(r.batch||'No batch')}</small><small>Account: @${esc(r.author)} · Submitted ${nepalTime(r.created)}</small><small>Reference: <b>${esc(r.reference)}</b> · Paid ${esc(r.date)}</small>${r.reason?'<small class="payment-reason">Reason: '+esc(r.reason)+'</small>':''}</div><div class="payment-request-price"><strong>${money(r.amount)}</strong><span class="payment-status payment-${esc(r.status.toLowerCase())}">${esc(r.status)}</span></div><div class="payment-request-actions"><button class="btn small ${r.status==='Pending'?'':'light'}" data-payment-review="${esc(r.id)}">${r.status==='Pending'?'Review payment':'View details'}</button><small>${r.hasProof?'Screenshot attached':'No screenshot'}</small></div></div>`).join(''):'<p class="muted">No matching payment requests.</p>';
+ root.querySelectorAll('[data-payment-review]').forEach(b=>b.onclick=()=>reviewStudentPayment(b.dataset.paymentReview))
+}
+async function reviewStudentPayment(id){
+ if(!isPortalAdmin()||!/^\d{1,18}$/.test(id))return;
+ const r=studentPaymentItems.find(x=>String(x.id)===id);if(!r)return;
+ const actor=currentUser;
+ modal('Payment request #'+id,`<div id="paymentReview" class="payment-review"><div class="payment-review-details"><h3>${esc(r.name||'Student')}</h3><p>${r.student?esc(studentCode({id:r.student})):'—'} · ${esc(r.batch||'')}</p><strong class="payment-review-amount">${money(r.amount)}</strong><p>Account: @${esc(r.author)}<br>Reference: <b>${esc(r.reference)}</b><br>Payment date: ${esc(r.date)}<br>Submitted: ${nepalTime(r.created)}</p><span class="payment-status payment-${esc(r.status.toLowerCase())}">${esc(r.status)}</span>${r.reviewer?'<p>Reviewed by '+esc(r.reviewer)+' · '+nepalTime(r.reviewed)+'</p>':''}${r.reason?'<p>Rejection reason: '+esc(r.reason)+'</p>':''}</div><div class="payment-review-proof"><h3>Payment screenshot</h3><div id="paymentProofImage" style="overflow:auto;max-height:48vh">${r.hasProof?'Loading screenshot…':'No screenshot attached.'}</div></div></div>${r.status==='Pending'?'<div class="payment-review-verify"><label><input id="bankVerified" type="checkbox" disabled> I checked the screenshot, reference, amount and actual bank credit.</label><small>Screenshot alone does not confirm payment. Approval records income and updates the student balance.</small><label for="paymentRejectReason">Rejection reason (required to reject)</label><textarea id="paymentRejectReason" rows="2" maxlength="500" placeholder="e.g. Reference or bank credit does not match"></textarea><div class="modal-actions"><button class="btn" id="approveStudentPayment" disabled>Approve payment</button><button class="btn" id="rejectStudentPayment" style="background:#b91c1c">Reject payment</button></div></div>':''}`);
+ const panel=$('#paymentReview'),proof=$('#paymentProofImage'),verified=$('#bankVerified'),approve=$('#approveStudentPayment'),reject=$('#rejectStudentPayment'),reason=$('#paymentRejectReason');
+ if(!panel)return;let proofLoaded=false,busy=false;
+ if(verified)verified.onchange=()=>approve.disabled=!proofLoaded||!verified.checked||busy;
+ const submit=async decision=>{
+  if(busy||!isPortalAdmin()||actor!==currentUser||!panel.isConnected)return;
+  if(decision==='Approved'&&(!proofLoaded||!verified.checked))return;
+  const explanation=reason?.value.trim()||'';
+  if(decision==='Rejected'&&!explanation){toast('Enter a rejection reason.',true);reason.focus();return}
+  if(!confirm(decision==='Approved'?'Confirm bank credit and record '+money(r.amount)+' for '+r.name+'?':'Reject payment? The student will see your reason.'))return;
+  const modalBody=$('#modalBody');
+  busy=true;approve.disabled=true;reject.disabled=true;modalBody.inert=true;
+  try{
+   await pending;if(failed)throw Error('Unsaved changes');
+   await request('PUT',{decision,reason:explanation,bankVerified:decision==='Approved'&&verified.checked},'/student-payment-requests/'+id);
+   // Refresh the accounting snapshot before allowing further edits.
+   if(decision==='Approved'){
+    try{const latest=await request('GET');if(!latest.data||latest.limited)throw Error();db=restoreMethods(latest.data);revision=latest.revision;applyInstitute()}catch{location.reload();return}
+   }
+   modalBody.inert=false;if(panel.isConnected)closeModal();
+   toast(decision==='Approved'?'Payment approved and receipt recorded.':'Payment rejected.');
+   await loadStudentPayments();refreshRequestCount();
+  }catch(e){toast(authError(e,'Unable to confirm the decision. Refresh before trying again.'),true)}
+  finally{modalBody.inert=false;busy=false;approve.disabled=!proofLoaded||!verified.checked;reject.disabled=false}
+ };
+ if(approve)approve.onclick=()=>submit('Approved');if(reject)reject.onclick=()=>submit('Rejected');
+ if(r.hasProof){
+  try{
+   const {image}=await request('GET',undefined,'/student-payment-requests/'+id+'/proof');
+   if(!panel.isConnected||currentUser!==actor||page!=='paymentrequests')return;
+   if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(image))throw Error();
+   proof.innerHTML=`<img src="${esc(image)}" style="display:block;width:100%;max-width:none;cursor:zoom-in" onclick="this.style.width=this.style.width==='100%'?'200%':'100%'" alt="Payment screenshot">`;
+   const picture=proof.querySelector('img');await picture.decode();
+   if(!panel.isConnected||currentUser!==actor)return;
+   proofLoaded=true;if(verified)verified.disabled=false;
+  }catch{if(panel.isConnected){proof.textContent='Screenshot could not be opened. Approval is disabled.';if(verified)verified.disabled=true}}
+ }
+}
 function refreshRequestCount(){
  const u=currentUser;
- if(!reviewEnabled||!ready||document.hidden||!isSuperAdmin())return;
- request('GET',undefined,'/approvals?count=1').then(({count})=>{if(currentUser===u)$('#approvalCount').textContent=count||''}).catch(()=>{})
+ if(!ready||document.hidden||!isPortalAdmin())return;
+ request('GET',undefined,'/student-payment-requests?count=1').then(({count})=>{if(currentUser===u)$('#paymentRequestCount').textContent=count||''}).catch(()=>{});
+ if(reviewEnabled&&isSuperAdmin())request('GET',undefined,'/approvals?count=1').then(({count})=>{if(currentUser===u)$('#approvalCount').textContent=count||''}).catch(()=>{})
 }
 setInterval(refreshRequestCount,60000);
 
@@ -2665,7 +2755,7 @@ function rolePages(){
 }
 function setupRole(){
  const allowed=rolePages(),admin=isPortalAdmin();
- $('#approvalCount').textContent='';refreshRequestCount();
+ $('#approvalCount').textContent='';$('#paymentRequestCount').textContent='';refreshRequestCount();
  for(const el of document.querySelectorAll('#nav [data-page]')){
   const p=el.dataset.page;
   const visible=admin?!['overview','myfees','myactivity','entries'].includes(p):allowed.includes(p);
@@ -4452,6 +4542,7 @@ function render(){if(!ready)return;completeBatches();
  head(page==='reports'?'Reports':'Day Book','Financial records');view.innerHTML=directorReport();drawReport();return
  }
  if(page==='analytics'&&canFinance()){$('#view').innerHTML=financeAnalytics();return}
+ if(page==='paymentrequests'&&isPortalAdmin()){$('#view').innerHTML=paymentRequestsPage();loadStudentPayments();return}
  if(reviewEnabled&&page==='approvals'&&isSuperAdmin()){
   head('Approvals','Student changes');
   $('#view').innerHTML=pageHeading('Approvals',isPortalAdmin()?'Review staff and student requests. Verify bank references before approval.':currentUser.role==='md'?'Decision history · Read only':'Your requests and decisions',btn('Refresh','loadApprovals()','light'))+'<section class="panel" id="approvalList">Loading…</section>';
@@ -4463,7 +4554,7 @@ function render(){if(!ready)return;completeBatches();
  if(!isPortalAdmin()){$('#view').innerHTML=teamView();if(page==='attendance')teamMarks();return}
  if(page==='access'){$('#view').innerHTML=accessView();loadAccounts();return}
  let html={enquiries,dashboard,students,batches,attendance,fees,finance,transactions,reports,settings,stock,closing:closingPage,daybook:daybookPage}[page]();$('#view').innerHTML=html;if(page==='closing')loadClosing();if(page==='dashboard'){closingReminder();if(Date.now()-smartStamp>30000&&!smartBusy)smartRefresh()}if(page==='settings'){loadDevices();refreshClosingMail()}if(page==='enquiries')leadRows();if(page==='students')filterStudents();if(page==='batches'){renderWorkspaceSelection();}if(page==='fees')filterFees();if(page==='transactions')filterTx();if(page==='attendance'){$('#attDate').value=filterDate;$('#attBatch').value=filterBatch;$('#attDate').onchange=refreshAttendance;$('#attBatch').onchange=refreshAttendance;refreshAttendance()}}
-function setupUI(){let navIcons={overview:'users',myfees:'card',myactivity:'chart',entries:'wallet',teamhistory:'calendar',logins:'document',analytics:'chart',approvals:'check',closing:'document',daybook:'calendar',stock:'layers',enquiries:'users',dashboard:'home',batches:'layers',students:'users',attendance:'calendar',fees:'card',finance:'wallet',transactions:'exchange',reports:'chart',settings:'settings'};document.querySelectorAll('.nav button[data-page]').forEach(b=>{let i=b.querySelector('.ico');if(i)i.innerHTML=icon(navIcons[b.dataset.page])});$('#menu').innerHTML=icon('menu');$('#closeModal').innerHTML=icon('close');$('#globalSearch').innerHTML=icon('search')+'<span>Search students</span>';$('#dateIcon').innerHTML=icon('calendar');$('#menu').onclick=()=>{let open=$('#sidebar').classList.toggle('open');$('#mobileShade').classList.toggle('show',open);$('#menu').setAttribute('aria-expanded',String(open))};$('#mobileShade').onclick=closeMenu;$('#closeModal').onclick=closeModal;$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modalBack').classList.contains('show'))closeModal();else closeMenu()}if(e.key==='Tab'&&$('#modalBack').classList.contains('show')){let focusable=[...document.querySelectorAll('#modalBack button:not(:disabled),#modalBack input:not(:disabled):not([type=hidden]),#modalBack select:not(:disabled),#modalBack textarea:not(:disabled)')],first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}});applyInstitute()}
+function setupUI(){let navIcons={overview:'users',myfees:'card',myactivity:'chart',entries:'wallet',teamhistory:'calendar',logins:'document',analytics:'chart',paymentrequests:'card',approvals:'check',closing:'document',daybook:'calendar',stock:'layers',enquiries:'users',dashboard:'home',batches:'layers',students:'users',attendance:'calendar',fees:'card',finance:'wallet',transactions:'exchange',reports:'chart',settings:'settings'};document.querySelectorAll('.nav button[data-page]').forEach(b=>{let i=b.querySelector('.ico');if(i)i.innerHTML=icon(navIcons[b.dataset.page])});$('#menu').innerHTML=icon('menu');$('#closeModal').innerHTML=icon('close');$('#globalSearch').innerHTML=icon('search')+'<span>Search students</span>';$('#dateIcon').innerHTML=icon('calendar');$('#menu').onclick=()=>{let open=$('#sidebar').classList.toggle('open');$('#mobileShade').classList.toggle('show',open);$('#menu').setAttribute('aria-expanded',String(open))};$('#mobileShade').onclick=closeMenu;$('#closeModal').onclick=closeModal;$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modalBack').classList.contains('show'))closeModal();else closeMenu()}if(e.key==='Tab'&&$('#modalBack').classList.contains('show')){let focusable=[...document.querySelectorAll('#modalBack button:not(:disabled),#modalBack input:not(:disabled):not([type=hidden]),#modalBack select:not(:disabled),#modalBack textarea:not(:disabled)')],first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}});applyInstitute()}
 // Photo files are resized locally and never uploaded to a server.
 function resizePhoto(file){return new Promise((resolve,reject)=>{if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)){reject(new Error('Choose a JPG, PNG or WEBP image.'));return}if(file.size>15*1024*1024){reject(new Error('Choose an image smaller than 15 MB.'));return}let url=URL.createObjectURL(file),img=new Image();img.onload=()=>{try{const canvas=document.createElement('canvas'),ratio=Math.min(1,512/Math.max(img.width,img.height));canvas.width=Math.max(1,Math.round(img.width*ratio));canvas.height=Math.max(1,Math.round(img.height*ratio));let c=canvas.getContext('2d');c.fillStyle='#FFFFFF';c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(img,0,0,canvas.width,canvas.height);let out=canvas.toDataURL('image/jpeg',.82);if(out.length>260000)out=canvas.toDataURL('image/jpeg',.55);resolve(out)}catch(e){reject(e)}finally{URL.revokeObjectURL(url)}};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not read this image. Try another one.'))};img.src=url})}
 async function documentJpeg(file){
