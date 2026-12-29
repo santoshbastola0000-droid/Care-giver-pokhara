@@ -2296,11 +2296,13 @@ let attendanceSending=false,attendanceReviewing=false,attendanceLoading=false;
 function attendanceSelfMount(){return '<article id="studentAttendanceSelf" class="panel"><h3>Today’s attendance</h3><p>Loading…</p></article>'}
 function showOwnAttendance(data){
  const el=$('#studentAttendanceSelf');if(!el||currentUser?.role!=='user')return;
+ const day=/^\d{4}-\d{2}-\d{2}$/.test(data.day||'')?data.day:'';
+ el.dataset.attendanceDay=day;
  const r=data.request,mark=data.mark,status=mark==='Present'?'Present':r?.status==='Pending'?'Pending approval':r?.status==='Rejected'?'Rejected':mark||'Not marked';
  el.innerHTML=`<div class="faTop"><h3>Today’s attendance</h3><span class="status ${status==='Present'?'':status==='Rejected'?'red':'warn'}">${esc(status)}</span></div>
- <p>${esc(data.day||'')}</p>
+ <p><b>${esc(day?bsDate(day):'Date unavailable')}</b>${day?' · '+esc(day):''} · Nepal time</p><small>Only today's attendance can be submitted. Previous dates are locked.</small>
  ${r?`<p>Request: ${esc(r.status)} · ${esc(nepalTime(r.submittedAt))}</p><small>Location recorded · accuracy ${Math.round(r.accuracy)} m</small>`:''}
- ${data.linked&&data.active&&!r&&mark!=='Present'?'<p>Send your current GPS location for review. Attendance is marked Present only after approval.</p><button class="btn" onclick="submitOwnAttendance(this)">Mark Present</button>':!data.linked?'<p>Your student record must be linked first.</p>':!data.active&&!r?'<p>Attendance requires an active enrollment.</p>':''}
+ ${day&&data.linked&&data.active&&!r&&mark!=='Present'?'<p>Send your current GPS location for review. Attendance is marked Present only after approval.</p><button class="btn" onclick="submitOwnAttendance(this)">Mark Present</button>':!data.linked?'<p>Your student record must be linked first.</p>':!data.active&&!r?'<p>Attendance requires an active enrollment.</p>':''}
  <p id="attendanceSelfNote" role="status"></p><button class="btn light small" onclick="refreshOwnAttendance()">Refresh</button>`;
 }
 async function refreshOwnAttendance(){
@@ -2310,16 +2312,21 @@ async function refreshOwnAttendance(){
 }
 async function submitOwnAttendance(button){
  if(attendanceSending||currentUser?.role!=='user')return;
+ const root=$('#studentAttendanceSelf'),day=root?.dataset.attendanceDay,token=sessionToken;
+ if(!day||!/^\d{4}-\d{2}-\d{2}$/.test(day)){toast('Refresh to get today’s attendance date.',true);await refreshOwnAttendance();return}
  if(!navigator.geolocation){toast('GPS location is unavailable on this device.',true);return}
- if(!confirm('Share your current location with authorized staff for attendance approval?'))return;
- attendanceSending=true;button.disabled=true;const note=$('#attendanceSelfNote');note.textContent='Getting current location…';
+ if(!confirm('Submit attendance for '+day+' (Nepal time) and share your current GPS location with authorized staff?'))return;
+ attendanceSending=true;button.disabled=true;const note=$('#attendanceSelfNote');note.textContent='Getting current location…';let refresh=false;
  try{
   const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,maximumAge:0,timeout:20000}));
   const {latitude,longitude,accuracy}=pos.coords;
-  if(currentUser?.role!=='user')return;
-  const result=await request('POST',{lat:latitude,lon:longitude,accuracy},'/my-attendance');showOwnAttendance(result);toast(result.mark==='Present'?'Already marked Present.':'Present request submitted for review.');
- }catch(e){if(note.isConnected)note.textContent=e.code===1?'Location permission denied. Enable it and try again.':e.code===2||e.code===3?'Could not get a current location. Try again.':e.message||'Attendance request failed.'}
- finally{attendanceSending=false;if(button.isConnected)button.disabled=false}
+  if(currentUser?.role!=='user'||token!==sessionToken||!root.isConnected)return;
+  const result=await request('POST',{day,lat:latitude,lon:longitude,accuracy},'/my-attendance');
+  if(token===sessionToken&&root.isConnected){showOwnAttendance(result);toast(result.mark==='Present'?'Already marked Present.':'Today’s Present request submitted for review.')}
+ }catch(e){
+  if(e.status===409){refresh=true;toast(e.message||'Only today’s attendance is allowed. Refresh and try again.',true)}
+  else if(note.isConnected)note.textContent=e.code===1?'Location permission denied. Enable it and try again.':e.code===2||e.code===3?'Could not get a current location. Try again.':e.message||'Attendance request failed.'
+ }finally{attendanceSending=false;if(button.isConnected)button.disabled=false;if(refresh&&token===sessionToken&&root.isConnected)await refreshOwnAttendance()}
 }
 function attendanceReviewMount(){return '<section id="attendanceReviewPanel" class="panel" style="padding:16px;margin:12px 0"><h3>Student Present requests</h3><div id="attendanceRequestRows">Loading…</div></section>'}
 function attendanceHasUnsaved(){
