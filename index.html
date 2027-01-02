@@ -4859,7 +4859,7 @@ if(new URLSearchParams(location.search).get('view')==='fees'){
 // Training portal (public batch application, consented portfolio, admin review).
 const trQuery=new URLSearchParams(location.search);
 const trToken=trQuery.get('join');
-const trUrl=token=>new URL('?join='+encodeURIComponent(token),'https://pokharacaregiver.com/').href;
+const trUrl=token=>new URL('?join='+encodeURIComponent(token),'https://care-giver-pokhara.vercel.app/').href;
 let trBatchId='';
 function trStatus(message){return '<p role="status" class="notice">'+esc(message)+'</p>'}
 function trStudentCode(id){return 'STU-'+String(id).padStart(4,'0')}
